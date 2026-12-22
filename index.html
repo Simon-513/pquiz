@@ -172,6 +172,15 @@ textarea.field{min-height:5rem;resize:vertical}
 .iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
 .iword small{display:block;color:var(--muted);font-size:.875rem}
 .iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
+/* Abendwertung, eigene Inhalte */
+.rank .rn small{display:block;color:var(--muted);font-size:.875rem;font-weight:500}
+.everow{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.ownf{display:block;margin-top:.8rem}
+.ownf span{display:block;margin:0 .1rem .4rem;color:var(--muted);font-size:.95rem}
+#ownAdd{margin-top:.9rem}
+.ownlist{margin-top:1rem}
+.ownlist .dn{overflow-wrap:anywhere}
+.ownlist .dn small{display:block;color:var(--muted);font-size:.875rem;font-weight:500}
 /* Stadt, Land, Fluss */
 .sletter{width:88px;height:88px;margin:0 auto;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#C4560A,#8A3400);color:#fff;font-family:var(--head);font-size:3.4rem;font-weight:700;line-height:1;animation:sletter .45s var(--ease)}
 .sletter.sm{width:60px;height:60px;border-radius:16px;font-size:2.2rem;margin:0;flex:none;animation:none}
@@ -1345,6 +1354,7 @@ ol.steps li{margin:.25rem 0}
 
   <div class="box" id="lobbyGames"></div>
   <div class="box" id="lobbyLevels" hidden></div>
+  
 
   <div class="startarea">
 
@@ -1359,6 +1369,7 @@ ol.steps li{margin:.25rem 0}
     <button class="link" id="closeRoom" style="justify-self:center">Warteraum schließen</button>
 
   </div>
+  <div class="box rank" id="lobbyEve" hidden></div>
 
 </section>
 
@@ -4211,11 +4222,79 @@ const IMP_WORDS = {
   'Alltag':'Stau,Montag,Steuererklärung,Wochenende,Muskelkater,Schnupfen,Führerschein,Umzug,Schwiegermutter,Mittagsschlaf,Hausaufgaben,Kater,Sonnenbrand,Mülltrennung,Vorstellungsgespräch,Nachbarn,Elternabend,Frühjahrsputz,Stromausfall,Selfie,Passwort,Handyvertrag,Fahrradtour,Gänsehaut,Schluckauf,Ohrwurm,Diät,Zeitumstellung'
 };
 const IMP_CATS = Object.keys(IMP_WORDS);
-const impWords = cat => (IMP_WORDS[cat] || '').split(',');
+const impWords = cat => cat === OWN_WORDS ? ownOf('imposter') : (IMP_WORDS[cat] || '').split(',');
 const IMP_MIN = 3, IMP_TWO = 6;
+/* ---------- Eigene Inhalte ----------
+   Eigene Wörter, Fragen und Kategorien liegen nur auf dem Haupthandy (store „own“). */
+const OWN_WORDS = 'Eigene Wörter', OWN_QS = 'Eigene Fragen', OWN_MIN = 5, OWN_MAX = 300;
+const ownAll = () => ({ imposter:[], guess:[], slf:[], ...store.get('own', {}) });
+const ownOf = g => ownAll()[g];
+const setOwn = (g, list) => store.set('own', { ...ownAll(), [g]:list });
+// Alle wählbaren Kategorien eines Spiels, die eigenen eingeschlossen
+function catsOf(g){
+  const own = ownOf(g), base = PARTY[g].cats;
+  if (g === 'imposter') return own.length >= OWN_MIN ? [...base, OWN_WORDS] : base;
+  if (g === 'guess') return own.length ? [...base, OWN_QS] : base;
+  return g === 'slf' ? [...base, ...own] : base;
+}
+const pickedCats = (g, r) => catsOf(g).filter(c => !r.off.includes(c));
+const OWN_UI = {
+  imposter:{ title:'Eigene Wörter', none:'Zum Beispiel Insider, Orte oder Leute, die ihr alle kennt.', hint:'Ein Wort pro Zeile', note:n => n < OWN_MIN ? 'Ab ' + OWN_MIN + ' Wörtern erscheint die Kategorie „' + OWN_WORDS + '“.' : 'Kategorie „' + OWN_WORDS + '“, der Imposter rät dann aus diesen Wörtern.' },
+  guess:{ title:'Eigene Fragen', none:'Zum Beispiel: Wie viele Kilometer sind es bis zu Oma?', note:() => 'Kategorie „' + OWN_QS + '“. Wer die Fragen schreibt, kennt natürlich die Antworten.' },
+  slf:{ title:'Eigene Kategorien', none:'Zum Beispiel „Grund, die Schule zu schwänzen“.', hint:'Eine Kategorie pro Zeile', note:() => 'Neue Kategorien sind gleich ausgewählt.' }
+};
+// Doppelte und leere Zeilen fallen weg. Ergebnis: Zahl der neuen Einträge
+function ownAdd(g, text){
+  const have = new Set([...ownOf(g), ...(g === 'slf' ? SLF_CATS : [])].map(slfPlain)), fresh = [];
+  for (const line of String(text).split('\n')) {
+    const w = line.replace(/\s+/g, ' ').trim().slice(0, 40), n = slfPlain(w);
+    if (n && !have.has(n)) { have.add(n); fresh.push(w); }
+  }
+  const list = [...ownOf(g), ...fresh].slice(0, OWN_MAX), added = list.length - ownOf(g).length;
+  setOwn(g, list);
+  return added;
+}
+function ownAddQuestion(q, a, unit){
+  q = q.replace(/\s+/g, ' ').trim().slice(0, 200); unit = unit.trim().slice(0, 30); if (/^jahr$/i.test(unit)) unit = 'Jahr';
+  const n = parseNum(a);
+  if (!q) return 'Schreib zuerst eine Frage.';
+  if (n === null) return 'Die Antwort muss eine Zahl sein, zum Beispiel 1.250 oder 3,5.';
+  if (ownOf('guess').some(x => x.q.toLowerCase() === q.toLowerCase())) return 'Diese Frage gibt es schon.';
+  if (ownOf('guess').length >= OWN_MAX) return 'Mehr als ' + OWN_MAX + ' eigene Fragen gehen nicht.';
+  setOwn('guess', [...ownOf('guess'), { q, a:n, unit }]);
+  return '';
+}
+function ownSheet(g){
+  const ui = OWN_UI[g], list = ownOf(g), body = $('#peekBody');
+  $('#peekTitle').textContent = ui.title; body.innerHTML = '';
+  body.append(txt('p', 'muted small', list.length ? ui.note(list.length) : ui.none + (g === 'imposter' ? ' ' + ui.note(0) : '')));
+  const field = (label, tag, id, ph, mode) => {
+    const l = el('label', 'ownf'), f = el(tag, 'field'); f.id = id; f.placeholder = ph || ''; if (mode) f.inputMode = mode; if (tag === 'input') { f.type = 'text'; f.autocomplete = 'off'; }
+    l.append(txt('span', '', label), f); body.append(l); return f;
+  };
+  const again = msg => { ownSheet(g); renderPartyMenu(); if (msg) toast(msg); };
+  const add = txt('button', 'btn primary', 'Hinzufügen'); add.type = 'button'; add.id = 'ownAdd';
+  if (g === 'guess') {
+    const q = field('Frage', 'textarea', 'ownQ'), a = field('Antwort (Zahl)', 'input', 'ownA', '', 'decimal'), u = field('Einheit, wenn nötig', 'input', 'ownU', 'Meter, Euro, Jahr …');
+    add.onclick = () => { const err = ownAddQuestion(q.value, a.value, u.value); if (err) toast(err); else again('Frage gespeichert.'); };
+  } else {
+    const f = field(ui.hint, 'textarea', 'ownT');
+    add.onclick = () => { if (!f.value.trim()) { f.focus(); return; } const n = ownAdd(g, f.value); again(n === 1 ? '1 Eintrag gespeichert.' : n ? n + ' Einträge gespeichert.' : 'Das gibt es schon.'); };
+  }
+  body.append(add);
+  if (!list.length) { $('#peek').hidden = false; return; }
+  const box = el('div', 'ownlist');
+  list.forEach((x, i) => {
+    const name = g === 'guess' ? x.q : x, row = el('div', 'drow'), t = txt('span', 'dn', name), b = txt('button', 'nav sm', 'Löschen'); b.type = 'button'; b.setAttribute('aria-label', name + ' löschen');
+    if (g === 'guess') t.append(txt('small', '', numText(x.a, x.unit)));
+    b.onclick = () => { setOwn(g, ownOf(g).filter((_, j) => j !== i)); again(); };
+    row.append(t, b); box.append(row);
+  });
+  body.append(box); $('#peek').hidden = false;
+}
 function partyRules(g){
   const p = PARTY[g], r = { off:[], ...p.defaults, ...store.get(p.store, {}) };
-  if (!Array.isArray(r.off) || p.cats.every(c => r.off.includes(c))) r.off = p.defaults.off || [];
+  if (!Array.isArray(r.off) || !pickedCats(g, r).length) r.off = p.defaults.off || [];
   return r;
 }
 // Laufendes Spiel aus PARTY. Es liegt auf dem Haupthandy, I.game sagt welches.
@@ -4248,16 +4327,19 @@ function renderPartyMenu(){
     row.append(txt('span', '', label), seg); box.append(row);
   });
   const row = el('div', 'row2 col'), chips = el('div', 'plchips');
-  for (const c of p.cats) {
+  const cats = catsOf(g);
+  for (const c of cats) {
     const on = !r.off.includes(c), b = txt('button', 'plchip' + (on ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
     b.onclick = () => {
       const least = p.leastCats || 1;
-      if (on && p.cats.length - r.off.length <= least) { toast(least > 1 ? 'Mindestens ' + least + ' Kategorien müssen dabei sein.' : 'Mindestens eine Kategorie muss dabei sein.'); return; }
+      if (on && pickedCats(g, r).length <= least) { toast(least > 1 ? 'Mindestens ' + least + ' Kategorien müssen dabei sein.' : 'Mindestens eine Kategorie muss dabei sein.'); return; }
       setRule('off', on ? [...r.off, c] : r.off.filter(x => x !== c));
     };
     chips.append(b);
   }
   row.append(txt('span', '', 'Kategorien'), chips); box.append(row);
+  const own = ownOf(g).length, ob = txt('button', 'btn secondary', OWN_UI[g].title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
+  ob.onclick = () => ownSheet(g); box.append(ob);
   const s = savedParty(g), n = room.code ? onlineKeys().size : 0;
   $('#pmResume').hidden = $('#pmDrop').hidden = !s;
   if (s) $('#pmResume').textContent = 'Weiterspielen: Runde ' + s.round + ' von ' + s.rounds;
@@ -4270,12 +4352,12 @@ function partyStart(g){
   if (!room.code || onlineKeys().size < min) { if (room.code) toast('Für ' + GAME_NAMES[g] + ' braucht ihr mindestens ' + min + ' Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
   setGame(g);
   if (silentOn) pauseMusic();
-  M = null; lastGame = null;
+  rememberGame(); M = null; lastGame = null;
   PARTY[g].start(partyRules(g));
   showGame();
 }
 function impStart(r){
-  I = { game:'imposter', phase:'deal', round:0, rounds:r.rounds, laps:r.laps, count:r.count, hint:r.hint, cats:IMP_CATS.filter(c => !r.off.includes(c)), pl:{}, order:[], imps:[], word:'', cat:'', turn:0, lap:1, step:0 };
+  I = { game:'imposter', phase:'deal', round:0, rounds:r.rounds, laps:r.laps, count:r.count, hint:r.hint, cats:pickedCats('imposter', r), pl:{}, order:[], imps:[], word:'', cat:'', turn:0, lap:1, step:0 };
   partyJoiners(); impRound();
 }
 // Wer neu im Raum ist, steht sofort auf der Punkteliste und spielt ab der nächsten Runde mit
@@ -4287,7 +4369,8 @@ function partyJoiners(){
   }
 }
 function impWord(){
-  const pool = I.cats.flatMap(c => impWords(c).map(w => [c, w]));
+  let pool = I.cats.flatMap(c => impWords(c).map(w => [c, w]));
+  if (!pool.length) pool = IMP_CATS.flatMap(c => impWords(c).map(w => [c, w]));
   let used = store.get('impUsed', []), free = pool.filter(([, w]) => !used.includes(w));
   if (!free.length) { const all = new Set(pool.map(([, w]) => w)); used = used.filter(w => !all.has(w)); free = pool; }
   const [cat, word] = free[rnd(free.length)];
@@ -4336,10 +4419,45 @@ function impNext(){
   if (!I || I.phase !== 'reveal') return;
     if (I.round < I.rounds) impRound(); else partyOver();
 }
+/* ---------- Abendwertung ----------
+   Jedes beendete Spiel bringt nach Platzierung 3, 2 und 1 Punkte, denn die Punkte der Spiele selbst sind nicht vergleichbar.
+   Nach 12 Stunden ohne Spiel fängt ein neuer Abend an. */
+const EVE_PTS = [3, 2, 1], EVE_HOURS = 12;
+function eveGames(){ const e = store.get('evening', null); return e && Array.isArray(e.games) && Date.now() - e.at < EVE_HOURS * 3600e3 ? e.games : []; }
+// list: [{ key, name, score, won }]. Gleichstand heißt gleicher Platz.
+function eveAdd(game, list){
+  if (list.length < 2) return;
+  const val = x => (x.won ? 1e6 : 0) + x.score, res = {};
+  for (const x of list) res[x.key] = { name:x.name, won:!!x.won, pts:x.none ? 0 : EVE_PTS[list.filter(y => val(y) > val(x)).length] || 0 };
+  store.set('evening', { at:Date.now(), games:[...eveGames(), { game, res }] });
+}
+function eveData(){
+  const games = eveGames(), sum = {};
+  for (const g of games) for (const [k, r] of Object.entries(g.res)) { const s = sum[k] = sum[k] || { key:k, pts:0, wins:0 }; s.name = r.name; s.pts += r.pts; s.wins += r.won ? 1 : 0; }
+  return { n:games.length, list:Object.values(sum).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.name.localeCompare(b.name, 'de')) };
+}
+function eveHtml(d, me){
+  const better = (a, b) => a.pts > b.pts || (a.pts === b.pts && a.wins > b.wins);
+  return '<div class="boxhead"><h2>Abendwertung</h2><span class="muted small">' + (d.n === 1 ? '1 Spiel' : d.n + ' Spiele') + '</span></div>' + d.list.map(x =>
+    '<div class="rrow"><span class="rk">' + (1 + d.list.filter(y => better(y, x)).length) + '.</span><span class="rn">' + esc(x.name + (x.key === me ? ' (du)' : '')) + (x.wins ? '<small>' + (x.wins === 1 ? '1 Sieg' : x.wins + ' Siege') + '</small>' : '') + '</span><span class="rs">' + x.pts + '</span></div>').join('');
+}
+const eveBox = (json, me) => { let d = null; try { d = JSON.parse(json || 'null'); } catch {} return d && d.n ? '<div class="box rank eve">' + eveHtml(d, me) + '</div>' : ''; };
+function drawEvening(){
+  const box = $('#lobbyEve'), d = eveData(); box.hidden = !d.n; if (!d.n) return;
+  box.innerHTML = eveHtml(d, selfActive() ? nameKey(selfPlay().name) : null) + '<p class="muted small" style="margin:.7rem 0 0">Platz 1 bringt 3 Punkte, Platz 2 bringt 2, Platz 3 bringt 1.</p>';
+  const row = el('div', 'everow'), btn = (id, label, q, yes, fn) => { const b = txt('button', 'nav sm', label); b.type = 'button'; b.id = id; b.onclick = async () => { if (await ask(q, yes)) { fn(); drawEvening(); if (!M && !I) pushState(); } }; row.append(b); };
+  const g = eveGames(), last = g[g.length - 1];
+  btn('eveUndo', 'Letztes Spiel streichen', 'Das letzte Spiel (' + last.game + ') aus der Abendwertung streichen?', 'Streichen', () => store.set('evening', { at:Date.now(), games:g.slice(0, -1) }));
+  btn('eveReset', 'Zurücksetzen', 'Die ganze Abendwertung löschen und bei null anfangen?', 'Zurücksetzen', () => store.del('evening'));
+  box.append(row);
+}
+// Zustand für die Handys, am Ende mit Abendwertung
+const partyState = () => { const s = PARTY[I.game].state(); if (I.phase === 'over' && eveGames().length > 1) s.eve = JSON.stringify(eveData()); return s; };
 function partyOver(){
   const max = Math.max(0, ...Object.values(I.pl).map(p => p.score));
   I.winners = max ? Object.keys(I.pl).filter(k => I.pl[k].score === max) : [];
-  I.phase = 'over';
+    I.phase = 'over';
+  if (max) eveAdd(GAME_NAMES[I.game], Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), none:!p.score })));
   partyPush(); store.del(PARTY[I.game].key);
 }
 // Nach jeder Änderung: Sind alle fertig, geht es weiter. Auf Handys ohne Verbindung wird nicht gewartet.
@@ -4421,7 +4539,7 @@ const partyRank = (st, me) => '<div class="box rank"><h2 style="margin-bottom:.3
       '<div class="rrow' + (st.phase === 'over' && (st.winners || []).includes(k) ? ' w' : '') + '"><span class="rk">' + (1 + all.filter(x => x[1].score > p.score).length) + '.</span><span class="rn">' + esc(p.name + (k === me ? ' (du)' : '')) + '</span><span class="rs">' + p.score + (p.plus ? ' <span class="ok">+' + p.plus + '</span>' : '') + '</span></div>').join('') + '</div>';
 function partyOverHtml(st, me){
   const ws = st.winners || [], name = k => (st.pl[k] && st.pl[k].name) || '';
-  return (ws.length ? winHtml(ws.map(k => k === me ? 'Du' : name(k)), ws.length === 1 && ws[0] === me, name(me), ((n) => n + (n === 1 ? ' Punkt' : ' Punkte'))((st.pl[ws[0]] || {}).score || 0)) : whoHtml(GAME_NAMES[st.game], 'Unentschieden', 'Niemand hat Punkte.')) + partyRank(st, me);
+  return (ws.length ? winHtml(ws.map(k => k === me ? 'Du' : name(k)), ws.length === 1 && ws[0] === me, name(me), ((n) => n + (n === 1 ? ' Punkt' : ' Punkte'))((st.pl[ws[0]] || {}).score || 0)) : whoHtml(GAME_NAMES[st.game], 'Unentschieden', 'Niemand hat Punkte.')) + partyRank(st, me) + eveBox(st.eve, me);
 }
 function impHtml(st, me){
   if (st.phase === 'over') return partyOverHtml(st, me);
@@ -4472,7 +4590,7 @@ function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
   if ($('#igame').hidden) return;
-  const p = PARTY[I.game], st = p.state();
+  const p = PARTY[I.game], st = partyState();
   $('#iRoom').textContent = 'Raum ' + room.code + ' (' + onlineKeys().size + ')';
   $('#iInfo').textContent = 'Runde ' + I.round + ' von ' + I.rounds;
   $('#iSelf').hidden = I.phase === 'over' || selfActive();
@@ -4682,7 +4800,7 @@ Wie viele Ziffern hat eine deutsche IBAN, ohne das „DE“?|20|Ziffern
 Wie viele Punkte zählt ein perfektes Abitur (Note 1,0) mindestens?|823|Punkte`
 };
 const GUESS_CATS = Object.keys(GUESS_QS);
-const guessList = cat => GUESS_QS[cat].split('\n').map(l => { const [q, a, unit] = l.split('|'); return { cat, q, about:a[0] === '~', a:parseNum(a.replace('~', '')), unit }; });
+const guessList = cat => cat === OWN_QS ? ownOf('guess').map(x => ({ cat, about:false, ...x })) : GUESS_QS[cat].split('\n').map(l => { const [q, a, unit] = l.split('|'); return { cat, q, about:a[0] === '~', a:parseNum(a.replace('~', '')), unit }; });
 // Deutsche Schreibweise: Punkt trennt Tausender, Komma die Nachkommastellen
 function parseNum(s){
   s = String(s).replace(/[\s'’]/g, '');
@@ -4694,13 +4812,14 @@ function parseNum(s){
 }
 const numText = (n, unit) => (unit === 'Jahr' ? String(n) : n.toLocaleString('de-DE', { maximumFractionDigits:4 })) + (unit && unit !== 'Jahr' ? ' ' + unit : '');
 function guessStart(r){
-  I = { game:'guess', phase:'ask', round:0, rounds:r.rounds, step:0, cats:GUESS_CATS.filter(c => !r.off.includes(c)), pl:{}, order:[] };
+  I = { game:'guess', phase:'ask', round:0, rounds:r.rounds, step:0, cats:pickedCats('guess', r), pl:{}, order:[] };
   partyJoiners(); guessRound();
 }
 function guessRound(skip){
   partyJoiners();
   for (const p of Object.values(I.pl)) Object.assign(p, { num:null, ready:false, plus:0 });
-  const pool = I.cats.flatMap(guessList);
+  let pool = I.cats.flatMap(guessList);
+  if (!pool.length) pool = GUESS_CATS.flatMap(guessList);
   let used = store.get('guessUsed', []), free = pool.filter(x => !used.includes(x.q));
   if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
   const q = free[rnd(free.length)];
@@ -4802,7 +4921,7 @@ const slfFits = (w, letter) => [w, slfBare(w)].some(x => slfPlain(x)[0] === lett
 const slfWords = (s, n) => { const a = String(s || '').split('\n'); return Array.from({ length:n }, (_, i) => (a[i] || '').trim().slice(0, 40)); };
 let slfTimer = null;
 function slfStart(r){
-  I = { game:'slf', phase:'write', round:0, rounds:r.rounds, step:0, cats:SLF_CATS.filter(c => !r.off.includes(c)), letters:[], pl:{}, order:[] };
+  I = { game:'slf', phase:'write', round:0, rounds:r.rounds, step:0, cats:pickedCats('slf', r), letters:[], pl:{}, order:[] };
   partyJoiners(); slfRound();
 }
 function slfRound(again){
@@ -4951,7 +5070,12 @@ function slfKeep(st){
   return !!(f && ['write', 'stop'].includes(st.phase) && f.dataset.q === String(st.step) && st.pl[seat.key]);
 }
 function slfAfter(st, me){
-  if (me && $('#sForm') && st.phase !== 'reveal') slfDrawForm(st);
+    const f = me && st.phase !== 'reveal' && $('#sForm');
+  if (f) {
+    slfDrawForm(st);
+    // Neu aufgebautes Formular mit altem Inhalt: Das Haupthandy hat den Stand vielleicht nie bekommen
+    if (!f.dataset.sent) { f.dataset.sent = '1'; if (slfDraft(st).some(Boolean)) slfSend('words'); }
+  }
   if (st.phase !== 'stop') { slfEnd = null; return; }
   const key = st.step + '|' + (me || '');
   if (!slfEnd || slfEnd.key !== key) { slfEnd = { key, at:Date.now() + SLF_LEFT * 1000, me }; if (me) slfSend('words'); }
@@ -5758,6 +5882,7 @@ function drawLobby(){
 
   const t = $('#toLobby'); t.hidden = false; t.textContent = 'Raum ' + room.code + ' (' + on + ')';
 
+    drawEvening();
   const lv = $('#lobbyLevels'), mode = running() ? M.mode : rules().mode;
 
   const each = mode === 'turns' && (running() ? !!M.plEach : rules().plMode === 'each');
@@ -6277,7 +6402,7 @@ async function startMatch(){
   const r = rules(), ids = validSelection();
 
   if (!ids.length) { toast('Wähle unter Musik zuerst mindestens eine Playlist.'); return; }
-  I = null; setGame('music');
+  rememberGame(); I = null; setGame('music');
   activateSdk();
 
   M = { mode:r.mode, phase:'loading', round:0, target:r.target, placeSecs:r.placeSecs, turnSecs:r.turnSecs, answerSecs:r.answerSecs, win:r.win, check:r.check, auto:r.auto,
@@ -7013,7 +7138,11 @@ let lastGame = null;
 
 function rememberGame(){
 
-  if (M && M.phase === 'over' && M.mode !== 'solo' && M.winners.length) lastGame = { mode:M.mode, winners:M.winners.map(k => (M.pl[k] && M.pl[k].name) || '').filter(Boolean) };
+  if (M && M.phase === 'over' && M.mode !== 'solo' && M.winners.length) {
+    lastGame = { mode:M.mode, winners:M.winners.map(k => (M.pl[k] && M.pl[k].name) || '').filter(Boolean) };
+    // Erst beim Verlassen werten: Bis dahin kann eine Korrektur des Jahres den Sieg noch ändern
+    if (!M.noted) { M.noted = true; eveAdd('Musikquiz, ' + MODES[M.mode].name, Object.entries(M.pl).map(([key, p]) => ({ key, name:p.name, score:M.mode === 'bingo' ? -bingoMissing(p.marks, M.win) : (p.line || []).length, won:M.winners.includes(key) }))); }
+  }
 
 }
 
@@ -7320,10 +7449,10 @@ function handleAction(k, p, a){
 function pushState(){
 
   if (!room.code || !FB.uid) return;
-  if (I) { FB.set('rooms/' + room.code + '/state', JSON.parse(JSON.stringify(PARTY[I.game].state()))).catch(() => {}); return; }
+  if (I) { FB.set('rooms/' + room.code + '/state', JSON.parse(JSON.stringify(partyState()))).catch(() => {}); return; }
   if (!M) {
 
-    const r = rules(), lobby = { phase:'lobby', game:curGame(), mode:r.mode, last:lastGame, kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
+    const r = rules(), lobby = { phase:'lobby', game:curGame(), mode:r.mode, last:lastGame, eve:eveGames().length ? JSON.stringify(eveData()) : null, kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
 
     const pool = validSelection();
 
@@ -8136,6 +8265,7 @@ function drawPlayer(r){
 
     }
 
+    html += eveBox(st.eve, seat.key);
     if (PARTY[st.game]) html += '<div class="box"><h2>So geht’s</h2><p class="muted" style="margin:.4rem 0 0">' + esc(PARTY[st.game].how) + '</p></div>';
     else if (st.mode === 'bingo') html += legendHtml(st.legend, st.levels && st.levels[seat.key] === 'adv' ? 'adv' : 'normal');
 
