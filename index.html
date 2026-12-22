@@ -143,6 +143,9 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gslf{background:linear-gradient(160deg,#F58A1F,#B84A06 55%,#6B2600)}
 .gcard.gslf .gfoot{background:rgba(66,22,0,.78)}
 .gcard.gslf .gopen{color:#9A3A00}
+.gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
+.gcard.gboard .gfoot{background:rgba(5,14,44,.84)}
+.gcard.gboard .gopen{color:#17408F}
 .gcard .gart{position:absolute;left:0;right:0;top:0;width:100%;height:auto}
 .hubhead{margin:1.7rem 0 .55rem;padding:0 .2rem}
 .glist{background:var(--surface);border-radius:22px;overflow:hidden}
@@ -172,6 +175,33 @@ textarea.field{min-height:5rem;resize:vertical}
 .iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
 .iword small{display:block;color:var(--muted);font-size:.875rem}
 .iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
+/* Quizboard */
+.bbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;margin-top:1rem}
+.bbar>div{padding:.45rem .6rem;border-radius:12px;color:#fff;min-width:0;text-align:center}
+.bbar .hot{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--gold)}
+.bbar span{display:block;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbar b{font-variant-numeric:tabular-nums}
+.qgrid{margin-top:.8rem}
+@media(min-width:700px){main:has(.qgrid){max-width:60rem}.qgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem}.qgrid .bcat{display:flex;flex-direction:column}.qgrid h3{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}.qgrid .bcat>div{grid-template-columns:1fr}}
+.bcat h3{margin:.7rem .1rem .3rem;font-size:.95rem;font-weight:600}
+.bcat>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.bcat button{min-height:46px;padding:0;border:0;border-radius:12px;background:linear-gradient(180deg,#2C68CE,#1C4699);color:#fff;font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;opacity:1}
+.bcat button.gone{background:var(--fill);color:var(--muted);opacity:.45}
+.bcard{padding:1rem 1.1rem 1.3rem;border-radius:22px;background:linear-gradient(160deg,#2C68CE,#15357A);color:#fff;text-align:center}
+.bcard>div{display:flex;justify-content:space-between;gap:1rem;font-weight:600;font-size:.95rem}
+.bcard>div span+span{font-variant-numeric:tabular-nums;color:#FFDE6B}
+.bcard h2{font-family:var(--head);font-size:clamp(1.35rem,6vw,1.75rem);line-height:1.2;margin:1rem 0 0;text-wrap:balance}
+.bcard p{margin:1rem 0 0;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.3);font-size:.95rem}
+.bcard p b{display:block;font-size:1.35rem}
+.bcard~.who{margin-top:1rem}
+.buzzer{display:block;width:min(56vw,210px);aspect-ratio:1;margin:1.4rem auto .4rem;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#F0394B,#B30F24 70%);color:#fff;font-family:var(--head);font-size:1.7rem;font-weight:700;box-shadow:0 8px 0 #6E0816,0 16px 28px rgba(0,0,0,.3)}
+.buzzer:active{transform:translateY(6px);box-shadow:0 2px 0 #6E0816,0 6px 12px rgba(0,0,0,.3)}
+.bteam{display:block;width:100%;margin-top:.6rem;padding:.9rem 1.1rem;border:0;border-radius:18px;color:#fff;text-align:left}
+.bteam b{display:block;font-size:1.15rem}
+.bteam span{overflow-wrap:anywhere}
+.tdot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.5rem}
+.sword i.ok{color:var(--ok)}
+.sword i.bad{color:var(--bad)}
 /* Abendwertung, eigene Inhalte */
 .rank .rn small{display:block;color:var(--muted);font-size:.875rem;font-weight:500}
 .everow{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
@@ -4189,7 +4219,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4227,7 +4257,7 @@ const IMP_MIN = 3, IMP_TWO = 6;
 /* ---------- Eigene Inhalte ----------
    Eigene Wörter, Fragen und Kategorien liegen nur auf dem Haupthandy (store „own“). */
 const OWN_WORDS = 'Eigene Wörter', OWN_QS = 'Eigene Fragen', OWN_MIN = 5, OWN_MAX = 300;
-const ownAll = () => ({ imposter:[], guess:[], slf:[], ...store.get('own', {}) });
+const ownAll = () => ({ imposter:[], guess:[], slf:[], board:[], ...store.get('own', {}) });
 const ownOf = g => ownAll()[g];
 const setOwn = (g, list) => store.set('own', { ...ownAll(), [g]:list });
 // Alle wählbaren Kategorien eines Spiels, die eigenen eingeschlossen
@@ -4235,14 +4265,27 @@ function catsOf(g){
   const own = ownOf(g), base = PARTY[g].cats;
   if (g === 'imposter') return own.length >= OWN_MIN ? [...base, OWN_WORDS] : base;
   if (g === 'guess') return own.length ? [...base, OWN_QS] : base;
-  return g === 'slf' ? [...base, ...own] : base;
+  return g === 'slf' ? [...base, ...own] : g === 'board' ? [...base, ...own.map(x => x.name)] : base;
 }
 const pickedCats = (g, r) => catsOf(g).filter(c => !r.off.includes(c));
 const OWN_UI = {
   imposter:{ title:'Eigene Wörter', none:'Zum Beispiel Insider, Orte oder Leute, die ihr alle kennt.', hint:'Ein Wort pro Zeile', note:n => n < OWN_MIN ? 'Ab ' + OWN_MIN + ' Wörtern erscheint die Kategorie „' + OWN_WORDS + '“.' : 'Kategorie „' + OWN_WORDS + '“, der Imposter rät dann aus diesen Wörtern.' },
   guess:{ title:'Eigene Fragen', none:'Zum Beispiel: Wie viele Kilometer sind es bis zu Oma?', note:() => 'Kategorie „' + OWN_QS + '“. Wer die Fragen schreibt, kennt natürlich die Antworten.' },
-  slf:{ title:'Eigene Kategorien', none:'Zum Beispiel „Grund, die Schule zu schwänzen“.', hint:'Eine Kategorie pro Zeile', note:() => 'Neue Kategorien sind gleich ausgewählt.' }
+  slf:{ title:'Eigene Kategorien', none:'Zum Beispiel „Grund, die Schule zu schwänzen“.', hint:'Eine Kategorie pro Zeile', note:() => 'Neue Kategorien sind gleich ausgewählt.' },
+  board:{ title:'Eigene Kategorien', none:'Eine Kategorie braucht vier Fragen, von leicht bis schwer.', note:() => 'Neue Kategorien sind gleich ausgewählt. Wer die Fragen schreibt, kennt natürlich die Antworten.' }
 };
+function ownAddBoard(name, qs){
+  name = name.replace(/\s+/g, ' ').trim().slice(0, 30);
+  qs = qs.map(x => ({ q:x.q.replace(/\s+/g, ' ').trim().slice(0, 200), a:x.a.replace(/\s+/g, ' ').trim().slice(0, 120) }));
+  if (!name) return 'Gib der Kategorie einen Namen.';
+  if (catsOf('board').some(c => slfPlain(c) === slfPlain(name))) return 'Diese Kategorie gibt es schon.';
+  const i = qs.findIndex(x => !x.q || !x.a.split(';').some(y => slfPlain(y)));
+  if (i >= 0) return 'Für ' + BOARD_VALS[i] + ' Punkte fehlt noch ' + (qs[i].q ? 'die Antwort.' : 'die Frage.');
+  if (new Set(qs.map(x => x.q)).size < 4) return 'Jede Frage darf nur einmal vorkommen.';
+  if (ownOf('board').length >= 50) return 'Mehr als 50 eigene Kategorien gehen nicht.';
+  setOwn('board', [...ownOf('board'), { name, qs }]);
+  return '';
+}
 // Doppelte und leere Zeilen fallen weg. Ergebnis: Zahl der neuen Einträge
 function ownAdd(g, text){
   const have = new Set([...ownOf(g), ...(g === 'slf' ? SLF_CATS : [])].map(slfPlain)), fresh = [];
@@ -4277,6 +4320,10 @@ function ownSheet(g){
   if (g === 'guess') {
     const q = field('Frage', 'textarea', 'ownQ'), a = field('Antwort (Zahl)', 'input', 'ownA', '', 'decimal'), u = field('Einheit, wenn nötig', 'input', 'ownU', 'Meter, Euro, Jahr …');
     add.onclick = () => { const err = ownAddQuestion(q.value, a.value, u.value); if (err) toast(err); else again('Frage gespeichert.'); };
+    } else if (g === 'board') {
+    const name = field('Name der Kategorie', 'input', 'ownN');
+    const qs = BOARD_VALS.map(v => [field('Frage für ' + v, 'textarea', 'ownQ' + v), field('Antwort für ' + v, 'input', 'ownA' + v, 'Mehrere mit ; trennen')]);
+    add.onclick = () => { const err = ownAddBoard(name.value, qs.map(([q, a]) => ({ q:q.value, a:a.value }))); if (err) toast(err); else again('Kategorie gespeichert.'); };
   } else {
     const f = field(ui.hint, 'textarea', 'ownT');
     add.onclick = () => { if (!f.value.trim()) { f.focus(); return; } const n = ownAdd(g, f.value); again(n === 1 ? '1 Eintrag gespeichert.' : n ? n + ' Einträge gespeichert.' : 'Das gibt es schon.'); };
@@ -4285,7 +4332,7 @@ function ownSheet(g){
   if (!list.length) { $('#peek').hidden = false; return; }
   const box = el('div', 'ownlist');
   list.forEach((x, i) => {
-    const name = g === 'guess' ? x.q : x, row = el('div', 'drow'), t = txt('span', 'dn', name), b = txt('button', 'nav sm', 'Löschen'); b.type = 'button'; b.setAttribute('aria-label', name + ' löschen');
+    const name = g === 'guess' ? x.q : g === 'board' ? x.name : x, row = el('div', 'drow'), t = txt('span', 'dn', name), b = txt('button', 'nav sm', 'Löschen'); b.type = 'button'; b.setAttribute('aria-label', name + ' löschen');
     if (g === 'guess') t.append(txt('small', '', numText(x.a, x.unit)));
     b.onclick = () => { setOwn(g, ownOf(g).filter((_, j) => j !== i)); again(); };
     row.append(t, b); box.append(row);
@@ -4342,7 +4389,7 @@ function renderPartyMenu(){
   ob.onclick = () => ownSheet(g); box.append(ob);
   const s = savedParty(g), n = room.code ? onlineKeys().size : 0;
   $('#pmResume').hidden = $('#pmDrop').hidden = !s;
-  if (s) $('#pmResume').textContent = 'Weiterspielen: Runde ' + s.round + ' von ' + s.rounds;
+  if (s) $('#pmResume').textContent = 'Weiterspielen: ' + roundText({ ...s, game:g });
   $('#pmGo').textContent = GAME_NAMES[g] + ' starten' + (n >= p.min ? ' mit ' + n + ' Spielern' : '');
 }
 function partyStart(g){
@@ -4424,11 +4471,11 @@ function impNext(){
    Nach 12 Stunden ohne Spiel fängt ein neuer Abend an. */
 const EVE_PTS = [3, 2, 1], EVE_HOURS = 12;
 function eveGames(){ const e = store.get('evening', null); return e && Array.isArray(e.games) && Date.now() - e.at < EVE_HOURS * 3600e3 ? e.games : []; }
-// list: [{ key, name, score, won }]. Gleichstand heißt gleicher Platz.
+// list: [{ key, name, score, won }]. Gleichstand heißt gleicher Platz, ein Team (group) belegt nur einen.
 function eveAdd(game, list){
   if (list.length < 2) return;
   const val = x => (x.won ? 1e6 : 0) + x.score, res = {};
-  for (const x of list) res[x.key] = { name:x.name, won:!!x.won, pts:x.none ? 0 : EVE_PTS[list.filter(y => val(y) > val(x)).length] || 0 };
+  for (const x of list) res[x.key] = { name:x.name, won:!!x.won, pts:x.none ? 0 : EVE_PTS[new Set(list.filter(y => val(y) > val(x)).map(y => y.group === undefined ? y.key : y.group)).size] || 0 };
   store.set('evening', { at:Date.now(), games:[...eveGames(), { game, res }] });
 }
 function eveData(){
@@ -4586,20 +4633,21 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
+const roundText = s => (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + ' von ' + s.rounds;
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
   if ($('#igame').hidden) return;
   const p = PARTY[I.game], st = partyState();
   $('#iRoom').textContent = 'Raum ' + room.code + ' (' + onlineKeys().size + ')';
-  $('#iInfo').textContent = 'Runde ' + I.round + ' von ' + I.rounds;
+  $('#iInfo').textContent = roundText(I);
   $('#iSelf').hidden = I.phase === 'over' || selfActive();
   setHtml($('#iBody'), p.html(st, null)); if (p.after) p.after(st, null); partyCheer(st, null);
   const acts = $('#iActions'); acts.innerHTML = '';
   const btn = (label, fn, p) => { const b = txt('button', 'btn ' + (p ? 'primary' : 'secondary'), label); b.type = 'button'; b.onclick = fn; acts.append(b); };
   if (I.phase === 'over') { btn('Zurück in den Warteraum', partyEnd, true); btn('Nochmal spielen', partyAgain); }
   else if (I.phase === 'reveal') btn(I.round < I.rounds ? PARTY[I.game].next : 'Zum Endstand', partyForce, true);
-  else { btn(p.label(), partyForce, I.phase === 'clues'); const x = p.extra(); if (x) btn(...x); }
+  else { btn(p.label(), partyForce, I.phase === 'clues' || (p.main && p.main())); const x = p.extra(); if (x) btn(...x); }
 }
 function impVoteNow(){ if (I && I.phase === 'clues') { I.phase = 'vote'; partyPush(); } }
 function renderPartyAdmin(bar, end, nb){
@@ -5113,6 +5161,502 @@ function slfClick(act, v, st, b){
   if (act === 'sready') send({ t:'ready', step:st.step }); else slfSend(act);
   return true;
 }
+/* ---------- Quizboard ----------
+   Teams oder Einzelne wählen reihum ein Feld. Richtig bringt die Punkte, falsch kostet die Hälfte, danach dürfen die anderen buzzern.
+   Je Kategorie 12 Zeilen: drei Fragen zu 100, drei zu 200, drei zu 300, drei zu 500. Hinter | stehen die gültigen Antworten, mit ; getrennt, die erste wird angezeigt. */
+const BOARD_VALS = [100, 200, 300, 500], BOARD_BUZZ = 12;
+const BOARD_QS = {
+  'Geografie':`Wie heißt die Hauptstadt von Spanien?|Madrid
+Auf welchem Kontinent liegt Ägypten?|Afrika
+Welcher große Fluss fließt durch Köln?|Rhein
+Wie heißt die Hauptstadt von Australien?|Canberra
+In welchem Land steht die Inkastadt Machu Picchu?|Peru
+Welches ist das größte deutsche Bundesland nach Fläche?|Bayern
+Wie heißt die Hauptstadt von Kanada?|Ottawa
+In welchem Land liegt der Kilimandscharo?|Tansania
+Wie heißt die größte Insel der Welt?|Grönland
+Wie heißt der tiefste See der Welt?|Baikalsee;Baikal
+In welchem Land liegt die Stadt Samarkand?|Usbekistan
+Wie heißt die Hauptstadt von Kasachstan?|Astana`,
+  'Tierreich':`Welches ist das größte Tier der Welt?|Blauwal
+Welches Tier ist das schnellste an Land?|Gepard
+Welches Insekt macht Honig?|Biene;Honigbiene;Bienen
+Wie nennt man ein männliches Schwein?|Eber;Keiler
+Welcher Vogel legt seine Eier in fremde Nester?|Kuckuck
+Wie nennt man das Junge einer Ziege?|Zicklein;Kitz;Ziegenkitz
+Welcher ist der größte lebende Vogel?|Strauß;Vogel Strauß;Afrikanischer Strauß
+Welches Säugetier kann aktiv fliegen?|Fledermaus;Fledermäuse;Flughund
+Wie heißt die größte Echse der Welt?|Komodowaran;Waran;Komododrache
+Wie heißt das Nest eines Eichhörnchens?|Kobel
+Welches Säugetier mit Schnabel legt Eier?|Schnabeltier
+Wie nennt man eine Gruppe von Wildschweinen?|Rotte`,
+  'Rund ums Geld':`Mit welcher Währung bezahlt man in den USA?|Dollar;US-Dollar;US Dollar
+Wie viele Cent sind ein Euro?|100;hundert;einhundert
+Welche Farbe hat der 50-Euro-Schein?|Orange
+Mit welcher Währung bezahlt man in Großbritannien?|Pfund;Britisches Pfund;Pfund Sterling
+Mit welcher Währung bezahlt man in Japan?|Yen
+Mit welcher Währung bezahlt man in der Schweiz?|Franken;Schweizer Franken
+Mit welcher Währung bezahlt man in Polen?|Zloty;Złoty
+Welches Tier steht an der Börse für steigende Kurse?|Bulle;Stier
+In welcher Stadt sitzt die Europäische Zentralbank?|Frankfurt;Frankfurt am Main
+Mit welcher Währung bezahlt man in Thailand?|Baht
+Mit welcher Währung bezahlt man in Ungarn?|Forint
+Mit welcher Währung bezahlt man in Südafrika?|Rand`,
+  'Marken und Logos':`Welche Marke hat einen angebissenen Apfel als Logo?|Apple
+Welche Sportmarke ist für ihre drei Streifen bekannt?|Adidas
+Welche Fast-Food-Kette hat ein gelbes M als Logo?|McDonald’s;McDonalds;Mc Donalds;Mäcces
+Welche Automarke hat vier Ringe als Logo?|Audi
+Aus welchem Land kommt IKEA?|Schweden
+Welche Marke „verleiht Flügel“?|Red Bull
+Welche Marke hat ein schwarzes Pferd auf gelbem Grund?|Ferrari
+Aus welchem Land kommt Samsung?|Südkorea
+Welche Firma brachte den Walkman heraus?|Sony
+Wer gründete Amazon?|Jeff Bezos;Bezos
+In welcher Stadt hat Adidas seinen Hauptsitz?|Herzogenaurach
+Wofür steht das W in BMW?|Werke`,
+  'Film und Serie':`Welcher Zauberschüler hat eine blitzförmige Narbe?|Harry Potter;Potter
+Welche Hautfarbe haben die Simpsons?|Gelb
+Wie heißt der kleine Clownfisch, den sein Vater im Meer sucht?|Nemo
+In welchem Film lieben sich Jack und Rose auf einem Schiff?|Titanic
+Wie heißt der Schneemann in „Die Eiskönigin“?|Olaf
+Welcher Agent trägt die Nummer 007?|James Bond;Bond
+In welcher Stadt kämpft Batman gegen das Verbrechen?|Gotham City;Gotham
+Wer spielte Captain Jack Sparrow?|Johnny Depp;Depp
+Wer ist der Vater von Luke Skywalker?|Darth Vader;Anakin Skywalker;Vader;Anakin
+Wer führte bei „Pulp Fiction“ Regie?|Quentin Tarantino;Tarantino
+Wie heißt „Heisenberg“ aus „Breaking Bad“ wirklich?|Walter White;Walter
+Wie heißt das Hotel in „Shining“?|Overlook Hotel;Overlook`,
+  'Musik':`Welche Band sang „We Will Rock You“?|Queen
+Wie viele Saiten hat eine normale Gitarre?|6;sechs
+Wer wurde „King of Pop“ genannt?|Michael Jackson;Jackson
+Aus welcher Stadt kamen die Beatles?|Liverpool
+Wer singt „Atemlos durch die Nacht“?|Helene Fischer;Fischer
+Aus welchem Land kommt ABBA?|Schweden
+Wer sang „Rolling in the Deep“?|Adele
+Wie hieß der Sänger von Nirvana?|Kurt Cobain;Cobain
+Welche Sängerin ließ „99 Luftballons“ steigen?|Nena
+Wer komponierte „Die Zauberflöte“?|Wolfgang Amadeus Mozart;Mozart
+Wer komponierte „Die vier Jahreszeiten“?|Antonio Vivaldi;Vivaldi
+Wie hieß Freddie Mercury mit Geburtsnamen?|Farrokh Bulsara;Bulsara`,
+  'Sport':`Wie viele Spieler hat eine Fußballmannschaft zu Beginn auf dem Feld?|11;elf
+Welche Sportart wird in Wimbledon gespielt?|Tennis
+Wie viele Ringe hat das olympische Logo?|5;fünf
+In welcher Stadt ist Schalke 04 zu Hause?|Gelsenkirchen
+In welcher Sportart gibt es den Slam Dunk?|Basketball
+Welche Farbe hat das Trikot des Führenden bei der Tour de France?|Gelb
+Welches Land wurde 2018 Fußball-Weltmeister der Männer?|Frankreich
+Wer schoss 2014 im WM-Finale das Siegtor?|Mario Götze;Götze
+Welcher Boxer hieß früher Cassius Clay?|Muhammad Ali;Ali
+In welcher Stadt waren die Olympischen Sommerspiele 2000?|Sydney
+Wie heißt beim Tennis der Spielstand 40 zu 40?|Einstand;Deuce
+Wie viele Punkte bringt beim Dart die Mitte der Scheibe?|50;fünfzig`,
+  'Geschichte':`Welches Bauwerk in Berlin fiel 1989?|Berliner Mauer;Mauer
+In welchem Land herrschten die Pharaonen?|Ägypten
+Welches Schiff sank 1912 nach dem Zusammenstoß mit einem Eisberg?|Titanic
+Wer war der erste Bundeskanzler der Bundesrepublik?|Konrad Adenauer;Adenauer
+Welcher Seefahrer erreichte 1492 Amerika?|Christoph Kolumbus;Kolumbus;Columbus
+Wer betrat als erster Mensch den Mond?|Neil Armstrong;Armstrong
+Wer war der erste Präsident der USA?|George Washington;Washington
+Bei welchem Ort wurde Napoleon 1815 endgültig besiegt?|Waterloo
+Wer erfand in Mainz den Buchdruck mit beweglichen Lettern?|Johannes Gutenberg;Gutenberg
+Wer flog als erster Mensch ins Weltall?|Juri Gagarin;Gagarin
+Welcher Vulkan verschüttete Pompeji?|Vesuv
+Welche ägyptische Herrscherin war die Geliebte von Julius Cäsar?|Kleopatra;Cleopatra`,
+  'Essen und Trinken':`Woraus werden Pommes gemacht?|Kartoffeln;Kartoffel
+Aus welchem Land kommt die Pizza?|Italien
+Welche Frucht steckt in Guacamole?|Avocado;Avocados
+Aus welcher Hülsenfrucht wird Hummus gemacht?|Kichererbsen;Kichererbse
+Aus welcher Frucht wird Wein gemacht?|Trauben;Weintrauben;Traube;Weintraube
+Aus welchem Land kommt Sushi, wie wir es kennen?|Japan
+Welches teure Gewürz färbt Paella gelb?|Safran
+Welcher Nachtisch besteht aus Löffelbiskuit, Kaffee und Mascarpone?|Tiramisu
+Aus welcher Bohne wird Tofu gemacht?|Sojabohne;Soja;Sojabohnen
+Wie heißt der scharfe, fermentierte Kohl aus Korea?|Kimchi
+Aus welcher Pflanze wird Tequila gemacht?|Agave;Blaue Agave;Agaven
+Aus welcher Nuss wird Marzipan gemacht?|Mandel;Mandeln`,
+  'Wissenschaft':`Wie lautet die chemische Formel für Wasser?|H2O;H₂O
+Welcher Planet wird der Rote Planet genannt?|Mars
+Um welchen Stern kreist die Erde?|Sonne
+Welcher ist der größte Planet unseres Sonnensystems?|Jupiter
+Welches Element hat das Zeichen O?|Sauerstoff;Oxygenium
+Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?|100;hundert
+Welches Element hat das Zeichen Au?|Gold
+Wer stellte die Relativitätstheorie auf?|Albert Einstein;Einstein
+Welches Gas nehmen Pflanzen bei der Fotosynthese auf?|Kohlendioxid;Kohlenstoffdioxid;CO2;CO₂
+Aus welchem Gas besteht der größte Teil der Luft?|Stickstoff
+Wer entdeckte das Penicillin?|Alexander Fleming;Fleming
+In welcher Einheit misst man den elektrischen Widerstand?|Ohm`,
+  'Videospiele':`Wie heißt der bekannteste Klempner von Nintendo?|Mario;Super Mario
+In welchem Spiel baut man mit Blöcken und fürchtet Creeper?|Minecraft
+Welches gelbe Pokémon begleitet Ash?|Pikachu
+Wie heißt der Bruder von Super Mario?|Luigi
+Wie heißt der blaue Igel von Sega?|Sonic
+In welchem Spiel fallen Blöcke, die volle Reihen bilden sollen?|Tetris
+Wie heißt der Held der „Zelda“-Spiele?|Link
+Wie heißt die Heldin von „Tomb Raider“?|Lara Croft;Lara;Croft
+In welcher Stadt spielt „GTA V“?|Los Santos
+Wie heißt der Hexer aus „The Witcher“?|Geralt von Riva;Geralt
+Aus welchem Land kommt das Studio hinter „Minecraft“?|Schweden
+Wie heißt der größte Gegenspieler in den „Zelda“-Spielen?|Ganon;Ganondorf`,
+  'Sprichwörter':`„Morgenstund hat Gold im …“|Mund
+„Der Apfel fällt nicht weit vom …“|Stamm
+„Wer andern eine Grube gräbt, fällt selbst …“|hinein;rein
+„Viele Köche verderben den …“|Brei
+„Einem geschenkten Gaul schaut man nicht ins …“|Maul
+„Lügen haben kurze …“|Beine
+„Stille Wasser sind …“|tief
+„Den Letzten beißen die …“|Hunde
+„Was Hänschen nicht lernt, lernt … nimmermehr“|Hans
+„Eine Schwalbe macht noch keinen …“|Sommer
+„Steter Tropfen höhlt den …“|Stein
+„Gut Ding will … haben“|Weile`,
+  'Der Körper':`Welches Organ pumpt das Blut durch den Körper?|Herz
+Wie viele Finger hat ein Mensch, die Daumen mitgezählt?|10;zehn
+Womit riecht man?|Nase
+Mit welchem Organ atmet man?|Lunge
+Welches ist das größte Organ des Menschen?|Haut
+Wie viele Zähne hat ein Erwachsener mit allen Weisheitszähnen?|32;zweiunddreißig
+Welcher ist der längste Knochen des Menschen?|Oberschenkelknochen;Oberschenkel;Femur
+Welches Organ filtert das Blut und bildet Urin?|Niere;Nieren
+In welchem Sinnesorgan sitzen die kleinsten Knochen?|Ohr;Mittelohr;Ohren
+Welches Organ stellt Insulin her?|Bauchspeicheldrüse;Pankreas
+Wie heißt die Kniescheibe mit Fachbegriff?|Patella
+Wie heißt die größte Schlagader des Menschen?|Aorta;Hauptschlagader`,
+  'Ich hab Angst':`Welches Fest feiert man am 31. Oktober mit Verkleidung?|Halloween
+Mit welcher Knolle hält man Vampire fern?|Knoblauch
+Welches Wesen verwandelt sich bei Vollmond?|Werwolf
+Welcher Vampir lebt in einem Schloss in Transsilvanien?|Dracula;Graf Dracula
+Wie heißt der Clown aus „Es“?|Pennywise
+Welches Gemüse höhlt man an Halloween aus?|Kürbis;Kürbisse
+Wie heißt die Angst vor Spinnen mit Fachbegriff?|Arachnophobie
+Wer schrieb „Es“ und „Shining“?|Stephen King;King
+In welchem See soll ein Ungeheuer namens Nessie leben?|Loch Ness
+Wie heißt die Angst vor engen Räumen mit Fachbegriff?|Klaustrophobie
+Wer schrieb „Frankenstein“?|Mary Shelley;Shelley
+Wie heißt der Mörder mit der Hockeymaske aus „Freitag der 13.“?|Jason Voorhees;Jason;Voorhees`,
+  'Märchen und Disney':`Bei wie vielen Zwergen wohnt Schneewittchen?|7;sieben
+Wer verliert auf dem Ball einen Schuh?|Aschenputtel;Cinderella;Aschenbrödel
+Wie heißt die Ente im Matrosenanzug?|Donald Duck;Donald
+Wer lässt aus einem Turm das lange Haar herunter?|Rapunzel
+Wie heißt der Sohn von Mufasa in „Der König der Löwen“?|Simba
+Wer knabbert mit Hänsel am Hexenhaus?|Gretel
+Wie heißt Disneys kleine Meerjungfrau?|Arielle;Ariel
+Wer kann Stroh zu Gold spinnen?|Rumpelstilzchen
+Wie heißen die Brüder, die Märchen sammelten?|Brüder Grimm;Grimm;Gebrüder Grimm
+Wer schrieb das Märchen „Die kleine Meerjungfrau“?|Hans Christian Andersen;Andersen
+Welches Tier steht bei den Bremer Stadtmusikanten ganz oben?|Hahn
+Wie heißt die Fee bei „Peter Pan“?|Tinkerbell;Tinker Bell;Glöckchen;Naseweis`,
+  'Internet':`Welche Suchmaschine hat ein buntes G als Logo?|Google
+Welche Videoplattform hat ein weißes Dreieck auf Rot als Logo?|YouTube;You Tube
+Welcher Messenger hat einen Telefonhörer auf Grün als Logo?|WhatsApp;Whats App
+Wie heißt Twitter seit 2023?|X
+Welche Streaming-Plattform hat Lila als Markenfarbe?|Twitch
+Wie heißt das Online-Lexikon, an dem jeder mitschreiben kann?|Wikipedia
+Wer gründete Facebook?|Mark Zuckerberg;Zuckerberg
+Aus welchem Land kommt ByteDance, die Firma hinter TikTok?|China
+Wofür steht „www“?|World Wide Web
+Wer erfand das World Wide Web?|Tim Berners-Lee;Berners-Lee;Berners Lee
+Welche Firma brachte ChatGPT heraus?|OpenAI;Open AI
+Welche Länderendung haben Internetadressen aus der Schweiz?|.ch;ch`,
+  'Auto und Verkehr':`Bei welcher Ampelfarbe muss man anhalten?|Rot
+Für welche Stadt steht das Kennzeichen B?|Berlin
+Welche Marke baute den Käfer?|VW;Volkswagen
+Für welche Stadt steht das Kennzeichen M?|München
+Wie viele Ecken hat ein Stoppschild?|8;acht
+Wie schnell darf man innerorts ohne anderes Schild fahren, in km/h?|50;fünfzig
+Für welche Stadt steht das Kennzeichen HH?|Hamburg;Hansestadt Hamburg
+Welche Richtgeschwindigkeit gilt auf deutschen Autobahnen, in km/h?|130;hundertdreißig
+Aus welchem Land kommt Volvo?|Schweden
+Wer meldete 1886 das erste Automobil zum Patent an?|Carl Benz;Karl Benz;Benz
+Für welche Stadt steht das Kennzeichen KA?|Karlsruhe
+Aus welchem Land kommt Škoda?|Tschechien;Tschechische Republik`,
+  'Stars und Promis':`Wer sang „Shake It Off“?|Taylor Swift;Swift
+Wer moderierte jahrzehntelang „Wetten, dass..?“?|Thomas Gottschalk;Gottschalk
+Welches Model sucht im Fernsehen „Germany’s Next Topmodel“?|Heidi Klum;Klum
+Wer spielte den Terminator?|Arnold Schwarzenegger;Schwarzenegger;Arnie
+Welcher Musiker von Modern Talking wurde als DSDS-Juror bekannt?|Dieter Bohlen;Bohlen
+Wie heißt die Frau von Barack Obama mit Vornamen?|Michelle;Michelle Obama
+Wer spielte Hermine in „Harry Potter“?|Emma Watson;Watson
+Wer spielte Forrest Gump?|Tom Hanks;Hanks
+Wer gründete die Raumfahrtfirma SpaceX?|Elon Musk;Musk
+Wie heißt Eminem mit bürgerlichem Namen?|Marshall Mathers;Mathers;Marshall Bruce Mathers
+Wie heißt Lady Gaga mit bürgerlichem Nachnamen?|Germanotta;Stefani Germanotta
+Wer spielte den Joker in „The Dark Knight“?|Heath Ledger;Ledger`
+};
+const BOARD_CATS = Object.keys(BOARD_QS);
+// Vier Stufen mit je einer Liste von Fragen
+function boardLevels(cat){
+  const own = ownOf('board').find(x => x.name === cat), parse = (q, a) => ({ q, a:a.split(';').map(x => x.trim()).filter(Boolean) });
+  if (own && !BOARD_QS[cat]) return own.qs.map(x => [parse(x.q, x.a)]);
+  if (!BOARD_QS[cat]) return [];
+  const l = BOARD_QS[cat].split('\n').map(x => parse(...x.split('|')));
+  return BOARD_VALS.map((_, i) => l.slice(i * 3, i * 3 + 3));
+}
+/* Getippte Antwort prüfen: Groß- und Kleinschreibung, Artikel und kleine Tippfehler zählen nicht. Zahlen müssen stimmen.
+   Die Lösung darf auch in einem Satz stehen, mehrere Vorschläge auf einmal gelten nicht. */
+function boardFits(said, answers){
+  const raw = String(said || '').trim();
+  if (!raw || /[;\/]|\boder\b/i.test(raw)) return false;
+  const words = s => String(s).trim().split(/[\s,.!?„“"()-]+/).map(slfPlain).filter(Boolean), have = words(raw), full = slfPlain(slfBare(raw));
+  return answers.some(a => {
+    const sol = slfPlain(slfBare(a));
+    if (!sol) return false;
+    if (full === sol) return true;
+    const need = words(slfBare(a)), at = have.findIndex((_, i) => need.every((w, j) => have[i + j] === w));
+    if (at >= 0 && need.length && have.length <= need.length + 4 && !have.some(w => ['nicht', 'kein', 'keine'].includes(w))) return true;
+    if (/\d/.test(sol) || /\d/.test(full)) return false;
+    return lev(full, sol) <= (sol.length >= 11 ? 2 : sol.length >= 5 ? 1 : 0);
+  });
+}
+const TEAM_NAMES = ['Team Rot', 'Team Blau', 'Team Grün'], TEAM_COLORS = ['#C1272D', '#1F5FBF', '#1E7A3C', '#7A3DB8', '#A84F00', '#0B6E75', '#B0246E', '#5A6270'];
+let boardTimer = null, boardTick = null, boardEnd = null;
+const boardMod = () => I.judge === 'mod' && !selfActive();
+const boardTeam = i => Object.keys(I.pl).filter(k => I.pl[k].team === i);
+const boardOnline = i => { const on = onlineKeys(); return boardTeam(i).some(k => on.has(k)); };
+function boardBuild(r){
+  const picked = shuffle(pickedCats('board', r)), used = store.get('boardUsed', []), taken = new Set(), seen = new Set(), boards = [];
+  for (let b = 0; b < r.boards; b++) {
+    const list = [];
+    for (const c of [...picked.filter(c => !seen.has(c)), ...picked.filter(c => seen.has(c))]) {
+      if (list.length >= r.per) break;
+      const qs = boardLevels(c).map(l => { const free = l.filter(x => !taken.has(x.q)), fresh = free.filter(x => !used.includes(x.q)), from = fresh.length ? fresh : free; return from[rnd(from.length)]; });
+      if (qs.length !== 4 || qs.some(q => !q)) continue;
+      qs.forEach(q => taken.add(q.q)); seen.add(c); list.push({ c, qs, done:[false, false, false, false] });
+    }
+    if (list.length) boards.push(list);
+  }
+  return boards;
+}
+function boardStart(r){
+  const boards = boardBuild(r), n = r.mode === 'solo' ? 0 : Math.min(Number(r.mode), onlineKeys().size);
+  I = { game:'board', phase:n ? 'teams' : 'pick', round:1, rounds:boards.length, step:1, judge:r.judge, time:r.time, solo:!n, boards, teams:TEAM_NAMES.slice(0, n).map((name, c) => ({ n:name, c, s:0 })), old:{}, pl:{}, order:[], turn:0, by:null, q:null, att:[] };
+  boardJoin();
+  I.turn = rnd(I.teams.length);
+  partyPush();
+}
+// Neue bekommen in „Jeder für sich“ einen eigenen Platz, sonst kommen sie ins kleinste Team
+function boardJoin(){
+  partyJoiners();
+  for (const k of shuffle(Object.keys(I.pl))) {
+    const p = I.pl[k];
+    if (p.team === undefined) {
+      if (I.old[k] !== undefined) p.team = I.old[k];
+      else if (I.solo) { p.team = I.teams.length; I.teams.push({ n:p.name, c:I.teams.length % TEAM_COLORS.length, s:0 }); }
+      else p.team = I.teams.map((_, i) => i).sort((a, b) => boardTeam(a).length - boardTeam(b).length)[0];
+    }
+    I.old[k] = p.team;
+    if (I.solo) I.teams[p.team].n = p.name;
+  }
+}
+function boardShuffle(){ Object.keys(I.pl).forEach(k => { delete I.pl[k].team; I.pl[k].ready = false; }); I.old = {}; boardJoin(); partyPush(); }
+function boardGo(phase){
+  clearTimeout(boardTimer); boardTimer = null;
+  I.phase = phase; I.step++;
+  for (const p of Object.values(I.pl)) p.pass = false;
+  boardWait();
+}
+const boardLeft = () => I.phase === 'buzz' ? BOARD_BUZZ : I.phase === 'answer' && !boardMod() ? I.time : 0;
+// Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit die letzte Eingabe noch ankommt.
+function boardWait(){
+  const left = boardLeft(), step = I.step;
+  if (!left) { clearTimeout(boardTimer); boardTimer = null; return; }
+  if (boardTimer) return;
+  boardTimer = setTimeout(() => {
+    boardTimer = null;
+    if (!I || I.game !== 'board' || I.step !== step || !boardLeft()) return;
+    if (I.phase === 'buzz') boardGo('result'); else boardJudge(false, '');
+    partyPush();
+  }, left * 1000 + 1500);
+}
+function boardPick(c, r){
+  const cat = I.boards[I.round - 1][c];
+  if (!cat || !cat.qs[r] || cat.done[r]) return false;
+  const q = cat.qs[r];
+  cat.done[r] = true;
+  store.set('boardUsed', [...store.get('boardUsed', []).filter(x => x !== q.q), q.q].slice(-600));
+  I.q = { cat:cat.c, text:q.q, a:q.a, pts:BOARD_VALS[r] * I.round }; I.att = []; I.by = I.turn;
+  boardGo('answer');
+  return true;
+}
+const boardOpen = () => I.teams.map((_, i) => i).filter(i => boardOnline(i) && !I.att.some(a => a.t === i));
+function boardJudge(ok, w){
+  I.att.push({ t:I.by, w:String(w || '').slice(0, 60), ok, no:[] });
+  boardGo(ok || !boardOpen().length ? 'result' : 'buzz');
+}
+// Einspruch: Stimmt mehr als die Hälfte der anderen zu, dreht sich die Wertung
+function boardMarks(){
+  const on = onlineKeys(); let won = false;
+  return I.att.map((a, i) => {
+    const others = Object.keys(I.pl).filter(k => on.has(k) && I.pl[k].team !== a.t), no = others.filter(k => a.no.includes(k)).length, need = Math.floor(others.length / 2) + 1;
+    const ok = others.length && no >= need ? !a.ok : a.ok, half = I.q.pts / 2, pts = won ? 0 : ok ? (i ? half : I.q.pts) : -half;
+    if (ok) won = true;
+    return { t:a.t, w:a.w, ok, no, need, pts, void:won && !pts };
+  });
+}
+const boardScore = (i, marks) => I.teams[i].s + marks.filter(m => m.t === i).reduce((s, m) => s + m.pts, 0);
+function boardTurn(){
+  const n = I.teams.length, ring = Array.from({ length:n }, (_, i) => (I.turn + 1 + i) % n);
+  I.turn = [boardOnline, i => boardTeam(i).length > 0].map(f => ring.find(f)).find(x => x !== undefined) ?? ring[0];
+}
+function boardNext(){
+  const marks = boardMarks();
+  I.teams.forEach((t, i) => { t.s = boardScore(i, marks); });
+  I.q = null; I.att = []; I.by = null;
+  if (I.boards[I.round - 1].every(c => c.done.every(Boolean))) {
+    if (I.round >= I.rounds) { boardOver(); return; }
+    I.round++;
+  }
+  boardTurn(); boardGo('pick'); partyPush();
+}
+function boardOver(){
+  clearTimeout(boardTimer); boardTimer = null;
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length), max = Math.max(...live.map(i => I.teams[i].s)), best = live.filter(i => I.teams[i].s === max);
+  for (const p of Object.values(I.pl)) { p.score = I.teams[p.team].s; p.plus = 0; }
+  I.winners = best.length < live.length ? Object.keys(I.pl).filter(k => best.includes(I.pl[k].team)) : [];
+  I.phase = 'over'; I.step++;
+  eveAdd(GAME_NAMES.board, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), group:p.team })));
+  partyPush(); store.del(PARTY.board.key);
+}
+function boardReady(force){
+  if (I.teams.some((_, i) => !boardTeam(i).length)) { if (force) toast('Jedes Team braucht mindestens einen Spieler.'); return false; }
+  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (!force && !(act.length > 1 && act.every(k => I.pl[k].ready))) return false;
+  boardGo('pick'); return true;
+}
+function boardSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin();
+  if (I.phase === 'answer' && !boardTeam(I.by).length) boardJudge(false, '');
+  if (I.phase === 'buzz' && !boardOpen().length) boardGo('result');
+  if (I.phase === 'pick' && !boardTeam(I.turn).length) { boardTurn(); I.step++; }
+  boardWait();
+  partyPush();
+}
+function boardAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.step !== I.step) return;
+  if (I.phase === 'teams') {
+    if (a.t === 'team' && I.teams[a.i]) { p.team = I.old[k] = a.i; p.ready = false; }
+    else if (a.t === 'ready') { p.ready = true; boardReady(false); }
+    else return;
+  }
+  else if (I.phase === 'pick' && a.t === 'pick' && p.team === I.turn) { if (!boardPick(a.c, a.r)) return; }
+  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !boardMod()) boardJudge(boardFits(a.w, I.q.a), a.w);
+  else if (I.phase === 'buzz' && a.t === 'buzz' && boardOpen().includes(p.team)) { I.by = p.team; boardGo('answer'); }
+  else if (I.phase === 'buzz' && a.t === 'pass') {
+    p.pass = true; const on = onlineKeys();
+    if (boardOpen().every(i => boardTeam(i).filter(x => on.has(x)).every(x => I.pl[x].pass))) boardGo('result');
+  }
+  else if (I.phase === 'result' && a.t === 'flip' && !boardMod()) { const x = String(a.x || '').split(','); I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); }); }
+  else if (I.phase === 'result' && a.t === 'next' && p.team === boardNextTurn()) { boardNext(); return; }
+  else return;
+  partyPush();
+}
+// Wer nach dieser Frage dran ist, tippt auf Weiter
+function boardNextTurn(){ const t = I.turn; boardTurn(); const n = I.turn; I.turn = t; return n; }
+function boardForce(){
+  if (I.phase === 'teams') { if (!boardReady(true)) return; }
+  else if (I.phase === 'pick') { boardTurn(); I.step++; }
+  else if (I.phase === 'answer') boardJudge(false, '');
+  else if (I.phase === 'buzz') boardGo('result');
+  else { boardNext(); return; }
+  partyPush();
+}
+// Tippen auf dem Haupthandy in der Mitte
+function boardHost(act, v){
+  if (!partyRunning()) return;
+  if (act === 'field' && I.phase === 'pick') { if (boardPick(...v.split(',').map(Number))) partyPush(); }
+  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
+}
+// Lösungen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
+function boardState(){
+  const on = onlineKeys(), marks = I.q ? boardMarks() : [], pl = {}, show = I.phase === 'result';
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
+  return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ n:t.n, c:t.c, s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
+    board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts } : null,
+    att:JSON.stringify(marks), sol:show ? I.q.a[0] : null, winners:I.winners || null, kicked:room.kicked };
+}
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE'), plainPts = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE');
+function boardHtml(st, me){
+  const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '';
+  const dot = t => '<i class="tdot" style="background:' + TEAM_COLORS[t.c] + '"></i>';
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s);
+  if (st.phase === 'over') {
+    const best = [...new Set((st.winners || []).map(k => st.pl[k] && st.pl[k].team))].filter(i => i !== undefined), rank = [...live].sort((a, b) => b.s - a.s);
+    return (best.length ? winHtml(best.map(tn), st.solo && best.length === 1 && best[0] === my, tn(my), plainPts(teams[best[0]].s) + ' Punkte') : whoHtml(GAME_NAMES.board, 'Unentschieden', '')) +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + rank.map(t => '<div class="rrow' + (best.includes(t.i) ? ' w' : '') + '"><span class="rk">' + (1 + rank.filter(x => x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + plainPts(t.s) + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  if (st.phase === 'teams') return whoHtml('Quizboard', 'Teams wählen', me ? 'Tippe auf ein Team, um zu wechseln.' : 'Jeder wählt am eigenen Handy.') +
+    teams.map((t, i) => { const tag = me ? 'button' : 'div'; return '<' + tag + (me ? ' type="button" data-act="team" data-v="' + i + '" aria-pressed="' + (i === my) + '"' : '') + ' class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><b>' + esc(t.n) + (i === my ? ' ✓' : '') + '</b><span>' + esc(t.m.join(', ') || 'noch leer') + '</span></' + tag + '>'; }).join('') +
+    (me ? '<div class="actions">' + (st.pl[me] && st.pl[me].ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">Passt so</button>') + '</div>' : '') +
+    '<p class="status">' + Object.values(st.pl).filter(p => p.on && p.ready).length + ' von ' + Object.values(st.pl).filter(p => p.on).length + ' sind bereit</p>';
+  const hot = st.phase === 'pick' ? st.turn : st.phase === 'answer' ? st.by : null;
+  const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + plainPts(t.s) + '</b></div>').join('') + '</div>';
+  if (st.phase === 'pick') {
+    const mine = my === st.turn, can = mine || !me, dbl = st.round > 1;
+    return whoHtml('Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : ''), mine && st.solo ? 'Du bist dran' : tn(st.turn), mine ? (st.solo ? 'Wähle ein Feld' : 'Euer Team wählt ein Feld') : 'wählt ein Feld') + bar +
+      '<div class="qgrid">' + JSON.parse(st.board).map((c, i) => '<div class="bcat"><h3>' + esc(c.c) + '</h3><div>' + BOARD_VALS.map((v, r) => '<button type="button" data-act="field" data-v="' + i + ',' + r + '"' + (c.d[r] || !can ? ' disabled' : '') + ' class="' + (c.d[r] ? 'gone' : '') + '" aria-label="' + esc(c.c) + ', ' + v * st.round + ' Punkte' + (c.d[r] ? ', weg' : '') + '">' + v * st.round + '</button>').join('') + '</div></div>').join('') + '</div>';
+  }
+  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div><h2>' + esc(st.q.text) + '</h2>' + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : !me && st.mod ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
+  const clock = st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '';
+  const tries = marks.length ? '<div class="box done">' + marks.map((m, i) => {
+    const can = st.phase === 'result' && (me ? !st.mod && my !== m.t : true), on = me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
+    const sub = (m.void ? 'zählt nicht mehr' : m.ok ? 'richtig' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
+    return '<' + tag + (can ? ' type="button" data-act="flip" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b>' + dot(teams[m.t]) + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.pts > 0 ? 'ok' : m.pts < 0 ? 'bad' : '') + '">' + signed(m.pts) + '</i></' + tag + '>';
+  }).join('') + '</div>' : '';
+  if (st.phase === 'answer') {
+    const mine = my === st.by, half = marks.length ? st.q.pts / 2 : st.q.pts;
+    const line = whoHtml(marks.length ? 'Gebuzzert' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), 'Richtig ' + signed(half) + ', falsch ' + signed(-st.q.pts / 2));
+    return card + line + (mine && !st.mod ? '<label class="gnum"><span>' + (st.solo ? 'Deine Antwort' : 'Eure Antwort, die erste zählt') + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>'
+      : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. Das Haupthandy wertet.</div>' : '') + clock + tries + bar;
+  }
+  if (st.phase === 'buzz') {
+    const can = my !== null && !marks.some(m => m.t === my), passed = me && st.pl[me] && st.pl[me].pass;
+    return card + (can && !passed ? '<button type="button" class="buzzer" data-act="buzz">Buzzer</button><p class="status">Richtig ' + signed(st.q.pts / 2) + ', falsch ' + signed(-st.q.pts / 2) + '</p><div class="actions"><button type="button" class="btn secondary" data-act="pass">Ich passe</button></div>'
+      : whoHtml('Falsch', 'Wer buzzert?', me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.')) + clock + tries + bar;
+  }
+  const go = my !== null && my === st.next;
+  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (!me ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+    (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(st.next)) + ' macht weiter …</p>' : '') + bar;
+}
+function boardFlips(st){
+  const key = (seat.code || '') + '|' + st.step;
+  if (seat.flipKey !== key) { seat.flipKey = key; seat.flips = []; }
+  return seat.flips;
+}
+function boardKeep(st){ const f = $('#bAns'); return !!(f && st.phase === 'answer' && !st.mod && f.dataset.q === String(st.step)); }
+function boardAfter(st, me){
+  if (!st.left) { boardEnd = null; return; }
+  const key = st.step + '|' + st.phase + '|' + (me || '');
+  if (!boardEnd || boardEnd.key !== key) boardEnd = { key, at:Date.now() + st.left * 1000 };
+  if (!boardTick) boardTick = setInterval(boardCount, 200);
+  boardCount();
+}
+function boardCount(){
+  if (!boardEnd) { clearInterval(boardTick); boardTick = null; return; }
+  const left = Math.max(0, Math.ceil((boardEnd.at - Date.now()) / 1000));
+  document.querySelectorAll('.bleft').forEach(e => { if (e.textContent !== String(left)) e.textContent = left; });
+  if (left || boardEnd.sent) return;
+  boardEnd.sent = true;
+  // Zeit um: Was schon im Feld steht, zählt
+  const f = $('#bAns'); if (f && f.value.trim()) send({ t:'ans', w:f.value.trim(), step:Number(f.dataset.q) });
+}
+function boardClick(act, v, st, b){
+  if (act === 'flip') {
+    const f = boardFlips(st), i = Number(v); seat.flips = f.includes(i) ? f.filter(x => x !== i) : [...f, i];
+    send({ t:'flip', x:seat.flips.join(','), step:st.step }); drawParty(seat.room, st); return true;
+  }
+  if (act === 'team') { send({ t:'team', i:Number(v), step:st.step }); return true; }
+  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next'].includes(act)) return false;
+  if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
+  b.disabled = true; setTimeout(() => { if (!b.classList.contains('gone')) b.disabled = false; }, 2500);
+  if (act === 'field') { const [c, r] = v.split(',').map(Number); send({ t:'pick', c, r, step:st.step }); }
+  else if (act === 'ans' || act === 'skip') send({ t:'ans', w:act === 'ans' ? $('#bAns').value.trim() : '', step:st.step });
+  else send({ t:act, step:st.step });
+  return true;
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 const PARTY = {
@@ -5134,7 +5678,15 @@ const PARTY = {
     how:'Ein Buchstabe wird ausgelost, dann schreiben alle gleichzeitig. Wer alle Felder voll hat, drückt Stopp. Die anderen haben dann noch ' + SLF_LEFT + ' Sekunden.',
     rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8'], [12, '12']]]],
     start:slfStart, state:slfState, html:slfHtml, sync:slfSync, action:slfAction, force:slfForce, keep:slfKeep, after:slfAfter, click:slfClick,
-    label:() => I.phase === 'stop' ? 'Sofort auswerten' : 'Runde stoppen', extra:() => I.phase === 'write' ? ['Anderer Buchstabe', () => { if (I && I.phase === 'write') slfRound(true); }] : null }
+    label:() => I.phase === 'stop' ? 'Sofort auswerten' : 'Runde stoppen', extra:() => I.phase === 'write' ? ['Anderer Buchstabe', () => { if (I && I.phase === 'write') slfRound(true); }] : null },
+  board:{ key:'boardMatch', store:'board', min:2, unit:'Board', defaults:{ mode:'solo', per:6, boards:2, judge:'auto', time:30 }, cats:BOARD_CATS, leastCats:3, short:'Feld wählen, antworten, buzzern. Ab 2 Spielern, auch in Teams.', next:'Weiter',
+    text:'Wählt reihum ein Feld vom Board: je mehr Punkte, desto schwerer. Liegt jemand falsch, dürfen die anderen buzzern. Du brauchst kein Spotify.',
+    foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung und spielt nicht mit.',
+    how:'Wählt reihum ein Feld vom Board. Richtig bringt die Punkte, falsch kostet die Hälfte. Danach dürfen die anderen buzzern und die Hälfte abstauben.',
+    rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
+    start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
+    main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', pick:'Team überspringen', answer:boardMod() ? 'Falsch' : 'Als falsch werten', buzz:'Niemand buzzert' })[I.phase] || 'Weiter',
+    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -9181,8 +9733,10 @@ const GAMES = [
   { name:'Schätzfragen', desc:'Die beste Schätzung holt den Punkt. Ab 2 Spielern.', cls:'ggue', open:() => openParty('guess'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#7FE3CF" stroke-width="4" stroke-linecap="round">' + Array.from({ length:27 }, (_, i) => '<path d="M' + (i * 15) + ' 118v-' + (i % 5 ? 14 : 30) + '"/>').join('') + '</g><g transform="translate(255 80) scale(.74)"><path d="M0 0-30-42a37 37 0 1 1 60 0z" fill="#FFD23D"/><circle cx="0" cy="-62" r="13" fill="#0B4A45"/></g>' + [70, 165, 325].map(x => '<circle cx="' + x + '" cy="66" r="11" fill="#fff"/>').join('') + '</svg>' },
   { name:'Stadt, Land, Fluss', desc:'Alle schreiben, bis jemand stoppt. Ab 2 Spielern.', cls:'gslf', open:() => openParty('slf'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['S', 95, 62, -9], ['L', 195, 56, 4], ['F', 295, 64, -4]].map(([l, x, y, r]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-39" y="-39" width="78" height="78" rx="18" fill="' + (l === 'L' ? '#FFD23D' : '#fff') + '"/><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#7A2E00" font-family="-apple-system,system-ui,sans-serif">' + l + '</text></g>').join('') + '</svg>' }
-];;
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['S', 95, 62, -9], ['L', 195, 56, 4], ['F', 295, 64, -4]].map(([l, x, y, r]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-39" y="-39" width="78" height="78" rx="18" fill="' + (l === 'L' ? '#FFD23D' : '#fff') + '"/><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#7A2E00" font-family="-apple-system,system-ui,sans-serif">' + l + '</text></g>').join('') + '</svg>' },
+  { name:'Quizboard', desc:'Feld wählen, antworten, buzzern. Auch in Teams.', cls:'gboard', open:() => openParty('board'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' }
+];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
   b.type = 'button'; b.onclick = o.open; return b;
@@ -9194,7 +9748,7 @@ function renderHub(){
   if (saved && store.get('token', null)) now.push({ name:'Weiterspielen', desc:'Musikquiz, ' + MODES[saved.mode].name + ', Runde ' + saved.round, icon:HUB_ICONS.play, color:'#DB1549', open:() => { renderHost(); resumeMatch(); } });
   for (const g of Object.keys(PARTY)) {
     const si = savedParty(g);
-    if (si) now.push({ name:'Weiterspielen', desc:GAME_NAMES[g] + ', Runde ' + si.round + ' von ' + si.rounds, icon:HUB_ICONS.play, color:'#5B3FD1', open:() => partyResume(g) });
+    if (si) now.push({ name:'Weiterspielen', desc:GAME_NAMES[g] + ', ' + roundText({ ...si, game:g }), icon:HUB_ICONS.play, color:'#5B3FD1', open:() => partyResume(g) });
   }
   if (room.code) { const n = onlineKeys().size; now.push({ name:'Warteraum ' + room.code, desc:!n ? 'Noch niemand da' : n === 1 ? '1 Spieler wartet' : n + ' Spieler warten', icon:HUB_ICONS.together, color:'#7A45D6', open:openLobby }); }
   if (now.length) list('', now);
@@ -9395,6 +9949,8 @@ function wire(){
   $('#iRoom').onclick = openLobby;
   $('#iSelf').onclick = selfJoinSheet;
   $('#pMain').addEventListener('click', partyClick);
+  $('#iBody').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && I && PARTY[I.game].host) PARTY[I.game].host(b.dataset.act, b.dataset.v); });
+  $('#pMain').addEventListener('keydown', e => { if (e.target.id === 'bAns' && e.key === 'Enter') { e.preventDefault(); $('#pMain [data-act="ans"]').click(); } });
   $('#pMain').addEventListener('input', guessInput);
   $('#pMain').addEventListener('input', slfInput);
   $('#pMain').addEventListener('keydown', slfEnter);
