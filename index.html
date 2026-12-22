@@ -132,6 +132,12 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard .gt b{display:block;font-size:1.375rem;font-weight:700;letter-spacing:-.018em;line-height:1.2}
 .gcard .gt span{display:block;font-size:.9rem;line-height:1.35;margin-top:.1rem}
 .gcard .gopen{flex:none;border-radius:999px;padding:.45rem 1.05rem;font-weight:600;font-size:.95rem;background:#fff;color:#B00A38}
+.gcard{min-height:220px}
+.gcard+.gcard{margin-top:1rem}
+.gcard.gimp{background:linear-gradient(160deg,#6B57F5,#3A24A8 55%,#1D1060)}
+.gcard.gimp .gfoot{background:rgba(20,10,66,.72)}
+.gcard.gimp .gopen{color:#3A24A8}
+.gcard .gart{position:absolute;left:0;right:0;top:0;width:100%;height:auto}
 .hubhead{margin:1.7rem 0 .55rem;padding:0 .2rem}
 .glist{background:var(--surface);border-radius:22px;overflow:hidden}
 .grow{position:relative;display:flex;align-items:center;gap:.85rem;width:100%;min-height:60px;padding:.6rem 1rem;border:0;background:none;text-align:left}
@@ -143,6 +149,23 @@ textarea.field{min-height:5rem;resize:vertical}
 .grow .gx b{display:block;font-weight:500}
 .grow .gx span{display:block;color:var(--muted);font-size:.875rem;line-height:1.35}
 .grow .chev{font-size:1.5rem}
+/* Imposter */
+.iplay{padding-top:.8rem}
+.iplay .who{margin-bottom:.4rem}
+.isec{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:190px;margin-top:1rem;padding:1.2rem;border:0;border-radius:26px;color:#fff;text-align:center;background:linear-gradient(160deg,#5B46E0,#2C1A8C)}
+.isec svg{width:3rem;height:3rem}
+.isec b{font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.isec.open b{font-family:var(--head);font-size:clamp(1.8rem,9vw,2.5rem);font-weight:700;line-height:1.1}
+
+.isec small{font-size:.95rem}
+.isec span{font-size:.875rem}
+.isec.open span{margin-top:.6rem}
+.ivote{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem}
+.ivote button{border:0;border-radius:14px;min-height:56px;padding:.6rem;background:var(--surface);font-weight:600;overflow-wrap:anywhere}
+.ivote button.on{background:var(--accent-fill);color:var(--on-accent)}
+.iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
+.iword small{display:block;color:var(--muted);font-size:.875rem}
+.iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
 /* Musik */
 
 .pl{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-top:1px solid var(--line)}
@@ -678,7 +701,7 @@ ol.steps li{margin:.25rem 0}
 @keyframes sheetup{from{transform:translateY(60%)}}
 .sheet{background:var(--surface);border-radius:28px;padding:1.3rem;width:100%;max-width:28rem;margin-bottom:env(safe-area-inset-bottom,0);max-height:85dvh;overflow-y:auto;animation:sheetup .35s var(--ease) both}
 
-.toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;
+.toast{position:fixed;pointer-events:none;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;
   background:rgba(44,44,46,.94);color:#fff;padding:.75rem 1.1rem;border-radius:18px;max-width:calc(100% - 2rem);z-index:30;font-size:.95rem;box-shadow:0 8px 28px rgba(0,0,0,.22)}
 
 /* Ergänzungen */
@@ -1235,13 +1258,33 @@ ol.steps li{margin:.25rem 0}
 
 
 
+<!-- Imposter: Menü -->
+<section class="screen" id="imp" hidden>
+  <div class="topbar"><button class="nav" id="impBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiele</button></div>
+  <h1>Imposter</h1>
+  <p class="muted">Alle bekommen dasselbe geheime Wort aufs Handy, nur der Imposter nicht. Reihum gibt jeder laut einen Hinweis, dann stimmt ihr ab. Du brauchst kein Spotify.</p>
+  <div id="impShared"></div>
+  <div class="box" id="impRules"></div>
+  <p class="muted small" style="margin:.8rem .2rem 0">Punkte: Wird der Imposter enttarnt und rät das Wort nicht, bekommen alle anderen 1 Punkt. Rät er es, bekommt er 1 Punkt. Entkommt er, auch bei Gleichstand, sind es 2.</p>
+  <div class="startarea">
+    <button class="btn secondary" id="impResume" type="button" hidden></button>
+    <button class="link" id="impDrop" type="button" hidden style="justify-self:center;margin-top:-.3rem">Gespeichertes Spiel verwerfen</button>
+    <button class="btn primary" id="impGo" type="button">Imposter starten</button>
+  </div>
+</section>
+<!-- Imposter: Haupthandy in der Mitte -->
+<section class="screen" id="igame" hidden>
+  <div class="gamebar"><button class="nav" id="iEnd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiel beenden</button><button class="nav" id="iRoom" type="button"></button><button class="nav" id="iSelf" type="button">Mitspielen</button><span id="iInfo" style="margin-left:auto;font-weight:600"></span></div>
+  <div class="iplay" id="iBody" aria-live="polite"></div>
+  <div class="actions" id="iActions"></div>
+</section>
 <!-- Warteraum (Haupthandy) -->
 
 <section class="screen" id="lobby" hidden>
 
   <div class="topbar"><h1>Warteraum</h1><button class="nav" id="lobbyBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Menü</button></div>
 
-  <p class="muted" style="margin:0">Scannt den Code mit der Handykamera oder gebt den Raumcode ein. Hier wartet ihr, bis das Haupthandy ein Spiel startet.</p>
+  <p class="muted" style="margin:0">Scannt den Code mit der Handykamera oder gebt den Raumcode ein. Der Raum gilt für alle Spiele, ihr müsst nur einmal beitreten.</p>
 
   <div class="qr" id="qrBox"></div>
 
@@ -1257,6 +1300,7 @@ ol.steps li{margin:.25rem 0}
 
   </div>
 
+  <div class="box" id="lobbyGames"></div>
   <div class="box" id="lobbyLevels" hidden></div>
 
   <div class="startarea">
@@ -1684,7 +1728,7 @@ const cloud = {
 
 function afterRestore(){
 
-  if (!$('#home').hidden) renderHome();
+  refreshMenu();
 
   if (!$('#playlists').hidden) { renderPlaylists(); renderMixes(); }
 
@@ -2039,7 +2083,7 @@ async function loadPlaylists(){
 
     renderPlaylists(); renderMixes(); renderSelInfo(); renderMusicInfo();
 
-    if (!$('#home').hidden) renderHome();
+    refreshMenu();
 
     await cloud.init();
 
@@ -2967,6 +3011,7 @@ function holdMusic(){
 // Schon beim Öffnen des Spielraums und beim Spielstart das Handy mit Stille wachhalten, damit die erste Karte sofort läuft
 
 async function wakeHold(){
+  if (curGame() !== 'music' || impRunning() || !store.get('token', null)) return;
 
   if (afterClip() !== 'silence' || clip.on || clip.running || silentOn) return;
 
@@ -3752,7 +3797,7 @@ function setLevel(k, v){
 
   } else if (!M) pushState();
 
-  if (!$('#home').hidden) renderHome();
+  refreshMenu();
 
   if (!$('#lobby').hidden) drawLobby();
 
@@ -3804,7 +3849,7 @@ function togglePl(k, id, pool){
 
   all[k] = [...skip]; store.set('plSkip', all);
 
-  if (!$('#home').hidden) renderHome();
+  refreshMenu();
 
   if (!$('#lobby').hidden) drawLobby();
 
@@ -3853,8 +3898,9 @@ const running = () => !!(M && M.phase !== 'over');
 
 
 function openHome(){
-
+  setGame('music');
   show('home');
+  $('#home .topbar').nextElementSibling.after($('#roomBox'), $('#hostBox'));
 
   if (!playlists.length) loadPlaylists();
 
@@ -4051,7 +4097,7 @@ function renderRoomBox(){
 
   if (!room.code) {
 
-    box.innerHTML = '<div class="boxhead"><h2>Warteraum</h2></div><p class="muted small" style="margin:0 0 .7rem">Öffne den Warteraum schon jetzt. Die Mitspieler können beitreten, während du Musik, Modus und Regeln einstellst. Das Spiel startet erst, wenn du es startest.</p>';
+    box.innerHTML = '<div class="boxhead"><h2>Warteraum</h2></div><p class="muted small" style="margin:0 0 .7rem">Öffne den Warteraum schon jetzt. Die Mitspieler können beitreten, während du alles einstellst. Der Raum gilt für alle Spiele.</p>';
 
     const b = txt('button', 'btn secondary', roomOpening ? 'Warteraum wird geöffnet …' : 'Warteraum öffnen'); b.type = 'button'; b.id = 'roomOpen'; b.disabled = roomOpening;
 
@@ -4087,6 +4133,337 @@ function renderRoomBox(){
 
 
 
+/* ---------- Gemeinsamer Warteraum ----------
+   Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter' };
+const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
+const anyRunning = () => running() || impRunning();
+const modeName = m => m === 'imposter' ? 'Imposter' : MODES[m] ? MODES[m].name : '';
+function setGame(g){
+  if (curGame() === g) return;
+  store.set('game', g);
+  if (g !== 'music' && silentOn) pauseMusic();
+  if (!anyRunning()) pushState();
+}
+// Gerade sichtbares Menü neu zeichnen
+function refreshMenu(){
+  if (!$('#home').hidden) renderHome();
+  if (!$('#hub').hidden) renderHub();
+  if (!$('#imp').hidden) renderImpMenu();
+}
+const openGameMenu = () => { if (curGame() === 'imposter') openImp(); else renderHost(); };
+/* ---------- Imposter ----------
+   Alle sehen dasselbe Wort, nur die Imposter nicht. Reihum gibt jeder einen Hinweis, dann wird abgestimmt.
+   Der Ablauf liegt wie beim Musikquiz auf dem Haupthandy (I), die Mitspieler bekommen ihn über den Raumzustand. */
+const IMP_WORDS = {
+  'Essen und Trinken':'Pizza,Döner,Sushi,Spaghetti,Pommes,Brezel,Käsekuchen,Eis am Stiel,Spargel,Currywurst,Müsli,Kaffee,Glühwein,Popcorn,Lasagne,Ananas,Erdbeere,Knoblauch,Schokolade,Honig,Bratwurst,Rührei,Kartoffelsalat,Zuckerwatte,Lakritz,Smoothie,Raclette,Burger',
+  'Tiere':'Pinguin,Elefant,Giraffe,Igel,Faultier,Krokodil,Delfin,Eule,Chamäleon,Känguru,Biene,Flamingo,Hai,Fledermaus,Pfau,Schildkröte,Eichhörnchen,Oktopus,Kamel,Papagei,Waschbär,Wolf,Qualle,Hamster,Schwan,Maulwurf,Nashorn,Seepferdchen',
+  'Orte':'Flughafen,Friseursalon,Freibad,Kino,Zahnarztpraxis,Baumarkt,Bibliothek,Gefängnis,Zoo,Bauernhof,Leuchtturm,Tankstelle,Friedhof,Museum,Krankenhaus,Campingplatz,Bahnhof,Fitnessstudio,Casino,Kirche,Spielplatz,Sauna,Supermarkt,Burg,Raumstation,Skihütte,Autobahn,Dachboden',
+  'Berufe':'Feuerwehrmann,Pilotin,Bäcker,Lehrerin,Polizist,Detektivin,Koch,Zahnärztin,Clown,Richterin,Gärtner,Astronautin,Metzger,Fotografin,Busfahrer,Schauspielerin,Taucher,Hebamme,Zauberer,Architektin,Schornsteinfeger,Bestatterin,Förster,Moderatorin,Schiedsrichter,Tätowiererin,Müllmann,Stuntfrau',
+  'Gegenstände':'Regenschirm,Wecker,Zahnbürste,Koffer,Staubsauger,Kerze,Schere,Brille,Spiegel,Hängematte,Fernbedienung,Toaster,Kompass,Taschenlampe,Bügeleisen,Luftballon,Leiter,Rucksack,Korkenzieher,Föhn,Gießkanne,Schlüssel,Lupe,Klebeband,Wärmflasche,Mikrofon,Sonnenbrille,Waschmaschine',
+  'Sport und Hobbys':'Fußball,Tennis,Klettern,Angeln,Yoga,Boxen,Skifahren,Surfen,Schach,Reiten,Bowling,Marathon,Tauchen,Golf,Basketball,Fallschirmspringen,Tanzen,Gärtnern,Stricken,Minigolf,Karaoke,Tischtennis,Turmspringen,Rudern,Judo,Puzzeln,Zelten,Dart',
+  'Filme und Serien':'Titanic,Harry Potter,Star Wars,Der König der Löwen,James Bond,Jurassic Park,Findet Nemo,Shrek,Game of Thrones,Die Simpsons,Spider-Man,Tatort,Der Herr der Ringe,Friends,Stranger Things,Batman,Matrix,Toy Story,Haus des Geldes,Breaking Bad,Fluch der Karibik,Die Eiskönigin,Der Weiße Hai,Kevin – Allein zu Haus,Barbie,Avatar,Das Boot,Der Schuh des Manitu',
+  'Länder und Städte':'Paris,Japan,Ägypten,New York,Italien,Brasilien,Berlin,Australien,London,Island,Mexiko,Venedig,Indien,Las Vegas,Norwegen,Hamburg,China,Schweiz,Dubai,Kanada,Mallorca,Rom,Griechenland,Wien,Amsterdam,Südafrika,Hollywood,Türkei',
+  'Feste und Feiern':'Hochzeit,Silvester,Weihnachten,Karneval,Oktoberfest,Kindergeburtstag,Ostern,Halloween,Junggesellenabschied,Abiball,Grillparty,Festival,Einweihungsparty,Taufe,Weihnachtsmarkt,Valentinstag,Kirmes,Betriebsfeier,Feuerwerk,Adventskalender,Hochzeitstorte,Polterabend,Kostümparty,Wichteln',
+  'Alltag':'Stau,Montag,Steuererklärung,Wochenende,Muskelkater,Schnupfen,Führerschein,Umzug,Schwiegermutter,Mittagsschlaf,Hausaufgaben,Kater,Sonnenbrand,Mülltrennung,Vorstellungsgespräch,Nachbarn,Elternabend,Frühjahrsputz,Stromausfall,Selfie,Passwort,Handyvertrag,Fahrradtour,Gänsehaut,Schluckauf,Ohrwurm,Diät,Zeitumstellung'
+};
+const IMP_CATS = Object.keys(IMP_WORDS);
+const impWords = cat => (IMP_WORDS[cat] || '').split(',');
+const IMP_MIN = 3, IMP_TWO = 6;
+function impRules(){
+  const r = { count:1, hint:true, laps:2, rounds:5, off:[], ...store.get('imp', {}) };
+  if (!Array.isArray(r.off) || IMP_CATS.every(c => r.off.includes(c))) r.off = [];
+  return r;
+}
+function setImpRule(k, v){ store.set('imp', { ...impRules(), [k]:v }); renderImpMenu(); }
+let I = null;
+const impRunning = () => !!(I && I.phase !== 'over');
+const saveImp = () => { if (I) store.set('impMatch', I); };
+const savedImp = () => { const s = store.get('impMatch', null); return s && s.pl && s.phase !== 'over' ? s : null; };
+const impName = k => (I.pl[k] && I.pl[k].name) || '';
+const impHere = () => new Set(playerList(room.players).map(([, p]) => nameKey(p.name)));
+
+function openImp(){ setGame('imposter'); show('imp'); renderImpMenu(); }
+function renderImpMenu(){
+  // Warteraum und Haupthandy sind für alle Spiele dieselben Kästen, sie ziehen nur um
+  $('#impShared').append($('#roomBox'), $('#hostBox'));
+  renderRoomBox(); renderHostBox();
+  const r = impRules(), box = $('#impRules'); box.innerHTML = '';
+  box.append(Object.assign(txt('h2', '', 'Regeln'), { style:'margin-bottom:.4rem' }));
+  const seg = (label, key, opts) => {
+    const row = el('div', 'row2 col' + (box.children.length > 1 ? '' : ' first')), g = el('div', 'seg');
+    for (const [v, t] of opts) { const b = txt('button', r[key] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(r[key] === v)); b.onclick = () => setImpRule(key, v); g.append(b); }
+    row.append(txt('span', '', label), g); box.append(row);
+  };
+  seg('Imposter', 'count', [[1, 'Einer'], [2, 'Zwei (ab 6 Spielern)']]);
+  seg('Imposter sieht die Kategorie', 'hint', [[true, 'Ja'], [false, 'Nein']]);
+  seg('Hinweise pro Spieler', 'laps', [[1, '1'], [2, '2'], [3, '3']]);
+  seg('Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8'], [12, '12']]);
+  const row = el('div', 'row2 col'), chips = el('div', 'plchips');
+  for (const c of IMP_CATS) {
+    const on = !r.off.includes(c), b = txt('button', 'plchip' + (on ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => {
+      if (on && r.off.length >= IMP_CATS.length - 1) { toast('Mindestens eine Kategorie muss dabei sein.'); return; }
+      setImpRule('off', on ? [...r.off, c] : r.off.filter(x => x !== c));
+    };
+    chips.append(b);
+  }
+  row.append(txt('span', '', 'Kategorien'), chips); box.append(row);
+  const s = savedImp(), n = room.code ? onlineKeys().size : 0;
+  $('#impResume').hidden = $('#impDrop').hidden = !s;
+  if (s) $('#impResume').textContent = 'Weiterspielen: Runde ' + s.round + ' von ' + s.rounds;
+  $('#impGo').textContent = n >= IMP_MIN ? 'Imposter starten mit ' + n + ' Spielern' : 'Imposter starten';
+}
+function impStart(){
+  if (anyRunning()) { showGame(); return; }
+  if (selfPlay() && !selfActive()) { openImp(); toast('Gib unter „Haupthandy“ zuerst deinen Namen ein.'); const f = $('#selfName'); if (f) f.focus(); return; }
+  if (!room.code || onlineKeys().size < IMP_MIN) { if (room.code) toast('Für Imposter braucht ihr mindestens 3 Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
+  setGame('imposter');
+  if (silentOn) pauseMusic();
+  const r = impRules();
+  M = null; lastGame = null;
+  I = { phase:'deal', round:0, rounds:r.rounds, laps:r.laps, count:r.count, hint:r.hint, cats:IMP_CATS.filter(c => !r.off.includes(c)), pl:{}, order:[], imps:[], word:'', cat:'', turn:0, lap:1, step:0 };
+  impJoiners(); impRound();
+  showGame();
+}
+// Wer neu im Raum ist, steht sofort auf der Punkteliste und spielt ab der nächsten Runde mit
+function impJoiners(){
+  for (const [, p] of playerList(room.players)) {
+    const k = nameKey(p.name);
+    if (!I.pl[k]) I.pl[k] = { name:p.name, score:0, seen:false, vote:null, ready:false };
+    else I.pl[k].name = p.name;
+  }
+}
+function impWord(){
+  const pool = I.cats.flatMap(c => impWords(c).map(w => [c, w]));
+  let used = store.get('impUsed', []), free = pool.filter(([, w]) => !used.includes(w));
+  if (!free.length) { const all = new Set(pool.map(([, w]) => w)); used = used.filter(w => !all.has(w)); free = pool; }
+  const [cat, word] = free[rnd(free.length)];
+  store.set('impUsed', [...used, word]);
+  return { cat, word };
+}
+function impRound(){
+  impJoiners();
+  const on = [...onlineKeys()].filter(k => I.pl[k]);
+  if (on.length < IMP_MIN) { toast('Für die nächste Runde braucht ihr mindestens 3 verbundene Spieler.'); return; }
+  for (const p of Object.values(I.pl)) Object.assign(p, { seen:false, vote:null, ready:false, plus:0 });
+  Object.assign(I, impWord(), { phase:'deal', round:I.round + 1, order:shuffle(on), turn:0, lap:1, step:0, accused:null, tie:false, result:null, options:null, guess:null });
+  I.imps = shuffle([...I.order]).slice(0, I.count === 2 && I.order.length >= IMP_TWO ? 2 : 1);
+  impPush();
+}
+function impPush(){ saveImp(); pushState(); renderImp(); }
+function impAdvance(){
+  const here = impHere();
+  I.step++;
+  do {
+    I.turn++;
+    if (I.turn >= I.order.length) { I.turn = 0; I.lap++; }
+  } while (I.lap <= I.laps && room.loaded && !here.has(I.order[I.turn]));
+  if (I.lap > I.laps) I.phase = 'vote';
+}
+function impTally(){
+  const n = {};
+  for (const k of I.order) { const v = I.pl[k] && I.pl[k].vote; if (v) n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max);
+  I.tie = top.length !== 1;
+  I.accused = I.tie ? null : top[0];
+  if (!I.accused || !I.imps.includes(I.accused)) { impFinish('escaped'); return; }
+  I.options = shuffle([I.word, ...shuffle(impWords(I.cat).filter(w => w !== I.word)).slice(0, 11)]);
+  I.phase = 'guess';
+}
+/* escaped: falscher Verdacht oder Gleichstand, jeder Imposter 2 Punkte. guessed: enttarnt, aber Wort erraten, 1 Punkt für den Enttarnten.
+   caught: enttarnt und falsch geraten, 1 Punkt für alle anderen. gone: Imposter hat den Raum verlassen, keine Punkte. */
+function impFinish(result){
+  const give = (k, n) => { if (I.pl[k]) { I.pl[k].score += n; I.pl[k].plus = n; } };
+  I.result = result; I.phase = 'reveal';
+  if (result === 'escaped') I.imps.forEach(k => give(k, 2));
+  if (result === 'guessed') give(I.accused, 1);
+  if (result === 'caught') I.order.filter(k => !I.imps.includes(k)).forEach(k => give(k, 1));
+}
+function impNext(){
+  if (!I || I.phase !== 'reveal') return;
+  if (I.round < I.rounds) { impRound(); return; }
+  const max = Math.max(0, ...Object.values(I.pl).map(p => p.score));
+  I.winners = max ? Object.keys(I.pl).filter(k => I.pl[k].score === max) : [];
+  I.phase = 'over';
+  impPush(); store.del('impMatch');
+}
+// Nach jeder Änderung: Sind alle fertig, geht es weiter. Auf Handys ohne Verbindung wird nicht gewartet.
+function impCheck(){
+  if (!impRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k));
+  if (I.phase === 'deal' && act.length > 1 && act.every(k => I.pl[k].seen)) I.phase = 'clues';
+  else if (I.phase === 'vote' && act.length > 1 && act.every(k => I.pl[k].vote)) impTally();
+  else if (I.phase === 'reveal' && act.length > 1 && act.every(k => I.pl[k].ready)) { impNext(); return; }
+  impPush();
+}
+// Spielerliste hat sich geändert
+function impSync(){
+  if (!I) return;
+  if (!room.loaded || I.phase === 'over') { renderImp(); return; }
+  impJoiners();
+  const here = impHere();
+  if (I.phase !== 'reveal') {
+    if (!I.imps.some(k => here.has(k)) || I.order.filter(k => here.has(k)).length < IMP_MIN) impFinish('gone');
+    else if (I.phase === 'clues' && !here.has(I.order[I.turn])) impAdvance();
+    else if (I.phase === 'guess' && !here.has(I.accused)) impFinish('caught');
+    else for (const k of I.order) { const p = I.pl[k]; if (p.vote && !here.has(p.vote)) p.vote = null; }
+  }
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  impCheck();
+}
+function impAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || !I.order.includes(k)) return;
+  if (a.t === 'seen' && I.phase === 'deal') p.seen = true;
+  else if (a.t === 'clue' && I.phase === 'clues' && I.order[I.turn] === k && a.step === I.step) impAdvance();
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && a.who !== k && I.order.includes(a.who) && impHere().has(a.who)) p.vote = a.who;
+  else if (a.t === 'guess' && I.phase === 'guess' && I.accused === k && I.options.includes(a.word)) { I.guess = a.word; impFinish(a.word === I.word ? 'guessed' : 'caught'); }
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  impCheck();
+}
+// „Weiter ohne zu warten“ am Haupthandy
+function impForce(){
+  if (!impRunning()) return;
+  if (I.phase === 'deal') I.phase = 'clues';
+  else if (I.phase === 'clues') impAdvance();
+  else if (I.phase === 'vote') impTally();
+  else if (I.phase === 'guess') impFinish('caught');
+  else { impNext(); return; }
+  impPush();
+}
+async function impEnd(){
+  if (!I) { openImp(); return; }
+  if (impRunning() && !(await ask('Imposter wirklich beenden? Der Punktestand wird gelöscht. Die Mitspieler kommen zurück in den Warteraum.', 'Spiel beenden'))) return;
+  if (I && I.phase === 'over' && I.winners.length) lastGame = { mode:'imposter', winners:I.winners.map(impName) };
+  I = null; store.del('impMatch');
+  pushState(); openLobby();
+}
+function impAgain(){ I = null; store.del('impMatch'); impStart(); if (!I) pushState(); }
+async function impResume(){
+  const s = savedImp();
+  if (!s) return;
+  try { await ensureRoom(); } catch (e) { showMsg(fbFail(e), impResume); return; }
+  setGame('imposter'); M = null; I = s;
+  impSync(); pushState(); showGame();
+}
+/* Was die Handys bekommen. Wort und Imposter stehen vor der Auflösung nur im eigenen Eintrag unter „sec“. */
+function impState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), here = impHere();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, plus:open ? p.plus || 0 : 0, seen:!!p.seen, voted:!!p.vote, ready:!!p.ready, on:on.has(k), gone:!here.has(k), vote:open ? p.vote : null };
+    if (!open && I.order.includes(k)) sec[k] = I.imps.includes(k) ? { imp:true, cat:I.hint ? I.cat : '', two:I.imps.length > 1 } : { word:I.word, cat:I.cat };
+  }
+  return { game:'imposter', mode:'imposter', phase:I.phase, round:I.round, rounds:I.rounds, lap:Math.min(I.lap, I.laps), laps:I.laps, step:I.step, order:I.order, turn:I.phase === 'clues' ? I.order[I.turn] : null, pl, sec,
+    accused:I.accused || null, tie:!!I.tie, options:I.phase === 'guess' ? I.options : null, result:open ? I.result : null, word:open ? I.word : null, cat:open ? I.cat : null,
+    imps:open ? I.imps : null, guess:open ? I.guess : null, winners:I.winners || null, kicked:room.kicked };
+}
+/* Anzeige. me = eigener Schlüssel oder null für das Haupthandy in der Mitte. Beide nutzen dieselben Bausteine. */
+const listNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
+function impHtml(st, me){
+  const name = k => (st.pl[k] && st.pl[k].name) || '', order = st.order || [], mine = me && st.pl[me], inGame = me && order.includes(me), sec = (st.sec || {})[me];
+  const btn = (act, label, cls, data) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (data ? ' data-v="' + esc(data) + '"' : '') + '>' + esc(label) + '</button>';
+  const count = (f, word) => { const a = order.filter(k => st.pl[k] && st.pl[k].on); return '<p class="status">' + a.filter(k => f(st.pl[k])).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const rows = f => '<div class="box done">' + order.filter(k => st.pl[k]).map(k => '<div class="drow"><span class="dn">' + esc(name(k) + (k === me ? ' (du)' : '')) + '</span>' + f(k, st.pl[k]) + '</div>').join('') + '</div>';
+  const secret = () => !sec ? '' : seat.unveil
+    ? '<button type="button" class="isec open" data-act="peek"><small>' + (sec.imp ? 'Du bist' : 'Das geheime Wort') + '</small><b>' + esc(sec.imp ? (sec.two ? 'ein Imposter' : 'der Imposter') : sec.word) + '</b><small>' +
+      esc(sec.imp ? (sec.cat ? 'Kategorie: ' + sec.cat : 'Du kennst das Wort nicht. Fall nicht auf.') : 'Kategorie: ' + sec.cat) + '</small><span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec" data-act="peek">' + IMP_ICON + '<b>Dein Wort ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const score = () => '<div class="box rank"><h2 style="margin-bottom:.3rem">' + (st.phase === 'over' ? 'Endstand' : 'Punkte') + '</h2>' +
+    Object.entries(st.pl).sort((a, b) => b[1].score - a[1].score || a[1].name.localeCompare(b[1].name, 'de')).map(([k, p], i, all) =>
+      '<div class="rrow' + (st.phase === 'over' && (st.winners || []).includes(k) ? ' w' : '') + '"><span class="rk">' + (1 + all.filter(x => x[1].score > p.score).length) + '.</span><span class="rn">' + esc(p.name + (k === me ? ' (du)' : '')) + '</span><span class="rs">' + p.score + (p.plus ? ' <span class="ok">+' + p.plus + '</span>' : '') + '</span></div>').join('') + '</div>';
+  const head = (label, who, sub) => whoHtml(label, who, sub);
+  const watch = me && !inGame ? '<div class="result info">Diese Runde schaust du zu. Ab der nächsten bist du dabei.</div>' : '';
+  if (st.phase === 'deal') return watch + head('Runde ' + st.round + ' von ' + st.rounds, inGame ? 'Schau dein Wort an' : 'Wörter sind verteilt', me ? '' : 'Jeder sieht am eigenen Handy nach') + secret() +
+    (inGame ? '<div class="actions">' + (mine.seen ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.looked === st.round ? btn('seen', 'Gemerkt') : '') + '</div>' : '') + count(p => p.seen, 'sind bereit');
+  if (st.phase === 'clues') {
+    const my = st.turn === me;
+    return watch + head('Hinweis ' + st.lap + ' von ' + st.laps, my ? 'Du bist dran' : name(st.turn), my ? 'Sag laut ein Wort, das zum geheimen Wort passt.' : 'gibt laut einen Hinweis') +
+      (my ? '<div class="actions">' + btn('clue', 'Hinweis gegeben') + '</div>' : '') + secret() +
+      rows((k) => k === st.turn ? '<span class="ok">ist dran</span>' : '<span class="muted">' + (order.indexOf(k) < order.indexOf(st.turn) ? 'war dran' : 'kommt noch') + '</span>');
+  }
+  if (st.phase === 'vote') {
+    let h = watch + head('Abstimmung', 'Wer ist der Imposter?', inGame && !mine.voted ? 'Niemand sieht deine Stimme vor der Auflösung.' : '');
+    if (inGame && !mine.voted) h += '<div class="ivote">' + order.filter(k => k !== me && st.pl[k] && !st.pl[k].gone).map(k => '<button type="button" class="' + (seat.pick === k ? 'on' : '') + '" aria-pressed="' + (seat.pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(name(k)) + '</button>').join('') + '</div>' +
+      '<div class="actions"><button type="button" class="btn primary" data-act="vote"' + (seat.pick ? '' : ' disabled') + '>' + (seat.pick ? esc(name(seat.pick)) + ' verdächtigen' : 'Tippe auf einen Namen') + '</button></div>';
+    else if (inGame) h += '<div class="result info">Deine Stimme ist abgegeben.</div>';
+    return h + count(p => p.voted, 'haben abgestimmt');
+  }
+  if (st.phase === 'guess') {
+    if (st.accused === me) return head('Erwischt!', 'Rate das Wort', 'Liegst du richtig, bekommst du trotzdem 1 Punkt.') + '<div class="ivote">' + (st.options || []).map(w => '<button type="button" data-act="guess" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
+    return watch + head('Enttarnt', name(st.accused), 'ist ' + ((sec && sec.two) ? 'ein' : 'der') + ' Imposter und rät jetzt das Wort …');
+  }
+  const imps = (st.imps || []).map(k => k === me ? 'du' : name(k)), won = me && inGame && st.imps && (st.result === 'caught') !== st.imps.includes(me);
+  if (st.phase === 'over') {
+    const ws = st.winners || [], i = ws.includes(me);
+    return (ws.length ? winHtml(ws.map(k => k === me ? 'Du' : name(k)), i && ws.length === 1, name(me), (st.pl[ws[0]] || {}).score + ' Punkte') : head('Imposter', 'Unentschieden', 'Niemand hat Punkte.')) + score();
+  }
+  const why = { escaped:st.tie ? 'Gleichstand bei der Abstimmung. Der Imposter entkommt.' : name(st.accused) + ' war unschuldig. Der Imposter entkommt.',
+    guessed:'Enttarnt, aber das Wort erraten.', caught:st.guess ? 'Enttarnt und falsch geraten: „' + st.guess + '“.' : 'Enttarnt.', gone:'Die Runde wurde abgebrochen, weil jemand den Raum verlassen hat.' }[st.result] || '';
+  return head(imps.length > 1 ? 'Imposter waren' : imps[0] === 'du' ? 'Imposter warst' : 'Imposter war', listNames(imps)) +
+    '<div class="iword"><small>' + esc(st.cat || '') + '</small><b>' + esc(st.word || '') + '</b></div>' +
+    '<div class="result ' + (!inGame || st.result === 'gone' ? 'info' : won ? 'good' : 'no') + '">' + esc(why) + '</div>' +
+    (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand')) + '</div>' : '') +
+    rows((k, p) => '<span class="muted">' + (p.vote ? 'verdächtigte ' + esc(p.vote === me ? 'dich' : name(p.vote)) : 'keine Stimme') + '</span>') + score();
+}
+const IMP_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="6"/></svg>';
+function impParty(st, me){ if (st.phase === 'over' && (st.winners || []).length) celebrate('imp|' + (seat.code || room.code) + '|' + st.round + '|' + st.winners.join(',') + '|' + (me || '')); }
+// Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
+const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
+function renderImp(){
+  if (!I) return;
+  if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
+  if ($('#igame').hidden) return;
+  const st = impState();
+  $('#iRoom').textContent = 'Raum ' + room.code + ' (' + onlineKeys().size + ')';
+  $('#iInfo').textContent = 'Runde ' + I.round + ' von ' + I.rounds;
+  $('#iSelf').hidden = I.phase === 'over' || selfActive();
+  setHtml($('#iBody'), impHtml(st, null)); impParty(st, null);
+  const acts = $('#iActions'); acts.innerHTML = '';
+  const btn = (label, fn, p) => { const b = txt('button', 'btn ' + (p ? 'primary' : 'secondary'), label); b.type = 'button'; b.onclick = fn; acts.append(b); };
+  if (I.phase === 'over') { btn('Zurück in den Warteraum', impEnd, true); btn('Nochmal spielen', impAgain); }
+  else if (I.phase === 'reveal') btn(I.round < I.rounds ? 'Nächste Runde' : 'Zum Endstand', impForce, true);
+  else { btn(IMP_FORCE[I.phase], impForce, I.phase === 'clues'); if (I.phase === 'clues') btn('Direkt abstimmen', impVoteNow); }
+}
+function impVoteNow(){ if (I && I.phase === 'clues') { I.phase = 'vote'; impPush(); } }
+function renderImpAdmin(bar, end, nb){
+  nb('Raum ' + room.code + ' (' + onlineKeys().size + ')', openLobby);
+  if (I.phase !== 'over') {
+    if (I.phase === 'reveal') nb(I.round < I.rounds ? 'Nächste Runde' : 'Zum Endstand', impForce); else nb(IMP_FORCE[I.phase], impForce);
+    if (I.phase === 'clues') nb('Direkt abstimmen', impVoteNow);
+  }
+  if (playerList(room.players).some(([uid]) => uid !== FB.uid)) nb('Spieler entfernen', kickSheet);
+  if (I.phase !== 'over') { nb('Spiel beenden', impEnd); nb('In die Mitte legen', () => setSelfPlay(false)); return; }
+  const b1 = txt('button', 'btn primary', 'Zurück in den Warteraum'), b2 = txt('button', 'btn secondary', 'Nochmal spielen');
+  b1.type = b2.type = 'button'; b1.onclick = impEnd; b2.onclick = impAgain; end.append(b1, b2);
+}
+// Spielerhandy
+function drawImp(r, st){
+  st.pl = st.pl || {};
+  const key = st.round + '|' + st.phase;
+  if (seat.impKey !== key) { seat.impKey = key; seat.unveil = false; seat.pick = null; }
+  if (seat.view !== 'imp') {
+    seat.view = 'imp'; seat.formKey = '';
+    $('#pMini').hidden = $('#pCards').hidden = $('#pWait').hidden = true;
+    ['#pBanner', '#pHist', '#pResult', '#pMain', '#pActions', '#pAuto', '#pStand', '#pOthers', '#pDraw', '#pNext'].forEach(s => { $(s).innerHTML = ''; delete $(s).dataset.html; });
+  }
+  setHtml($('#pMain'), '<div class="iplay">' + impHtml(st, seat.key) + '</div>');
+  impParty(st, seat.key);
+}
+function impClick(e){
+  const b = e.target.closest('[data-act]'), st = seat.room && seat.room.state;
+  if (!b || !st || st.game !== 'imposter') return;
+  const act = b.dataset.act, v = b.dataset.v, redraw = () => drawImp(seat.room, st);
+  if (act === 'peek') { seat.unveil = !seat.unveil; if (seat.unveil) seat.looked = st.round; redraw(); return; }
+  if (act === 'pick') { seat.pick = v; redraw(); return; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  if (act === 'seen') { seat.unveil = false; redraw(); send({ t:'seen' }); }
+  if (act === 'clue') { seat.unveil = false; send({ t:'clue', step:st.step }); }
+  if (act === 'vote' && seat.pick) send({ t:'vote', who:seat.pick });
+  if (act === 'guess') send({ t:'guess', word:v });
+  if (act === 'ready') send({ t:'ready' });
+}
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
 let pickColor = 0, pickLevel = 'normal';
@@ -4644,7 +5021,7 @@ async function openRoom(){
 
   if (room.aunsub) room.aunsub();
 
-  room.unsub = FB.on('rooms/' + code + '/players', v => { room.players = withoutKicked(v || {}); room.loaded = true; tidyPlayers(); syncPlayers(); drawLobby(); if (!$('#home').hidden) renderHome(); if (!$('#hub').hidden) renderHub(); if (!M) pushState(); });
+  room.unsub = FB.on('rooms/' + code + '/players', v => { room.players = withoutKicked(v || {}); room.loaded = true; tidyPlayers(); syncPlayers(); drawLobby(); refreshMenu(); impSync(); if (!M && !I) pushState(); });
 
   room.aunsub = FB.on('rooms/' + code + '/actions', v => onActions(v || {}));
 
@@ -4656,19 +5033,28 @@ async function openRoom(){
 
 }
 
+// Warteraum: nächstes Spiel wählen
+function drawLobbyGame(){
+  const live = anyRunning(), g = curGame(), mode = impRunning() ? 'Imposter' : running() ? MODES[M.mode].name : g === 'imposter' ? 'Imposter' : MODES[rules().mode].name;
+  if (g === 'music' && !live && !playlists.length && store.get('token', null)) loadPlaylists();
+  $('#lobbyMode').textContent = live ? 'Läuft gerade: ' + mode : g === 'imposter' ? 'Einer kennt das geheime Wort nicht. Ab 3 Spielern.' : 'Modus: ' + mode;
+  $('#lobbyStart').textContent = live ? 'Zurück zum Spiel' : mode + ' starten';
+  $('#lobbySettings').hidden = live;
+  $('#lobbySettings').textContent = g === 'imposter' ? 'Imposter einstellen' : 'Musik, Modus und Regeln einstellen';
+  const box = $('#lobbyGames'); box.hidden = live; box.innerHTML = '';
+  if (live) return;
+  const seg = el('div', 'seg');
+  for (const [k, n] of Object.entries(GAME_NAMES)) {
+    const b = txt('button', g === k ? 'on' : '', n); b.type = 'button'; b.style.flex = '1'; b.setAttribute('aria-pressed', String(g === k));
+    b.onclick = () => { setGame(k); drawLobbyGame(); drawLobby(); }; seg.append(b);
+  }
+  box.append(Object.assign(txt('h2', '', 'Nächstes Spiel'), { style:'margin-bottom:.6rem' }), seg);
+}
 async function openLobby(){
 
-  wakeHold();
-
+    wakeHold();
   show('lobby');
-
-  const mode = MODES[running() ? M.mode : rules().mode].name;
-
-  $('#lobbyMode').textContent = running() ? 'Läuft gerade: ' + mode : 'Als Nächstes: ' + mode;
-
-  $('#lobbyStart').textContent = running() ? 'Zurück zum Spiel' : mode + ' starten';
-
-  $('#lobbySettings').hidden = running();
+  drawLobbyGame();
 
   if (room.code) { pushState(); drawLobby(); return; }
 
@@ -4776,9 +5162,9 @@ async function kickPlayer(uid, name){
 
   FB.remove('rooms/' + room.code + '/actions/' + uid).catch(() => {});
 
-  syncPlayers(); pushState(); drawLobby();
+  syncPlayers(); impSync(); pushState(); drawLobby();
 
-  if (!$('#home').hidden) renderHome();
+  refreshMenu();
 
   toast(name + ' wurde entfernt.');
 
@@ -4820,7 +5206,7 @@ function drawLobby(){
 
   const self = selfActive() && onlineKeys().has(nameKey(selfPlay().name));
 
-  $('#lobbyInfo').textContent = running() ? '' : self && on <= 1 ? 'Du bist schon drin. Sobald die anderen beigetreten sind, kannst du starten.' : !on ? 'Sobald jemand beigetreten ist, kannst du starten. Bis dahin kannst du in Ruhe alles einstellen.' : '';
+  $('#lobbyInfo').textContent = anyRunning() ? '' : curGame() === 'imposter' && on ? (on < IMP_MIN ? (on === 1 ? 'Es fehlen noch 2 Spieler.' : 'Es fehlt noch 1 Spieler.') : '') : self && on <= 1 ? 'Du bist schon drin. Sobald die anderen beigetreten sind, kannst du starten.' : !on ? 'Sobald jemand beigetreten ist, kannst du starten. Bis dahin kannst du in Ruhe alles einstellen.' : '';
 
   const t = $('#toLobby'); t.hidden = false; t.textContent = 'Raum ' + room.code + ' (' + on + ')';
 
@@ -4828,7 +5214,7 @@ function drawLobby(){
 
   const each = mode === 'turns' && (running() ? !!M.plEach : rules().plMode === 'each');
 
-  lv.hidden = !on || !(mode === 'bingo' || each);
+  lv.hidden = !on || impRunning() || (!running() && curGame() !== 'music') || !(mode === 'bingo' || each);
 
   if (!lv.hidden) { lv.innerHTML = ''; if (mode === 'bingo') drawLevels(lv); else drawPlChoice(lv, running() ? M.pool || [] : validSelection()); lv.firstChild.style.marginTop = '0'; }
 
@@ -4836,8 +5222,9 @@ function drawLobby(){
 
 function lobbyStart(){
 
-  if (running()) { showGame(); pushState(); return; }
-
+    if (anyRunning()) { showGame(); pushState(); return; }
+  if (curGame() === 'imposter') { impStart(); return; }
+  if (!store.get('token', null)) { renderHost(); toast('Für das Musikquiz brauchst du Spotify.'); return; }
   if (!onlineKeys().size) { toast('Es ist noch niemand im Warteraum.'); return; }
 
   goFromHome();
@@ -4846,8 +5233,7 @@ function lobbyStart(){
 
 async function closeRoom(){
 
-  if (!room.code) { openHome(); return; }
-
+  if (!room.code) { openHub(); return; }
   if (!(await ask('Warteraum ' + room.code + ' schließen? Alle Mitspieler fliegen raus.', 'Schließen'))) return;
 
   const code = room.code;
@@ -4866,9 +5252,9 @@ async function closeRoom(){
 
   store.del('room'); $('#toLobby').hidden = true;
 
+  I = null;
   try { await FB.remove('rooms/' + code); } catch {}
-
-  openHome();
+  openHub();
 
 }
 
@@ -4916,7 +5302,7 @@ function renderHostBox(){
 
     const inp = el('input', 'field'); inp.id = 'selfName'; inp.maxLength = 20; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'words');
 
-    inp.value = s.name || ''; inp.disabled = !!(running() && M.round && selfActive());
+    inp.value = s.name || ''; inp.disabled = !!((impRunning() || (running() && M.round)) && selfActive());
 
     inp.onchange = () => setSelfName(inp.value);
 
@@ -4930,7 +5316,7 @@ function renderHostBox(){
 
   box.append(Object.assign(txt('p', 'muted small', on
 
-    ? 'Dieses Handy steuert das Spiel und du spielst ganz normal mit. Du hast keine Sonderrechte: Karte ziehen und weiterklicken macht jeder an seinem eigenen Handy.'
+    ? 'Dieses Handy steuert das Spiel und du spielst ganz normal mit. Weiter geht es, wenn alle an ihrem eigenen Handy fertig sind.'
 
     : 'Das Haupthandy liegt für alle sichtbar in der Mitte. Von hier aus lässt sich das Spiel steuern und weiterklicken.'), { style:'margin:.6rem 0 0' }));
 
@@ -4950,7 +5336,7 @@ async function setSelfName(raw){
 
   try { await syncSelf(); } catch (e) { showMsg(fbFail(e)); }
 
-  if (!$('#home').hidden) renderHome();
+  refreshMenu();
 
   return true;
 
@@ -4962,7 +5348,7 @@ async function setSelfPlay(v){
 
   if (!!s.on === v) return;
 
-  if (!v && selfActive() && running() && M.mode !== 'solo' && M.round &&
+  if (!v && selfActive() && (impRunning() || (running() && M.mode !== 'solo' && M.round)) &&
 
       !(await ask('Handy in die Mitte legen? Du spielst dann nicht mehr mit und dein Spielstand in diesem Spiel ist weg.', 'In die Mitte legen'))) return;
 
@@ -4970,9 +5356,9 @@ async function setSelfPlay(v){
 
   try { await syncSelf(); } catch (e) { showMsg(fbFail(e)); }
 
-  if (!$('#home').hidden) { renderHome(); if (v && !selfActive()) { const f = $('#selfName'); if (f) f.focus(); } }
+  if (!$('#home').hidden || !$('#imp').hidden) { refreshMenu(); if (v && !selfActive()) { const f = $('#selfName'); if (f) f.focus(); } }
 
-  if (running() && (!$('#mgame').hidden || !$('#pplay').hidden)) showGame();
+  if (anyRunning() && (!$('#mgame').hidden || !$('#igame').hidden || !$('#pplay').hidden)) showGame();
 
 }
 
@@ -5015,10 +5401,8 @@ function dropSelf(){
 // Spielansicht: in der Mitte die große Ansicht, beim Mitspielen die Spieleransicht mit einer kleinen Haupthandy-Leiste
 
 function showGame(){
-
-  if (!M) return;
-
-  if (M.mode !== 'solo' && selfActive() && room.code) {
+  if (!M && !I) return;
+  if ((I || M.mode !== 'solo') && selfActive() && room.code) {
 
     if (!seat.admin || seat.code !== room.code || !seat.unsub) enterSelf();
 
@@ -5030,7 +5414,7 @@ function showGame(){
 
     if (seat.admin) { leaveListeners(); seat.admin = false; seat.code = null; }
 
-    show('mgame'); renderMatch();
+    if (I) { show('igame'); renderImp(); } else { show('mgame'); renderMatch(); }
 
   }
 
@@ -5062,14 +5446,14 @@ function renderAdmin(){
 
   bar.innerHTML = ''; end.innerHTML = '';
 
-  if (!seat.admin || !M) { bar.hidden = true; return; }
+  if (!seat.admin || (!M && !I)) { bar.hidden = true; return; }
 
   bar.hidden = false;
 
   bar.append(txt('span', 'lbl', 'Haupthandy'));
 
   const nb = (label, fn, cls) => { const b = txt('button', 'nav' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; bar.append(b); return b; };
-
+  if (I) { renderImpAdmin(bar, end, nb); return; }
   if (M.phase !== 'over') { if (M.paused) nb('▶ Play', resumeGame, 'done'); else if (canPause()) nb('❚❚ Pause', pauseGame); }
 
   nb('Raum ' + room.code + ' (' + onlineKeys().size + ')', openLobby);
@@ -5126,7 +5510,7 @@ function selfJoinSheet(){
 
   const wrap = el('div', 'stack');
 
-  wrap.append(txt('p', 'muted small', 'Dein Handy bleibt Haupthandy und du spielst als normaler Spieler mit. Weiterklicken macht dann jeder an seinem eigenen Handy.'));
+  wrap.append(txt('p', 'muted small', 'Dein Handy bleibt Haupthandy und du spielst als normaler Spieler mit. '));
 
   const lab = txt('label', '', 'Dein Name'); lab.htmlFor = 'selfName2'; lab.style.fontWeight = '700';
 
@@ -5345,7 +5729,7 @@ async function startMatch(){
   const r = rules(), ids = validSelection();
 
   if (!ids.length) { toast('Wähle unter Musik zuerst mindestens eine Playlist.'); return; }
-
+  I = null; setGame('music');
   activateSdk();
 
   M = { mode:r.mode, phase:'loading', round:0, target:r.target, placeSecs:r.placeSecs, turnSecs:r.turnSecs, answerSecs:r.answerSecs, win:r.win, check:r.check, auto:r.auto,
@@ -5538,6 +5922,7 @@ function resumeMatch(){
 
   if (!s) return;
 
+    I = null; setGame('music');
   M = s; M.timer = null; M.paused = null; pausedMusic = null;
 
   M.gap = false;
@@ -6096,13 +6481,12 @@ async function endMatchToHome(){
 
   stopClip(room.code ? false : 'end'); clearPause();
 
-  rememberGame();
-
+    rememberGame();
+  // Mit Warteraum dorthin zurück, dort lässt sich gleich das nächste Spiel wählen
+  const back = room.code && M.mode !== 'solo';
   store.del('match'); M = null;
-
   pushState();
-
-  openHome();
+  if (back) openLobby(); else openHome();
 
 }
 
@@ -6254,11 +6638,11 @@ function onActions(all){
 
     room.seen[uid] = act.id;
 
-    if (!M) continue;
-
+        if (!M && !I) continue;
     const info = room.players[uid]; if (!info || !info.name) continue;
-
-    const k = nameKey(info.name), p = M.pl[k];
+    const k = nameKey(info.name);
+    if (I) { impAction(k, act); continue; }
+    const p = M.pl[k];
 
     if (p) handleAction(k, p, act);
 
@@ -6387,10 +6771,10 @@ function handleAction(k, p, a){
 function pushState(){
 
   if (!room.code || !FB.uid) return;
-
+  if (I) { FB.set('rooms/' + room.code + '/state', JSON.parse(JSON.stringify(impState()))).catch(() => {}); return; }
   if (!M) {
 
-    const r = rules(), lobby = { phase:'lobby', mode:r.mode, last:lastGame, kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
+    const r = rules(), lobby = { phase:'lobby', game:curGame(), mode:r.mode, last:lastGame, kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
 
     const pool = validSelection();
 
@@ -7148,8 +7532,9 @@ function drawPlayer(r){
 
   }
 
-  const st = r.state || { phase:'lobby' };
-
+    const st = r.state || { phase:'lobby' };
+  if (st.game === 'imposter' && st.phase !== 'lobby') { $('#pRoomInfo').textContent = seat.name + ' in Raum ' + seat.code; drawImp(r, st); return; }
+  if (seat.view) { seat.view = null; seat.impKey = ''; $('#pMain').innerHTML = ''; delete $('#pMain').dataset.html; }
   const meP = st.pl && st.pl[seat.key];
 
   const wait = $('#pWait'), mini = $('#pMini'), cards = $('#pCards');
@@ -7192,17 +7577,18 @@ function drawPlayer(r){
 
         (st.mode === 'solo' && !lobby ? '<p style="margin:.4rem 0 0">Das Haupthandy spielt gerade ohne Mitspieler. Du wartest hier auf das nächste Spiel.</p>'
 
-          : '<p style="margin:.4rem 0 0">Als Nächstes: <b>' + esc(MODES[st.mode] ? MODES[st.mode].name : 'ein neues Spiel') + '</b></p>' +
+          : '<p style="margin:.4rem 0 0">Als Nächstes: <b>' + esc(st.game === 'imposter' ? 'Imposter' : modeName(st.mode) || 'ein neues Spiel') + '</b></p>' +
 
             '<p class="muted small" style="margin:.35rem 0 0">Sobald das Haupthandy das Spiel startet, geht es hier los.</p>') +
 
-        (last ? '<p class="muted small" style="margin:.35rem 0 0">Letztes Spiel (' + esc(MODES[last.mode] ? MODES[last.mode].name : '') + '): ' +
+        (last ? '<p class="muted small" style="margin:.35rem 0 0">Letztes Spiel (' + esc(modeName(last.mode)) + '): ' +
 
           esc(last.winners.map(n => nameKey(n) === seat.key ? 'du' : n).join(' und ')) + (last.winners.length > 1 ? ' haben' : nameKey(last.winners[0]) === seat.key ? ' hast' : ' hat') + ' gewonnen.</p>' : '') + '</div>';
 
     }
 
-    if (st.mode === 'bingo') html += legendHtml(st.legend, st.levels && st.levels[seat.key] === 'adv' ? 'adv' : 'normal');
+    if (st.game === 'imposter') html += '<div class="box"><h2>So geht’s</h2><p class="muted" style="margin:.4rem 0 0">Alle sehen dasselbe geheime Wort, nur der Imposter nicht. Reihum gibt jeder laut einen Hinweis. Danach stimmt ihr ab, wer der Imposter ist.</p></div>';
+    else if (st.mode === 'bingo') html += legendHtml(st.legend, st.levels && st.levels[seat.key] === 'adv' ? 'adv' : 'normal');
 
     else if (st.pls && st.pls[seat.key]) html += '<div class="box"><h2>Deine Playlists</h2><p class="muted" style="margin:.4rem 0 0">' + esc(st.pls[seat.key].join(', ')) + '</p></div>';
 
@@ -8110,7 +8496,9 @@ const MODE_COLORS = { turns:'#0A6FD6', together:'#7A45D6', bingo:'#B85C00', solo
 const GAMES = [
   { name:'Musikquiz', desc:'Songs aus euren Playlists hören, Jahr, Titel und Künstler erraten.', art:'<span class="record"><i></i></span>', open:() => renderHost(),
     quick:() => Object.entries(MODES).map(([k, m]) => ({ name:m.name, desc:m.desc, icon:HUB_ICONS[k], color:MODE_COLORS[k],
-      open:() => { store.set('rules', { ...rules(), mode:k }); renderHost(); if (!M) pushState(); } })) }
+      open:() => { store.set('rules', { ...rules(), mode:k }); renderHost(); if (!M) pushState(); } })) },
+  { name:'Imposter', desc:'Einer kennt das geheime Wort nicht. Findet ihn, ab 3 Spielern.', cls:'gimp', open:() => openImp(),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => '<g transform="translate(' + (39 + i * 78) + ' 0)" fill="' + (i === 3 ? '#FFD23D' : '#8E7BFF') + '"><circle cx="0" cy="58" r="21"/><path d="M-34 230V150c0-40 14-62 34-62s34 22 34 62v80z"/>' + (i === 3 ? '<path d="M-31 45h62v7h-62zM-18 45c0-20 4-27 18-27s18 7 18 27z" fill="#15102E"/>' : '') + '</g>').join('') + '</svg>' }
 ];
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
@@ -8121,20 +8509,22 @@ function renderHub(){
   const list = (title, rows) => { const l = el('div', 'glist'); l.append(...rows.map(hubRow)); if (title) box.append(txt('h2', 'hubhead', title)); else l.style.margin = '.6rem 0 1rem'; box.append(l); };
   const now = [];
   if (saved && store.get('token', null)) now.push({ name:'Weiterspielen', desc:'Musikquiz, ' + MODES[saved.mode].name + ', Runde ' + saved.round, icon:HUB_ICONS.play, color:'#DB1549', open:() => { renderHost(); resumeMatch(); } });
-  if (room.code) { const n = onlineKeys().size; now.push({ name:'Warteraum ' + room.code, desc:!n ? 'Noch niemand da' : n === 1 ? '1 Spieler wartet' : n + ' Spieler warten', icon:HUB_ICONS.together, color:'#7A45D6', open:() => { renderHost(); openLobby(); } }); }
+  const si = savedImp();
+  if (si) now.push({ name:'Weiterspielen', desc:'Imposter, Runde ' + si.round + ' von ' + si.rounds, icon:HUB_ICONS.play, color:'#5B3FD1', open:impResume });
+  if (room.code) { const n = onlineKeys().size; now.push({ name:'Warteraum ' + room.code, desc:!n ? 'Noch niemand da' : n === 1 ? '1 Spieler wartet' : n + ' Spieler warten', icon:HUB_ICONS.together, color:'#7A45D6', open:openLobby }); }
   if (now.length) list('', now);
   for (const g of GAMES) {
-    const c = el('button', 'gcard', g.art + '<span class="gfoot"><span class="gt"><b>' + esc(g.name) + '</b><span>' + esc(g.desc) + '</span></span><span class="gopen">Öffnen</span></span>');
+    const c = el('button', 'gcard' + (g.cls ? ' ' + g.cls : ''), g.art + '<span class="gfoot"><span class="gt"><b>' + esc(g.name) + '</b><span>' + esc(g.desc) + '</span></span><span class="gopen">Öffnen</span></span>');
     c.type = 'button'; c.onclick = g.open; box.append(c);
-    if (g.quick) list(g.name + ': Spielmodi', g.quick());
   }
-  list('Mitspielen', [{ name:'Raum beitreten', desc:'Mit dem Raumcode vom Haupthandy, ohne Spotify', icon:HUB_ICONS.join, color:'#0A6FD6', open:() => openJoin('') }]);
+  for (const g of GAMES) if (g.quick) list(g.name + ': Spielmodi', g.quick());
+  list('Warteraum', [...(room.code ? [] : [{ name:'Warteraum öffnen', desc:'Einmal beitreten, dann alle Spiele zusammen spielen', icon:HUB_ICONS.together, color:'#7A45D6', open:openLobby }]), { name:'Raum beitreten', desc:'Mit dem Raumcode vom Haupthandy, ohne Spotify', icon:HUB_ICONS.join, color:'#0A6FD6', open:() => openJoin('') }]);
 }
 function openHub(){
   show('hub'); renderHub();
-  if (!store.get('token', null)) { watchBridge(); return; }
+  if (!store.get('token', null)) watchBridge();
   // Ein offener Warteraum bleibt auch nach dem Neuladen offen
-  if (store.get('room', null) && !room.code) ensureRoom().then(() => { if (!$('#hub').hidden) renderHub(); }).catch(() => {});
+  if (store.get('room', null) && !room.code) ensureRoom().then(refreshMenu).catch(() => {});
 }
 function render(){
   const q = new URLSearchParams(location.search), jc = cleanCode(q.get('join'));
@@ -8168,7 +8558,7 @@ function renderHost(){
 
     loadSdk(); openHome();
 
-    if (store.get('room', null)) ensureRoom().then(() => { if (!$('#home').hidden) renderHome(); }).catch(() => {});
+    if (store.get('room', null)) ensureRoom().then(() => { refreshMenu(); }).catch(() => {});
 
   }
 
@@ -8295,7 +8685,7 @@ function wire(){
 
   ['#bName', '#bText'].forEach(id => $(id).addEventListener('input', () => { $('#bErr').textContent = ''; syncBuilder(); }));
 
-  $('#lobbyBack').onclick = () => { if (running()) showGame(); else openHome(); };
+  $('#lobbyBack').onclick = () => { if (anyRunning()) showGame(); else openHub(); };
 
   $('#mSelf').onclick = selfJoinSheet;
 
@@ -8311,7 +8701,15 @@ function wire(){
 
   $('#closeRoom').onclick = closeRoom;
 
-  $('#lobbySettings').onclick = openHome;
+  $('#lobbySettings').onclick = openGameMenu;
+  $('#impBack').onclick = openHub;
+  $('#impGo').onclick = impStart;
+  $('#impResume').onclick = impResume;
+  $('#impDrop').onclick = async () => { if (await ask('Gespeichertes Imposter-Spiel verwerfen?', 'Verwerfen')) { store.del('impMatch'); renderImpMenu(); } };
+  $('#iEnd').onclick = impEnd;
+  $('#iRoom').onclick = openLobby;
+  $('#iSelf').onclick = selfJoinSheet;
+  $('#pMain').addEventListener('click', impClick);
 
   $('#toLobby').onclick = openLobby;
 
