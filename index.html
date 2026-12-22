@@ -140,6 +140,9 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.ggue{background:linear-gradient(160deg,#0E9C8A,#0A5F5C 55%,#063A3C)}
 .gcard.ggue .gfoot{background:rgba(2,38,40,.74)}
 .gcard.ggue .gopen{color:#0A5F5C}
+.gcard.gslf{background:linear-gradient(160deg,#F58A1F,#B84A06 55%,#6B2600)}
+.gcard.gslf .gfoot{background:rgba(66,22,0,.78)}
+.gcard.gslf .gopen{color:#9A3A00}
 .gcard .gart{position:absolute;left:0;right:0;top:0;width:100%;height:auto}
 .hubhead{margin:1.7rem 0 .55rem;padding:0 .2rem}
 .glist{background:var(--surface);border-radius:22px;overflow:hidden}
@@ -169,7 +172,31 @@ textarea.field{min-height:5rem;resize:vertical}
 .iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
 .iword small{display:block;color:var(--muted);font-size:.875rem}
 .iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
-#lobbyGames .plchip{text-decoration:none;color:var(--text)}
+/* Stadt, Land, Fluss */
+.sletter{width:88px;height:88px;margin:0 auto;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#C4560A,#8A3400);color:#fff;font-family:var(--head);font-size:3.4rem;font-weight:700;line-height:1;animation:sletter .45s var(--ease)}
+.sletter.sm{width:60px;height:60px;border-radius:16px;font-size:2.2rem;margin:0;flex:none;animation:none}
+@keyframes sletter{from{transform:scale(.4) rotate(-14deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sletter{animation:none}}
+.sform label{display:block}
+.sform label+label{margin-top:.8rem}
+.sform label span{display:block;margin:0 .1rem .5rem;font-size:.95rem;color:var(--muted)}
+.sform .field.wrong{box-shadow:0 0 0 2px var(--bad)}
+.iplay #sInfo:has(.sstop){position:sticky;top:.5rem;z-index:2}
+.sstop{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:var(--bad);color:var(--bg)}
+.sleft{font-variant-numeric:tabular-nums}
+.scats{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1rem}
+.scats span{padding:.6rem 1rem;border-radius:12px;background:var(--surface);font-weight:600}
+.shead{display:flex;align-items:center;gap:.9rem}
+.shead h2,.shead p{margin:0}
+.sres h3{margin:0 0 .2rem;font-size:.95rem;font-weight:600;color:var(--muted)}
+.sword{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.45rem 0;border:0;border-radius:0;background:none;color:var(--text);text-align:left}
+.sword+.sword{border-top:1px solid var(--line)}
+.sword b{display:block;font-weight:600;overflow-wrap:anywhere}
+.sword small{color:var(--muted);font-size:.875rem}
+.sword i{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.sword.bad b{text-decoration:line-through;color:var(--muted)}
+.sword.on small{color:var(--bad)}
+#lobbyGames .plchip,#pmRules .plchip{text-decoration:none;color:var(--text)}
 /* Schätzfragen */
 .gq{text-align:center;padding:.4rem 0 .2rem}
 .gq small{color:var(--muted);font-size:.95rem}
@@ -4151,7 +4178,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4187,8 +4214,8 @@ const IMP_CATS = Object.keys(IMP_WORDS);
 const impWords = cat => (IMP_WORDS[cat] || '').split(',');
 const IMP_MIN = 3, IMP_TWO = 6;
 function partyRules(g){
-  const p = PARTY[g], r = { ...p.defaults, off:[], ...store.get(p.store, {}) };
-  if (!Array.isArray(r.off) || p.cats.every(c => r.off.includes(c))) r.off = [];
+  const p = PARTY[g], r = { off:[], ...p.defaults, ...store.get(p.store, {}) };
+  if (!Array.isArray(r.off) || p.cats.every(c => r.off.includes(c))) r.off = p.defaults.off || [];
   return r;
 }
 // Laufendes Spiel aus PARTY. Es liegt auf dem Haupthandy, I.game sagt welches.
@@ -4224,7 +4251,8 @@ function renderPartyMenu(){
   for (const c of p.cats) {
     const on = !r.off.includes(c), b = txt('button', 'plchip' + (on ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
     b.onclick = () => {
-      if (on && r.off.length >= p.cats.length - 1) { toast('Mindestens eine Kategorie muss dabei sein.'); return; }
+      const least = p.leastCats || 1;
+      if (on && p.cats.length - r.off.length <= least) { toast(least > 1 ? 'Mindestens ' + least + ' Kategorien müssen dabei sein.' : 'Mindestens eine Kategorie muss dabei sein.'); return; }
       setRule('off', on ? [...r.off, c] : r.off.filter(x => x !== c));
     };
     chips.append(b);
@@ -4371,7 +4399,9 @@ async function partyResume(g){
   if (!s) return;
   try { await ensureRoom(); } catch (e) { showMsg(fbFail(e), () => partyResume(g)); return; }
   setGame(g); M = null; I = s; I.game = g;
-  partySync(); pushState(); showGame();
+  partySync();
+  // Was während des Neuladens ankam, jetzt nachholen. Runde und Schritt werden dabei wie immer geprüft.
+  room.seen = {}; onActions(room.acts || {}); pushState(); showGame();
 }
 /* Was die Handys bekommen. Wort und Imposter stehen vor der Auflösung nur im eigenen Eintrag unter „sec“. */
 function impState(){
@@ -4446,7 +4476,7 @@ function renderParty(){
   $('#iRoom').textContent = 'Raum ' + room.code + ' (' + onlineKeys().size + ')';
   $('#iInfo').textContent = 'Runde ' + I.round + ' von ' + I.rounds;
   $('#iSelf').hidden = I.phase === 'over' || selfActive();
-  setHtml($('#iBody'), PARTY[I.game].html(st, null)); partyCheer(st, null);
+  setHtml($('#iBody'), p.html(st, null)); if (p.after) p.after(st, null); partyCheer(st, null);
   const acts = $('#iActions'); acts.innerHTML = '';
   const btn = (label, fn, p) => { const b = txt('button', 'btn ' + (p ? 'primary' : 'secondary'), label); b.type = 'button'; b.onclick = fn; acts.append(b); };
   if (I.phase === 'over') { btn('Zurück in den Warteraum', partyEnd, true); btn('Nochmal spielen', partyAgain); }
@@ -4476,9 +4506,9 @@ function drawParty(r, st){
     ['#pBanner', '#pHist', '#pResult', '#pMain', '#pActions', '#pAuto', '#pStand', '#pOthers', '#pDraw', '#pNext'].forEach(s => { $(s).innerHTML = ''; delete $(s).dataset.html; });
   }
   // Wer gerade tippt, behält sein Eingabefeld, nur der Zähler darunter ändert sich
-  const f = $('#gNum'), mine = st.pl[seat.key];
-  if (f && st.game === 'guess' && st.phase === 'ask' && f.dataset.q === String(st.step) && mine && !mine.done) { $('#gCount').textContent = guessCount(st); return; }
-  setHtml($('#pMain'), '<div class="iplay">' + PARTY[st.game].html(st, seat.key) + '</div>');
+    const p = PARTY[st.game];
+  if (!(p.keep && p.keep(st))) setHtml($('#pMain'), '<div class="iplay">' + p.html(st, seat.key) + '</div>');
+  if (p.after) p.after(st, seat.key);
   partyCheer(st, seat.key);
 }
 function partyClick(e){
@@ -4487,7 +4517,8 @@ function partyClick(e){
   const act = b.dataset.act, v = b.dataset.v, redraw = () => drawParty(seat.room, st);
   if (act === 'peek') { seat.unveil = !seat.unveil; if (seat.unveil) seat.looked = st.round; redraw(); return; }
   if (act === 'pick') { seat.pick = v; redraw(); return; }
-    if (act === 'num' && !guessSend()) return;
+      if (PARTY[st.game].click && PARTY[st.game].click(act, v, st, b)) return;
+  if (act === 'num' && !guessSend()) return;
   b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
   if (act === 'seen') { seat.unveil = false; redraw(); send({ t:'seen' }); }
   if (act === 'clue') { seat.unveil = false; send({ t:'clue', step:st.step }); }
@@ -4741,6 +4772,13 @@ function guessHtml(st, me){
     (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">' + (st.round < st.rounds ? 'Nächste Frage' : 'Zum Endstand') + '</button>') + '</div>' : '') +
     '<div class="box done">' + sorted.map(k => '<div class="drow"><span class="dn">' + esc(st.pl[k].name + (k === me ? ' (du)' : '')) + '</span><span class="gval' + (best.includes(k) ? ' ok' : '') + '">' + (has(k) ? '<b>' + esc(numText(st.pl[k].num, st.unit === 'Jahr' ? 'Jahr' : '')) + '</b><small>' + (off(k) ? esc(numText(off(k), '')) + ' daneben' : 'Volltreffer') + '</small>' : 'keine Schätzung') + '</span></div>').join('') + '</div>' + partyRank(st, me);
 }
+// Wer gerade tippt, behält sein Eingabefeld
+function guessKeep(st){
+  const f = $('#gNum'), mine = st.pl[seat.key];
+  if (!f || st.phase !== 'ask' || f.dataset.q !== String(st.step) || !mine || mine.done) return false;
+  $('#gCount').textContent = guessCount(st);
+  return true;
+}
 function guessInput(e){
   if (e.target.id !== 'gNum') return;
   const n = parseNum(e.target.value);
@@ -4750,6 +4788,205 @@ function guessSend(){
   const n = parseNum($('#gNum').value);
   if (n === null) { toast('Gib eine Zahl ein, zum Beispiel 1.250 oder 3,5.'); $('#gNum').focus(); return false; }
   send({ t:'num', num:n, step:Number($('#gNum').dataset.q) });
+  return true;
+}
+/* ---------- Stadt, Land, Fluss ----------
+   Alle schreiben gleichzeitig. Drückt jemand Stopp, bleiben den anderen SLF_LEFT Sekunden, danach wird automatisch gewertet.
+   Die Handys schicken ihren Zwischenstand laufend mit. So zählt auch, was auf einem gesperrten Handy schon stand. */
+const SLF_CATS = ['Stadt', 'Land', 'Fluss', 'Name', 'Tier', 'Beruf', 'Pflanze', 'Essen oder Trinken', 'Gegenstand', 'Marke', 'Promi', 'Film oder Serie', 'Band oder Sänger', 'Sport oder Hobby', 'Körperteil', 'Kleidungsstück', 'Etwas im Kühlschrank', 'Ausrede fürs Zuspätkommen'];
+const SLF_LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWZ', SLF_LEFT = 10;
+const slfPlain = w => String(w).trim().toLowerCase().normalize('NFC').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/ /g, '');
+const slfBare = w => String(w).trim().replace(/^(der|die|das|ein|eine)\s+/i, '');
+// Ein Artikel vorne ist erlaubt, Umlaute zählen wie ihr Grundbuchstabe
+const slfFits = (w, letter) => [w, slfBare(w)].some(x => slfPlain(x)[0] === letter.toLowerCase());
+const slfWords = (s, n) => { const a = String(s || '').split('\n'); return Array.from({ length:n }, (_, i) => (a[i] || '').trim().slice(0, 40)); };
+let slfTimer = null;
+function slfStart(r){
+  I = { game:'slf', phase:'write', round:0, rounds:r.rounds, step:0, cats:SLF_CATS.filter(c => !r.off.includes(c)), letters:[], pl:{}, order:[] };
+  partyJoiners(); slfRound();
+}
+function slfRound(again){
+  partyJoiners();
+  for (const p of Object.values(I.pl)) Object.assign(p, { w:[], no:[], done:false, fin:false, ready:false, plus:0 });
+  let free = [...SLF_LETTERS].filter(l => !I.letters.includes(l));
+  if (!free.length) { I.letters = []; free = [...SLF_LETTERS]; }
+  const letter = free[rnd(free.length)];
+  I.letters.push(letter);
+  Object.assign(I, { letter, phase:'write', by:null, step:I.step + 1, round:again ? I.round : I.round + 1, order:[...onlineKeys()].filter(k => I.pl[k]) });
+  partyPush();
+}
+// Handys zählen selbst herunter. Danach wartet das Haupthandy kurz auf die letzten Antworten und wertet dann.
+function slfStop(k){ I.phase = 'stop'; I.by = k || null; slfWait(); }
+function slfWait(){
+  clearTimeout(slfTimer);
+  const step = I.step;
+  slfTimer = setTimeout(() => { slfTimer = null; if (I && I.game === 'slf' && I.phase === 'stop' && I.step === step) { slfReveal(); partyPush(); } }, SLF_LEFT * 1000 + 2500);
+}
+function slfReveal(){ clearTimeout(slfTimer); slfTimer = null; I.phase = 'reveal'; slfScore(); }
+/* Wertung: 20 Punkte, wenn sonst niemand in der Spalte etwas Gültiges hat, 10 für ein eigenes Wort, 5 für ein gleiches.
+   Ein Wort fällt weg, wenn mehr als die Hälfte der anderen Einspruch erhebt. */
+function slfScore(){
+  const on = onlineKeys();
+  for (const k of I.order) I.pl[k].plus = 0;
+  I.board = I.cats.map((c, i) => {
+    const groups = {};
+    for (const k of I.order) {
+      const w = I.pl[k].w[i], n = w && slfPlain(slfBare(w));
+      if (n) (groups[n] = groups[n] || { id:i + ':' + n, w:w[0].toUpperCase() + w.slice(1), ks:[] }).ks.push(k);
+    }
+    const list = Object.values(groups);
+    for (const g of list) {
+      const others = I.order.filter(k => on.has(k) && !g.ks.includes(k));
+      g.no = others.filter(k => I.pl[k].no.includes(g.id));
+      g.need = others.length ? Math.floor(others.length / 2) + 1 : 0;
+      g.bad = !slfFits(g.w, I.letter) ? 'letter' : g.need && g.no.length >= g.need ? 'no' : '';
+    }
+    const good = list.filter(g => !g.bad), n = good.reduce((s, g) => s + g.ks.length, 0);
+    for (const g of list) { g.pts = g.bad ? 0 : n === 1 ? 20 : g.ks.length > 1 ? 5 : 10; g.ks.forEach(k => { I.pl[k].plus += g.pts; }); }
+    return list.sort((a, b) => b.pts - a.pts);
+  });
+}
+function slfNext(){
+  for (const k of I.order) I.pl[k].score += I.pl[k].plus;
+  if (I.round < I.rounds) slfRound(); else partyOver();
+}
+function slfCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k)), all = f => act.length > 1 && act.every(k => I.pl[k][f]);
+  if ((I.phase === 'write' && all('done')) || (I.phase === 'stop' && all('fin'))) slfReveal();
+  else if (I.phase === 'reveal') { if (all('ready')) { slfNext(); return; } slfScore(); }
+  partyPush();
+}
+function slfSync(){
+  partyJoiners();
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) { delete I.pl[k]; I.order = I.order.filter(x => x !== k); }
+  if (I.phase === 'write') for (const k of onlineKeys()) if (I.pl[k] && !I.order.includes(k)) { Object.assign(I.pl[k], { w:[], no:[], done:false, fin:false, plus:0 }); I.order.push(k); }
+  if (I.phase === 'stop' && !slfTimer) slfWait();
+  slfCheck();
+}
+function slfAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || a.step !== I.step || !I.order.includes(k)) return;
+  if (I.phase === 'reveal') {
+    if (a.t === 'ready') p.ready = true;
+    else if (a.t === 'no') p.no = String(a.x || '').split('\n').slice(0, 200);
+    else return;
+    slfCheck(); return;
+  }
+  if (typeof a.w !== 'string' || !['words', 'done', 'stop', 'fin'].includes(a.t)) return;
+  p.w = slfWords(a.w, I.cats.length);
+  if (a.t === 'done') p.done = true;
+  else if (a.t === 'fin' && I.phase === 'stop') p.fin = true;
+  else if (a.t === 'stop' && I.phase === 'write' && p.w.every(w => w && slfFits(w, I.letter))) slfStop(k);
+  // Ein Zwischenstand ändert für die anderen nichts, also nur sichern
+  else { saveParty(); return; }
+  slfCheck();
+}
+function slfForce(){
+  if (I.phase === 'reveal') { slfNext(); return; }
+  if (I.phase === 'write') slfStop(null); else slfReveal();
+  partyPush();
+}
+// Antworten gehen erst mit der Auswertung an alle. Als Text, weil Firebase leere Listen weglässt.
+function slfState(){
+  const show = I.phase === 'reveal', pl = {}, on = onlineKeys();
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, score:p.score + (show ? p.plus || 0 : 0), plus:show || I.phase === 'over' ? p.plus || 0 : 0, done:!!p.done, ready:!!p.ready, on:on.has(k) };
+  return { game:'slf', mode:'slf', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, letter:I.letter, cats:I.cats, by:I.by || null,
+    board:show ? JSON.stringify(I.board) : null, winners:I.winners || null, kicked:room.kicked };
+}
+const slfCount = st => { const a = (st.order || []).filter(k => st.pl[k] && st.pl[k].on), n = a.filter(k => st.pl[k].done).length; return n ? n + ' von ' + a.length + ' sind fertig' : 'alle schreiben …'; };
+const slfStopText = (st, me) => '<div class="result sstop"><b>' + (st.by && st.pl[st.by] ? esc(st.by === me ? 'Du hast gestoppt' : st.pl[st.by].name + ' hat gestoppt') : 'Stopp!') + '</b><span>Noch <span class="sleft"></span> Sekunden</span></div>';
+const slfInfo = (st, me) => st.phase === 'stop' ? slfStopText(st, me) : '<p class="status">Runde ' + st.round + ' von ' + st.rounds + ': ' + slfCount(st) + '</p>';
+const slfButtons = (st, mine, full) => st.phase === 'stop' ? '' : full ? '<button type="button" class="btn primary" data-act="stop">Stopp!</button>'
+  : mine.done ? '<p class="status">Warte auf die anderen. Fällt dir noch etwas ein, schreib es dazu.</p>' : '<button type="button" class="btn secondary" data-act="done">Mir fällt nichts mehr ein</button>';
+function slfHtml(st, me){
+  if (st.phase === 'over') return partyOverHtml(st, me);
+  const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], cats = st.cats || [];
+  const name = k => k === me ? 'du' : st.pl[k] ? st.pl[k].name : '';
+  const tile = '<div class="sletter' + (st.phase === 'reveal' ? ' sm' : '') + '" aria-label="Buchstabe ' + st.letter + '">' + st.letter + '</div>';
+  if (st.phase !== 'reveal') {
+    if (!inGame) return tile + slfInfo(st, me) + (me ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '<div class="scats">' + cats.map(c => '<span>' + esc(c) + '</span>').join('') + '</div>');
+    const w = slfDraft(st);
+    return tile + '<div id="sInfo">' + slfInfo(st, me) + '</div><div class="box sform" id="sForm" data-q="' + st.step + '">' + cats.map((c, i) => '<label><span>' + esc(c) + '</span><input class="field" data-i="' + i + '" value="' + esc(w[i]) + '" placeholder="' + st.letter + ' …" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>').join('') + '</div>' +
+      '<p class="gprev small" id="sHint" aria-live="polite"></p><div class="actions" id="sBtns"></div>';
+  }
+  const board = JSON.parse(st.board || '[]'), noes = me ? slfNoes(st, board) : [];
+  return '<div class="shead">' + tile + '<div><h2>Auswertung</h2><p class="muted">' + (inGame ? 'Tippe auf ein Wort, wenn du es nicht gelten lässt.' : me ? 'Ab der nächsten Runde bist du dabei.' : 'Einspruch erhebt jeder am eigenen Handy.') + '</p></div></div>' +
+    cats.map((c, i) => '<div class="box sres"><h3>' + esc(c) + '</h3>' + ((board[i] || []).map(g => {
+      const can = inGame && !g.ks.includes(me) && g.bad !== 'letter', on = noes.includes(g.id), tag = can ? 'button' : 'div';
+      const sub = listNames(g.ks.map(name)) + (g.bad === 'letter' ? ', falscher Buchstabe' : g.bad === 'no' ? ', gestrichen' : g.no.length ? ', Einspruch ' + g.no.length + ' von ' + g.need : '');
+      return '<' + tag + (can ? ' type="button" data-act="no" data-v="' + esc(g.id) + '" aria-pressed="' + on + '"' : '') + ' class="sword' + (g.bad ? ' bad' : '') + (on ? ' on' : '') + '"><span><b>' + esc(g.w) + '</b><small>' + esc(sub) + '</small></span><i>' + g.pts + '</i></' + tag + '>';
+    }).join('') || '<p class="muted small">Niemand hatte etwas.</p>') + '</div>').join('') +
+    (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="sready">' + (st.round < st.rounds ? 'Passt, nächste Runde' : 'Passt, zum Endstand') + '</button>') + '</div>' : '') + partyRank(st, me);
+}
+// Eigene Eingaben: überstehen auch ein Neuladen des Handys
+const slfKey = st => seat.code + '|' + seat.key + '|' + st.step + '|' + st.letter;
+function slfDraft(st){
+  const d = store.get('slfDraft', null);
+  return slfWords(d && d.key === slfKey(st) ? d.w : '', (st.cats || []).length);
+}
+const slfTyped = () => [...document.querySelectorAll('#sForm input')].map(f => f.value.replace(/\n/g, ' ')).join('\n');
+function slfNoes(st, board){
+  if (seat.noKey !== slfKey(st)) { seat.noKey = slfKey(st); seat.noes = board.flat().filter(g => g.no.includes(seat.key)).map(g => g.id); }
+  return seat.noes;
+}
+let slfSendT = null, slfTick = null, slfEnd = null;
+function slfSend(t){
+  clearTimeout(slfSendT);
+  const f = $('#sForm'), st = seat.room && seat.room.state;
+  if (f && st && st.game === 'slf' && f.dataset.q === String(st.step)) send({ t, w:slfTyped(), step:st.step });
+}
+// Knopf und Hinweis unter dem Formular
+function slfDrawForm(st){
+  const inputs = [...document.querySelectorAll('#sForm input')], wrong = inputs.filter(f => f.value.trim() && !slfFits(f.value, st.letter));
+  inputs.forEach(f => f.classList.toggle('wrong', wrong.includes(f)));
+  $('#sHint').textContent = wrong.length ? '„' + wrong[0].value.trim() + '“ beginnt nicht mit ' + st.letter + '.' : '';
+  setHtml($('#sInfo'), slfInfo(st, seat.key));
+  setHtml($('#sBtns'), slfButtons(st, st.pl[seat.key] || {}, !wrong.length && inputs.every(f => f.value.trim())));
+}
+// Nach jedem Zustand: Formular stehen lassen, nur drumherum aktualisieren
+function slfKeep(st){
+  const f = $('#sForm');
+  return !!(f && ['write', 'stop'].includes(st.phase) && f.dataset.q === String(st.step) && st.pl[seat.key]);
+}
+function slfAfter(st, me){
+  if (me && $('#sForm') && st.phase !== 'reveal') slfDrawForm(st);
+  if (st.phase !== 'stop') { slfEnd = null; return; }
+  const key = st.step + '|' + (me || '');
+  if (!slfEnd || slfEnd.key !== key) { slfEnd = { key, at:Date.now() + SLF_LEFT * 1000, me }; if (me) slfSend('words'); }
+  if (!slfTick) slfTick = setInterval(slfCountdown, 200);
+  slfCountdown();
+}
+function slfCountdown(){
+  if (!slfEnd) { clearInterval(slfTick); slfTick = null; return; }
+  const left = Math.max(0, Math.ceil((slfEnd.at - Date.now()) / 1000));
+  document.querySelectorAll('.sleft').forEach(e => { if (e.textContent !== String(left)) e.textContent = left; });
+  if (left || slfEnd.sent) return;
+  slfEnd.sent = true;
+  if (slfEnd.me) { slfSend('fin'); document.querySelectorAll('#sForm input').forEach(f => { f.disabled = true; }); }
+}
+function slfInput(e){
+  const st = seat.room && seat.room.state;
+  if (!e.target.closest('#sForm') || !st || st.game !== 'slf') return;
+  store.set('slfDraft', { key:slfKey(st), w:slfTyped() });
+  slfDrawForm(st);
+  clearTimeout(slfSendT); slfSendT = setTimeout(() => slfSend('words'), 600);
+}
+function slfEnter(e){
+  if (e.key !== 'Enter' || !e.target.closest('#sForm')) return;
+  e.preventDefault();
+  const a = [...document.querySelectorAll('#sForm input')], next = a.slice(a.indexOf(e.target) + 1).concat(a).find(f => !f.value.trim());
+  if (next) next.focus(); else e.target.blur();
+}
+function slfClick(act, v, st, b){
+  if (act === 'no') {
+    seat.noes = seat.noes.includes(v) ? seat.noes.filter(x => x !== v) : [...seat.noes, v];
+    send({ t:'no', x:seat.noes.join('\n'), step:st.step }); drawParty(seat.room, st); return true;
+  }
+  if (!['stop', 'done', 'sready'].includes(act)) return false;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  if (act === 'sready') send({ t:'ready', step:st.step }); else slfSend(act);
   return true;
 }
 /* ---------- Gemeinsamer Unterbau ----------
@@ -4766,7 +5003,14 @@ const PARTY = {
     foot:'Liegen mehrere gleich nah dran, bekommt jeder von ihnen 1 Punkt.',
     how:'Alle sehen dieselbe Frage und tippen verdeckt eine Zahl ein. Wer am nächsten dran ist, bekommt den Punkt.',
     rules:[['Fragen', 'rounds', [[5, '5'], [10, '10'], [15, '15'], [20, '20']]]],
-    start:guessStart, state:guessState, html:guessHtml, sync:guessSync, action:guessAction, force:guessForce, label:() => 'Jetzt auflösen', extra:() => I.phase === 'ask' ? ['Frage überspringen', () => { if (I && I.phase === 'ask') guessRound(true); }] : null }
+    start:guessStart, state:guessState, html:guessHtml, sync:guessSync, action:guessAction, force:guessForce, keep:guessKeep, label:() => 'Jetzt auflösen', extra:() => I.phase === 'ask' ? ['Frage überspringen', () => { if (I && I.phase === 'ask') guessRound(true); }] : null },
+  slf:{ key:'slfMatch', store:'slf', min:2, defaults:{ rounds:5, off:SLF_CATS.slice(6) }, cats:SLF_CATS, leastCats:3, short:'Alle schreiben gleichzeitig, bis jemand stoppt. Ab 2 Spielern.', next:'Nächste Runde',
+    text:'Ein Buchstabe wird ausgelost, alle schreiben gleichzeitig am eigenen Handy. Wer alle Felder voll hat, drückt Stopp. Du brauchst kein Spotify.',
+    foot:'Punkte: 10 für ein Wort, das sonst niemand hat, 5 für ein gleiches Wort. 20, wenn sonst niemand in der Kategorie etwas Gültiges hat. Ein Wort wird gestrichen, wenn mehr als die Hälfte der anderen Einspruch erhebt. Q, X und Y kommen nicht vor.',
+    how:'Ein Buchstabe wird ausgelost, dann schreiben alle gleichzeitig. Wer alle Felder voll hat, drückt Stopp. Die anderen haben dann noch ' + SLF_LEFT + ' Sekunden.',
+    rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8'], [12, '12']]]],
+    start:slfStart, state:slfState, html:slfHtml, sync:slfSync, action:slfAction, force:slfForce, keep:slfKeep, after:slfAfter, click:slfClick,
+    label:() => I.phase === 'stop' ? 'Sofort auswerten' : 'Runde stoppen', extra:() => I.phase === 'write' ? ['Anderer Buchstabe', () => { if (I && I.phase === 'write') slfRound(true); }] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -6935,6 +7179,7 @@ function rescore(old){
 /* Aktionen der Spielerhandys */
 
 function onActions(all){
+  room.acts = all;
 
   for (const [uid, act] of Object.entries(all)) {
 
@@ -8804,8 +9049,10 @@ const GAMES = [
   { name:'Imposter', desc:'Einer kennt das geheime Wort nicht. Findet ihn, ab 3 Spielern.', cls:'gimp', open:() => openParty('imposter'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => '<g transform="translate(' + (39 + i * 78) + ' 0)" fill="' + (i === 3 ? '#FFD23D' : '#8E7BFF') + '"><circle cx="0" cy="58" r="21"/><path d="M-34 230V150c0-40 14-62 34-62s34 22 34 62v80z"/>' + (i === 3 ? '<path d="M-31 45h62v7h-62zM-18 45c0-20 4-27 18-27s18 7 18 27z" fill="#15102E"/>' : '') + '</g>').join('') + '</svg>' },
   { name:'Schätzfragen', desc:'Die beste Schätzung holt den Punkt. Ab 2 Spielern.', cls:'ggue', open:() => openParty('guess'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#7FE3CF" stroke-width="4" stroke-linecap="round">' + Array.from({ length:27 }, (_, i) => '<path d="M' + (i * 15) + ' 118v-' + (i % 5 ? 14 : 30) + '"/>').join('') + '</g><g transform="translate(255 80) scale(.74)"><path d="M0 0-30-42a37 37 0 1 1 60 0z" fill="#FFD23D"/><circle cx="0" cy="-62" r="13" fill="#0B4A45"/></g>' + [70, 165, 325].map(x => '<circle cx="' + x + '" cy="66" r="11" fill="#fff"/>').join('') + '</svg>' }
-];
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#7FE3CF" stroke-width="4" stroke-linecap="round">' + Array.from({ length:27 }, (_, i) => '<path d="M' + (i * 15) + ' 118v-' + (i % 5 ? 14 : 30) + '"/>').join('') + '</g><g transform="translate(255 80) scale(.74)"><path d="M0 0-30-42a37 37 0 1 1 60 0z" fill="#FFD23D"/><circle cx="0" cy="-62" r="13" fill="#0B4A45"/></g>' + [70, 165, 325].map(x => '<circle cx="' + x + '" cy="66" r="11" fill="#fff"/>').join('') + '</svg>' },
+  { name:'Stadt, Land, Fluss', desc:'Alle schreiben, bis jemand stoppt. Ab 2 Spielern.', cls:'gslf', open:() => openParty('slf'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['S', 95, 62, -9], ['L', 195, 56, 4], ['F', 295, 64, -4]].map(([l, x, y, r]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-39" y="-39" width="78" height="78" rx="18" fill="' + (l === 'L' ? '#FFD23D' : '#fff') + '"/><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#7A2E00" font-family="-apple-system,system-ui,sans-serif">' + l + '</text></g>').join('') + '</svg>' }
+];;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
   b.type = 'button'; b.onclick = o.open; return b;
@@ -9019,6 +9266,8 @@ function wire(){
   $('#iSelf').onclick = selfJoinSheet;
   $('#pMain').addEventListener('click', partyClick);
   $('#pMain').addEventListener('input', guessInput);
+  $('#pMain').addEventListener('input', slfInput);
+  $('#pMain').addEventListener('keydown', slfEnter);
   $('#pMain').addEventListener('keydown', e => { if (e.target.id === 'gNum' && e.key === 'Enter') { e.preventDefault(); $('#pMain [data-act="num"]').click(); } });
 
   $('#toLobby').onclick = openLobby;
