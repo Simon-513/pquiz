@@ -4461,7 +4461,8 @@ function ownSheet(g){
     b.onclick = () => { setOwn(g, ownOf(g).filter((_, j) => j !== i)); again(); };
     row.append(t, b); box.append(row);
   });
-  body.append(box); $('#peek').hidden = false;
+  const bak = txt('button', 'link', 'Eigene Inhalte sichern'); bak.type = 'button'; bak.style.cssText = 'display:block;margin:.8rem auto 0'; bak.onclick = () => backupSheet();
+  body.append(box, bak); $('#peek').hidden = false;
 }
 function partyRules(g){
   const p = PARTY[g], r = { off:[], ...p.defaults, ...store.get(p.store, {}) };
@@ -10960,7 +10961,120 @@ function tvFit(){
 addEventListener('resize', tvFit);
 /* Startseite. Ein neues Spiel kommt als weiterer Eintrag in GAMES dazu: name, desc, art (Bild der Karte), open (öffnet das Spiel)
    und quick (Direktstart-Zeilen darunter, je { name, desc, icon, color, open }). */
+/* ---------- Sicherung ----------
+   Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
+   Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
+   Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500 };
+const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
+const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
+const backMap = (v, ok) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).filter(([k, x]) => k !== '__proto__' && ok(x)));
+const ownCount = o => Object.keys(PARTY).reduce((n, g) => n + backList(o && o[g]).length, 0);
+function backupData(){
+  const pick = keys => Object.fromEntries(keys.map(k => [k, store.get(k, undefined)]).filter(([, v]) => v !== undefined));
+  return { app:BACKUP_APP, v:BACKUP_V, at:Date.now(), own:ownAll(), games:pick(Object.values(PARTY).map(p => p.store)), used:pick(Object.keys(BACKUP_USED)), music:pick(BACKUP_MUSIC) };
+}
+function backupRead(text){
+  let d = null;
+  try { d = JSON.parse(text); } catch {}
+  if (!isObj(d) || d.app !== BACKUP_APP) throw new Error('Das ist keine Sicherung von P-Quiz.');
+  if (!(d.v <= BACKUP_V)) throw new Error('Diese Sicherung stammt aus einer neueren Version. Lade P-Quiz neu und versuch es nochmal.');
+  return d;
+}
+// Gibt zurück, wie viele Einträge neu sind. Reicht der Platz nicht, bleibt alles wie vorher.
+function backupOwn(own){
+  const before = ownAll(), n0 = ownCount(before), full = () => { store.set('own', before); throw new Error('Der Speicher ist voll. Lösche alte Kategorien mit Bildern und versuch es nochmal.'); };
+  let limit = false;
+  const note = err => { if (/^Der Speicher/.test(err)) full(); if (/^Mehr als/.test(err)) limit = true; };
+  for (const g of ['imposter', 'slf']) {
+    const list = backStrs(own[g]), had = ownOf(g).length; if (!list.length) continue;
+    const n = ownAdd(g, list.join('\n')); if (ownOf(g).length - had !== n) full();
+    if (ownOf(g).length >= OWN_MAX && list.some(x => !ownOf(g).some(y => slfPlain(y) === slfPlain(x)))) limit = true;
+  }
+  for (const [g, add] of [['guess', x => Number.isFinite(x.a) && ownAddQuestion(backStr(x.q), String(x.a).replace('.', ','), backStr(x.unit))], ['lie', x => ownAddLie(backStr(x.q), backStr(x.a))]]) {
+    for (const x of backList(own[g]).filter(isObj)) { const had = ownOf(g).length, err = add(x); if (err) note(err); else if (err === '' && ownOf(g).length === had) full(); }
+  }
+  const same = qs => JSON.stringify(qs.map(x => [x.q, x.a, x.p || '']));
+  for (const x of backList(own.board).filter(isObj)) {
+    const qs = backList(x.qs).filter(isObj).map(q => ({ q:backStr(q.q), a:backStr(q.a), ...(typeof q.p === 'string' && boardPicHtml(q.p).includes('<img') ? { p:q.p } : {}) })), name = backStr(x.name).trim();
+    if (qs.length !== 4 || !name || ownOf('board').some(o => same(o.qs) === same(qs))) continue;
+    // Gleicher Name, andere Fragen: beide behalten
+    let free = name;
+    for (let i = 2; i < 60 && catsOf('board').some(c => slfPlain(c) === slfPlain(free)); i++) free = name.slice(0, 25) + ' ' + i;
+    note(ownAddBoard(free, qs));
+  }
+  return { n:ownCount(ownAll()) - n0, limit };
+}
+function backupApply(d){
+  const res = backupOwn(isObj(d.own) ? d.own : {}), games = isObj(d.games) ? d.games : {}, used = isObj(d.used) ? d.used : {}, m = isObj(d.music) ? d.music : {};
+  for (const p of Object.values(PARTY)) {
+    const g = games[p.store]; if (!isObj(g)) continue;
+    const r = Array.isArray(g.off) ? { off:backStrs(g.off) } : {};
+    for (const [, k, vals] of p.rules) if (vals.some(([v]) => v === g[k])) r[k] = g[k];
+    store.set(p.store, { ...store.get(p.store, {}), ...r });
+  }
+  for (const [k, max] of Object.entries(BACKUP_USED)) { const l = backStrs(used[k]); if (l.length) store.set(k, [...new Set([...l, ...store.get(k, [])])].slice(-max)); }
+  // Musikquiz
+  if (isObj(m.rules)) store.set('rules', { ...store.get('rules', {}), ...Object.fromEntries(Object.entries(DEFAULT_RULES).filter(([k, v]) => typeof m.rules[k] === typeof v && String(m.rules[k]).length < 12).map(([k]) => [k, typeof m.rules[k] === 'string' ? backStr(m.rules[k]) : m.rules[k]])) });
+  if (Array.isArray(m.selected) && m.selected.length) store.set('selected', backStrs(m.selected));
+  if (Number.isFinite(m.seconds)) store.set('seconds', m.seconds);
+  if (['silence', 'pause'].includes(m.after)) store.set('after', m.after);
+  const add = (k, list, id) => { if (list.length) { const cur = store.get(k, []) || [], have = new Set(cur.map(id)); store.set(k, [...cur, ...list.filter(x => !have.has(id(x)))]); } };
+  add('mixes', backList(m.mixes).filter(isObj).map(x => ({ name:backStr(x.name), ids:backStrs(x.ids) })).filter(x => x.name && x.ids.length), x => x.name.toLowerCase());
+  add('tasks', backList(m.tasks).filter(t => isObj(t) && /^c\w{1,20}$/.test(t.id) && backStr(t.name) && (t.kind === 'free' ? typeof t.text === 'string' : t.kind === 'one' ? Array.isArray(t.parts) && t.parts.length && t.parts.every(p => isObj(p) && /^(title|artist|year|decade|half)$/.test(p.k)) : t.kind === 'two' && isObj(t.two) && /^(older|younger|diff)$/.test(t.two.k)))
+    .map(t => JSON.parse(JSON.stringify(t), (k, v) => typeof v === 'string' ? backStr(v) : v)), t => t.id);
+  for (const k of ['colors', 'colorsAdv']) if (Array.isArray(m[k]) && m[k].length === 5) store.set(k, backStrs(m[k]));
+  const join = (k, ok) => { const v = backMap(m[k], ok); if (Object.keys(v).length) store.set(k, { ...v, ...store.get(k, {}) }); };
+  join('levels', v => v === 'adv' || v === 'normal'); join('fixes', v => /^\d{4}$/.test(v)); join('plSkip', v => Array.isArray(v) && v.every(x => typeof x === 'string'));
+  const mem = memories();
+  for (const x of backList(m.memories).filter(isObj)) {
+    const id = /^m\w{1,20}$/.test(x.id) && x.id, name = backStr(x.name).slice(0, 30), songs = backStrs(x.songs); if (!id || !name) continue;
+    const old = mem.find(y => y.id === id);
+    if (old) old.songs = [...new Set([...old.songs, ...songs])]; else mem.push({ id, name, songs, at:Number(x.at) || Date.now() });
+  }
+  if (mem.length) store.set('memories', mem);
+  if (!memActive() && mem.some(x => x.id === m.memOn)) store.set('memOn', m.memOn);
+  return res;
+}
+const dayText = at => new Date(at).toLocaleDateString('de-DE', { day:'numeric', month:'long', year:'numeric' });
+async function backupSave(){
+  const d = new Date(), name = 'P-Quiz-Sicherung-' + [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-') + '.json';
+  const file = new File([JSON.stringify(backupData())], name, { type:'application/json' });
+  // Vom Home-Bildschirm aus kann das iPhone nichts herunterladen, das Teilen-Menü klappt dort
+  if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files:[file] })) {
+    try { await navigator.share({ files:[file] }); return true; }
+    catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  const a = el('a'), url = URL.createObjectURL(file); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return true;
+}
+function backupSheet(msg, bad){
+  const body = $('#peekBody'), n = ownCount(ownAll()), at = store.get('backupAt', 0); $('#peekTitle').textContent = 'Sicherung'; body.innerHTML = '';
+  if (msg) { const r = txt('div', 'result ' + (bad ? 'no' : 'good'), msg); r.id = 'bakMsg'; r.setAttribute('role', 'status'); body.append(r); }
+  body.append(txt('p', 'muted small', 'Speichert in einer Datei: eigene Wörter, Fragen und Kategorien, Spielregeln, schon gespielte Fragen und deine Musikquiz-Einstellungen. Deine Spotify-Anmeldung ist nicht dabei.'));
+  const row = (k, v) => { const d = el('div', 'drow'); d.append(txt('span', 'dn', k), txt('span', 'muted', v)); return d; }, info = el('div');
+  info.append(row('Eigene Einträge', String(n)), row('Letzte Sicherung', at ? dayText(at) : 'noch keine')); body.append(info);
+  const save = txt('button', 'btn primary', 'Sicherung speichern'), load = txt('button', 'btn secondary', 'Wiederherstellen'), inp = el('input');
+  save.type = load.type = 'button'; save.id = 'bakSave'; load.id = 'bakLoad'; load.style.marginTop = '.6rem'; save.style.marginTop = '1rem';
+  save.onclick = async () => { save.disabled = true; let ok = false; try { ok = await backupSave(); } finally { save.disabled = false; } if (ok) { store.set('backupAt', Date.now()); backupSheet('Sicherung erstellt.'); } };
+  inp.type = 'file'; inp.accept = '.json,application/json,text/plain'; inp.hidden = true; inp.id = 'bakFile'; load.onclick = () => inp.click();
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = ''; if (!f) return;
+    try {
+      const d = backupRead(f.size > 3e7 ? '' : await f.text()), c = ownCount(d.own);
+      if (!(await ask('Sicherung' + (Number(d.at) > 0 ? ' vom ' + dayText(d.at) : '') + ' mit ' + (c === 1 ? '1 eigenen Eintrag' : c + ' eigenen Einträgen') + ' wiederherstellen? Spielregeln und Einstellungen werden ersetzt. Eigene Inhalte kommen dazu, gelöscht wird nichts.', 'Wiederherstellen'))) return;
+      const r = backupApply(d);
+      if (!anyRunning()) pushState();
+      afterRestore(); if (!$('#hub').hidden) renderHub(); if (!$('#pmenu').hidden) renderPartyMenu();
+      backupSheet('Wiederhergestellt. ' + (r.n === 1 ? '1 eigener Eintrag ist neu.' : r.n ? r.n + ' eigene Einträge sind neu.' : 'Deine eigenen Einträge waren schon alle da.') + (r.limit ? ' Ein paar passten nicht mehr hinein, weil die Höchstzahl erreicht ist.' : ''));
+    } catch (e) { backupSheet(e && e.message && /^[A-ZÄÖÜ].*\.$/.test(e.message) ? e.message : 'Diese Datei lässt sich nicht lesen.', true); }
+  };
+  body.append(save, load, inp, Object.assign(txt('p', 'muted small', 'Neues Handy? Speichere die Datei auf dem alten und tippe auf dem neuen hier auf „Wiederherstellen“.' + (store.get('token', null) ? '' : ' Nutzt du das Musikquiz, verbinde vorher Spotify.')), { style:'margin:.9rem 0 0' }));
+  $('#peek').hidden = false;
+}
 const HUB_ICONS = {
+  backup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 10.500l4 4 4-4M4 16v4h16v-4"/></svg>',
   together:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8.5" r="3.5"/><path d="M2 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><circle cx="17" cy="9.5" r="2.8"/><path d="M16.8 19H22c0-3-2-5-5-5-.6 0-1.2.1-1.7.3 1 1.2 1.5 2.8 1.5 4.700z"/></svg>',
     tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>',
   join:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h8v16h-8M3 12h10M9.5 8.5 13 12l-3.5 3.5"/></svg>',
@@ -11006,7 +11120,8 @@ function renderHub(){
     c.type = 'button'; c.onclick = g.open; grid.append(c);
   }
   box.append(grid);
-  list('', [{ name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } }]);
+  list('', [{ name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } },
+    { name:'Sicherung', desc:'Eigene Inhalte sichern und übertragen', icon:HUB_ICONS.backup, color:'#3A7D22', open:() => backupSheet() }]);
 }
 function openHub(){
   show('hub'); renderHub();
