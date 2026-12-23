@@ -188,12 +188,23 @@ textarea.field{min-height:5rem;resize:vertical}
 .bcat button{min-height:46px;padding:0;border:0;border-radius:12px;background:linear-gradient(180deg,#2C68CE,#1C4699);color:#fff;font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;opacity:1}
 .bcat button.gone{background:var(--fill);color:var(--muted);opacity:.45}
 .bcard{padding:1rem 1.1rem 1.3rem;border-radius:22px;background:linear-gradient(160deg,#2C68CE,#15357A);color:#fff;text-align:center}
-.bcard>div{display:flex;justify-content:space-between;gap:1rem;font-weight:600;font-size:.95rem}
-.bcard>div span+span{font-variant-numeric:tabular-nums;color:#FFDE6B}
+.bcard>div:first-child{display:flex;justify-content:space-between;gap:1rem;font-weight:600;font-size:.95rem}
+.bcard>div:first-child span+span{font-variant-numeric:tabular-nums;color:#FFDE6B}
 .bcard h2{font-family:var(--head);font-size:clamp(1.35rem,6vw,1.75rem);line-height:1.2;margin:1rem 0 0;text-wrap:balance}
 .bcard p{margin:1rem 0 0;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.3);font-size:.95rem}
 .bcard p b{display:block;font-size:1.35rem}
 .bcard~.who{margin-top:1rem}
+.bpic{margin-top:1rem;padding:.9rem;border-radius:16px;background:#fff;color:#111;display:flex;justify-content:center;align-items:center}
+.bpic svg{display:block;height:clamp(110px,24vh,190px);width:auto;max-width:100%;fill:currentColor}
+.bpic.f{background:none;padding:0}
+.bpic.f svg{fill:initial;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.bpic.e{font-size:clamp(2.6rem,15vw,4rem);line-height:1.2;letter-spacing:.08em}
+.bpic.p{padding:0;background:none}
+.bpic.p img{display:block;max-width:100%;max-height:38vh;border-radius:12px}
+.bnote{font-size:3.4rem;line-height:1;margin-top:1rem}
+.bagain{margin-top:1rem;min-height:44px;padding:.5rem 1.2rem;border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.ownpic{display:flex;align-items:center;gap:.7rem;margin:.5rem 0 1rem}
+.ownpic img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 .buzzer{display:block;width:min(56vw,210px);aspect-ratio:1;margin:1.4rem auto .4rem;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#F0394B,#B30F24 70%);color:#fff;font-family:var(--head);font-size:1.7rem;font-weight:700;box-shadow:0 8px 0 #6E0816,0 16px 28px rgba(0,0,0,.3)}
 .buzzer:active{transform:translateY(6px);box-shadow:0 2px 0 #6E0816,0 6px 12px rgba(0,0,0,.3)}
 .bteam{display:block;width:100%;margin-top:.6rem;padding:.9rem 1.1rem;border:0;border-radius:18px;color:#fff;text-align:left}
@@ -3214,7 +3225,7 @@ async function playClip(card, onEnd, resume){
 
   if (tok !== clip.token) return null;
 
-  const dur = resume ? Math.max(0, resume.left) : clipSecs() * 1000;
+  const dur = resume ? Math.max(0, resume.left) : (card.secs || clipSecs()) * 1000;
 
   Object.assign(clip, { on:true, card, onEnd, dev, pos0:pos, t0:Date.now(), end:Date.now() + dur });
 
@@ -4265,7 +4276,7 @@ function catsOf(g){
   const own = ownOf(g), base = PARTY[g].cats;
   if (g === 'imposter') return own.length >= OWN_MIN ? [...base, OWN_WORDS] : base;
   if (g === 'guess') return own.length ? [...base, OWN_QS] : base;
-  return g === 'slf' ? [...base, ...own] : g === 'board' ? [...base, ...own.map(x => x.name)] : base;
+  return g === 'slf' ? [...base, ...own] : g === 'board' ? [...base.filter(c => c !== BOARD_SONGS || store.get('token', null)), ...own.map(x => x.name)] : base;
 }
 const pickedCats = (g, r) => catsOf(g).filter(c => !r.off.includes(c));
 const OWN_UI = {
@@ -4276,14 +4287,14 @@ const OWN_UI = {
 };
 function ownAddBoard(name, qs){
   name = name.replace(/\s+/g, ' ').trim().slice(0, 30);
-  qs = qs.map(x => ({ q:x.q.replace(/\s+/g, ' ').trim().slice(0, 200), a:x.a.replace(/\s+/g, ' ').trim().slice(0, 120) }));
+  qs = qs.map(x => ({ q:x.q.replace(/\s+/g, ' ').trim().slice(0, 200), a:x.a.replace(/\s+/g, ' ').trim().slice(0, 120), ...(x.p ? { p:x.p } : {}) }));
   if (!name) return 'Gib der Kategorie einen Namen.';
   if (catsOf('board').some(c => slfPlain(c) === slfPlain(name))) return 'Diese Kategorie gibt es schon.';
   const i = qs.findIndex(x => !x.q || !x.a.split(';').some(y => slfPlain(y)));
   if (i >= 0) return 'Für ' + BOARD_VALS[i] + ' Punkte fehlt noch ' + (qs[i].q ? 'die Antwort.' : 'die Frage.');
-  if (new Set(qs.map(x => x.q)).size < 4) return 'Jede Frage darf nur einmal vorkommen.';
+  if (new Set(qs.map(x => x.q + (x.p || ''))).size < 4) return 'Jede Frage darf nur einmal vorkommen.';
   if (ownOf('board').length >= 50) return 'Mehr als 50 eigene Kategorien gehen nicht.';
-  setOwn('board', [...ownOf('board'), { name, qs }]);
+    if (!setOwn('board', [...ownOf('board'), { name, qs }])) return 'Der Speicher ist voll. Nimm weniger Bilder oder lösche eine alte Kategorie.';
   return '';
 }
 // Doppelte und leere Zeilen fallen weg. Ergebnis: Zahl der neuen Einträge
@@ -4320,10 +4331,18 @@ function ownSheet(g){
   if (g === 'guess') {
     const q = field('Frage', 'textarea', 'ownQ'), a = field('Antwort (Zahl)', 'input', 'ownA', '', 'decimal'), u = field('Einheit, wenn nötig', 'input', 'ownU', 'Meter, Euro, Jahr …');
     add.onclick = () => { const err = ownAddQuestion(q.value, a.value, u.value); if (err) toast(err); else again('Frage gespeichert.'); };
-    } else if (g === 'board') {
+      } else if (g === 'board') {
+    const ownPic = v => {
+      const box = el('div', 'ownpic'), inp = el('input'), b = txt('button', 'nav sm', 'Bild hinzufügen'), out = { data:'' };
+      inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true; inp.id = 'ownP' + v; b.type = 'button';
+      const draw = () => { box.querySelectorAll('img').forEach(x => x.remove()); b.textContent = out.data ? 'Bild entfernen' : 'Bild hinzufügen'; if (out.data) { const i = el('img'); i.src = out.data; i.alt = 'Bild zur Frage für ' + v; box.prepend(i); } };
+      b.onclick = () => { if (out.data) { out.data = ''; draw(); } else inp.click(); };
+      inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { out.data = await boardShrink(f); draw(); } catch { toast('Dieses Bild lässt sich nicht öffnen.'); } };
+      box.append(b, inp); body.append(box); return out;
+    };
     const name = field('Name der Kategorie', 'input', 'ownN');
-    const qs = BOARD_VALS.map(v => [field('Frage für ' + v, 'textarea', 'ownQ' + v), field('Antwort für ' + v, 'input', 'ownA' + v, 'Mehrere mit ; trennen')]);
-    add.onclick = () => { const err = ownAddBoard(name.value, qs.map(([q, a]) => ({ q:q.value, a:a.value }))); if (err) toast(err); else again('Kategorie gespeichert.'); };
+    const qs = BOARD_VALS.map(v => [field('Frage für ' + v, 'textarea', 'ownQ' + v), field('Antwort für ' + v, 'input', 'ownA' + v, 'Mehrere mit ; trennen'), ownPic(v)]);
+    add.onclick = () => { const err = ownAddBoard(name.value, qs.map(([q, a, p]) => ({ q:q.value, a:a.value, p:p.data }))); if (err) toast(err); else again('Kategorie gespeichert.'); };
   } else {
     const f = field(ui.hint, 'textarea', 'ownT');
     add.onclick = () => { if (!f.value.trim()) { f.focus(); return; } const n = ownAdd(g, f.value); again(n === 1 ? '1 Eintrag gespeichert.' : n ? n + ' Einträge gespeichert.' : 'Das gibt es schon.'); };
@@ -4392,7 +4411,9 @@ function renderPartyMenu(){
   if (s) $('#pmResume').textContent = 'Weiterspielen: ' + roundText({ ...s, game:g });
   $('#pmGo').textContent = GAME_NAMES[g] + ' starten' + (n >= p.min ? ' mit ' + n + ' Spielern' : '');
 }
-function partyStart(g){
+let partyBusy = false;
+async function partyStart(g){
+  if (partyBusy) return;
   if (anyRunning()) { showGame(); return; }
   const min = PARTY[g].min;
   if (selfPlay() && !selfActive()) { openParty(g); toast('Gib unter „Haupthandy“ zuerst deinen Namen ein.'); const f = $('#selfName'); if (f) f.focus(); return; }
@@ -4400,6 +4421,12 @@ function partyStart(g){
   setGame(g);
   if (silentOn) pauseMusic();
   rememberGame(); M = null; lastGame = null;
+    if (PARTY[g].prep) {
+    partyBusy = true; const b = [$('#pmGo'), $('#lobbyStart')]; b.forEach(x => { x.disabled = true; });
+    try { await PARTY[g].prep(partyRules(g)); } finally { partyBusy = false; b.forEach(x => { x.disabled = false; }); }
+    if (anyRunning()) { showGame(); return; }
+    if (!room.code || onlineKeys().size < min) { openLobby(); return; }
+  }
   PARTY[g].start(partyRules(g));
   showGame();
 }
@@ -4554,11 +4581,11 @@ async function partyEnd(){
     if (!I) { openGameMenu(); return; }
   if (partyRunning() && !(await ask(GAME_NAMES[I.game] + ' wirklich beenden? Der Punktestand wird gelöscht. Die Mitspieler kommen zurück in den Warteraum.', 'Spiel beenden'))) return;
   if (I && I.phase === 'over' && I.winners.length) lastGame = { mode:I.game, winners:I.winners.map(partyName) };
-  if (I) store.del(PARTY[I.game].key);
+    if (I) { store.del(PARTY[I.game].key); if (PARTY[I.game].stop) PARTY[I.game].stop(); }
   I = null;
   pushState(); openLobby();
 }
-function partyAgain(){ const g = I.game; I = null; partyStart(g); if (!I) pushState(); }
+function partyAgain(){ if (!I) return; const g = I.game; I = null; partyStart(g); if (!I) pushState(); }
 async function partyResume(g){
   const s = savedParty(g);
   if (!s) return;
@@ -5383,11 +5410,273 @@ Wie heißt Eminem mit bürgerlichem Namen?|Marshall Mathers;Mathers;Marshall Bru
 Wie heißt Lady Gaga mit bürgerlichem Nachnamen?|Germanotta;Stefani Germanotta
 Wer spielte den Joker in „The Dark Knight“?|Heath Ledger;Ledger`
 };
-const BOARD_CATS = Object.keys(BOARD_QS);
+/* Bilder: Logos aus Simple Icons (CC0), Flaggen aus flag-icons (MIT, © 2013 Panayiotis Lipiridis), Umrisse aus world-atlas/Natural Earth (ISC, © Michael Bostock).
+   Logos und Marken gehören ihren Inhabern und stehen hier nur als Quizfrage. 
+   flag-icons:
+The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+   world-atlas:
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+const BOARD_PICS = [
+  ["l","M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"],
+  ["l","M24 7.8L6.442 15.276c-1.456.616-2.679.925-3.668.925-1.12 0-1.933-.392-2.437-1.177-.317-.504-.41-1.143-.28-1.918.13-.775.476-1.6 1.036-2.478.467-.71 1.232-1.643 2.297-2.8a6.122 6.122 0 00-.784 1.848c-.28 1.195-.028 2.072.756 2.632.373.261.886.392 1.54.392.522 0 1.11-.084 1.764-.252L24 7.8z"],
+  ["l","M17.243 3.006c2.066 0 3.742 8.714 3.742 19.478H24c0-11.588-3.042-20.968-6.766-20.968-2.127 0-4.007 2.81-5.248 7.227-1.241-4.416-3.121-7.227-5.231-7.227C3.031 1.516 0 10.888 0 22.476h3.014c0-10.763 1.658-19.47 3.724-19.47 2.066 0 3.741 8.05 3.741 17.98h2.997c0-9.93 1.684-17.98 3.75-17.98Z"],
+  ["l","m24 19.535-8.697-15.07-4.659 2.687 7.145 12.383Zm-8.287 0L9.969 9.59 5.31 12.277l4.192 7.258ZM4.658 14.723l2.776 4.812H1.223L0 17.41Z"],
+  ["l","M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"],
+  ["l","M19.848,7.848c-0.992,0-1.902,0.348-2.616,0.928c-0.714-0.58-1.624-0.928-2.616-0.928 c-0.992,0-1.902,0.348-2.616,0.928c-0.714-0.58-1.624-0.928-2.616-0.928c-0.992,0-1.902,0.348-2.616,0.928 c-0.714-0.58-1.624-0.928-2.616-0.928C1.859,7.848,0,9.707,0,12s1.859,4.152,4.152,4.152c0.992,0,1.902-0.348,2.616-0.928 c0.714,0.58,1.624,0.928,2.616,0.928c0.992,0,1.902-0.348,2.616-0.928c0.714,0.58,1.624,0.928,2.616,0.928 c0.992,0,1.902-0.348,2.616-0.928c0.714,0.58,1.624,0.928,2.616,0.928C22.141,16.152,24,14.293,24,12S22.141,7.848,19.848,7.848z M17.232,13.866c-0.376-0.526-0.598-1.17-0.598-1.866c0-0.696,0.222-1.34,0.598-1.866c0.376,0.526,0.598,1.17,0.598,1.866 C17.83,12.696,17.608,13.34,17.232,13.866z M12,13.866c-0.376-0.526-0.598-1.17-0.598-1.866c0-0.696,0.222-1.34,0.598-1.866 c0.376,0.526,0.598,1.17,0.598,1.866C12.598,12.696,12.376,13.34,12,13.866z M6.768,13.866C6.392,13.34,6.17,12.696,6.17,12 c0-0.696,0.222-1.34,0.598-1.866C7.144,10.66,7.366,11.304,7.366,12C7.366,12.696,7.144,13.34,6.768,13.866z M0.938,12 c0-1.775,1.439-3.214,3.214-3.214c0.736,0,1.414,0.248,1.956,0.665C5.56,10.154,5.232,11.039,5.232,12 c0,0.961,0.328,1.846,0.876,2.549c-0.542,0.416-1.22,0.665-1.956,0.665C2.377,15.214,0.938,13.775,0.938,12z M7.428,14.549 C7.976,13.846,8.304,12.961,8.304,12c0-0.961-0.328-1.846-0.876-2.549c0.542-0.416,1.22-0.665,1.956-0.665 c0.736,0,1.414,0.248,1.956,0.665c-0.549,0.704-0.876,1.588-0.876,2.549c0,0.961,0.328,1.846,0.876,2.549 c-0.542,0.416-1.22,0.665-1.956,0.665C8.648,15.214,7.97,14.966,7.428,14.549z M12.66,14.549c0.549-0.704,0.876-1.588,0.876-2.549 c0-0.961-0.328-1.846-0.876-2.55c0.542-0.416,1.22-0.665,1.956-0.665s1.414,0.248,1.956,0.665 c-0.549,0.704-0.876,1.588-0.876,2.549c0,0.961,0.328,1.846,0.876,2.549c-0.542,0.416-1.22,0.665-1.956,0.665 C13.88,15.214,13.202,14.966,12.66,14.549z M19.848,15.214c-0.736,0-1.414-0.248-1.956-0.665c0.548-0.704,0.876-1.588,0.876-2.549 c0-0.961-0.328-1.846-0.876-2.549c0.542-0.416,1.22-0.665,1.956-0.665c1.775,0,3.214,1.439,3.214,3.214 S21.623,15.214,19.848,15.214z"],
+  ["l","M12 0c6.623 0 12 5.377 12 12s-5.377 12-12 12S0 18.623 0 12 5.377 0 12 0zM3.245 17.539A10.357 10.357 0 0012 22.36c3.681 0 6.917-1.924 8.755-4.821L12 14.203zm10.663-6.641l7.267 5.915A10.306 10.306 0 0022.36 12c0-5.577-4.417-10.131-9.94-10.352zm-2.328-9.25C6.057 1.869 1.64 6.423 1.64 12c0 1.737.428 3.374 1.185 4.813l7.267-5.915z"],
+  ["l","M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"],
+  ["l","M8.984 2.596v17.547l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.18.76.814.76 1.505v5.875c2.441 1.193 4.362-.002 4.362-3.152 0-3.237-1.126-4.675-4.438-5.827-1.307-.448-3.728-1.186-5.39-1.502zm4.656 16.241l6.296-2.275c.715-.258.826-.625.246-.818-.586-.192-1.637-.139-2.357.123l-4.205 1.5V14.98l.24-.085s1.201-.42 2.913-.615c1.696-.18 3.785.03 5.437.661 1.848.601 2.04 1.472 1.576 2.072-.465.6-1.622 1.036-1.622 1.036l-8.544 3.107V18.86zM1.807 18.6c-1.9-.545-2.214-1.668-1.352-2.32.801-.586 2.16-1.052 2.16-1.052l5.615-2.013v2.313L4.205 17c-.705.271-.825.632-.239.826.586.195 1.637.15 2.343-.12L8.247 17v2.074c-.12.03-.256.044-.39.073-1.939.331-3.996.196-6.038-.479z"],
+  ["l","M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"],
+  ["l","M23.845 3.008c-.417-.533-1.146-.106-1.467.08-2.284 1.346-2.621 3.716-3.417 5.077-.626 1.09-1.652 1.89-2.58 1.952-.686.049-1.43-.084-2.168-.405-1.807-.781-2.78-1.792-3.017-1.97-.487-.37-4.23-4.015-7.28-4.164 0 0-.372-.75-.465-.763-.222-.025-.45.451-.616.501-.15.053-.413-.512-.565-.487-.153.02-.302.586-.6.877-.22.213-.486.2-.637.463-.052.096-.034.265-.093.42-.127.32-.551.354-.555.697 0 .381.357.454.669.72.248.212.265.362.554.461.258.088.632-.187.964-.088.277.081.543.14.602.423.054.256 0 .658-.34.613-.112-.015-.598-.174-1.198-.11-.725.077-1.553.309-1.634 1.11-.041.447.514.97 1.055.866.371-.071.196-.506.399-.716.267-.27 1.772.944 3.172.944.593 0 1.031-.15 1.467-.605.04-.029.093-.102.155-.11a.632.632 0 01.195.088c1.131.897 1.984 2.7 6.13 2.721.582.007 1.25.279 1.796.777.48.433.764 1.125 1.037 1.825.418 1.053 1.161 2.069 2.292 3.203.06.068.99.78 1.06.833.012.01.084.167.053.255-.02.69-.123 2.67 1.365 2.753.366.02.275-.231.275-.41-.005-.341-.065-.685.113-1.04.253-.478-.526-.709-.509-1.756.019-.784-.645-.651-.984-1.25-.19-.343-.368-.532-.35-.946.073-2.38-.517-3.948-.805-4.327-.227-.294-.423-.403-.207-.54 1.24-.815 1.525-1.574 1.525-1.574.66-1.541 1.256-2.945 2.075-3.57.166-.12.589-.44.852-.56.763-.362 1.173-.578 1.388-.788.356-.337.635-1.053.294-1.48z"],
+  ["l","M12.001 18.275c-1.353-1.697-2.148-3.184-2.413-4.457-.263-1.027-.16-1.848.291-2.465.477-.71 1.188-1.056 2.121-1.056s1.643.345 2.12 1.063c.446.61.558 1.432.286 2.465-.291 1.298-1.085 2.785-2.412 4.458zm9.601 1.14c-.185 1.246-1.034 2.28-2.2 2.783-2.253.98-4.483-.583-6.392-2.704 3.157-3.951 3.74-7.028 2.385-9.018-.795-1.14-1.933-1.695-3.394-1.695-2.944 0-4.563 2.49-3.927 5.382.37 1.565 1.352 3.343 2.917 5.332-.98 1.085-1.91 1.856-2.732 2.333-.636.344-1.245.558-1.828.609-2.679.399-4.778-2.2-3.825-4.88.132-.345.395-.98.845-1.961l.025-.053c1.464-3.178 3.242-6.79 5.285-10.795l.053-.132.58-1.116c.45-.822.635-1.19 1.351-1.643.346-.21.77-.315 1.246-.315.954 0 1.698.558 2.016 1.007.158.239.345.557.582.953l.558 1.089.08.159c2.041 4.004 3.821 7.608 5.279 10.794l.026.025.533 1.22.318.764c.243.613.294 1.222.213 1.858zm1.22-2.39c-.186-.583-.505-1.271-.9-2.094v-.03c-1.889-4.006-3.642-7.608-5.307-10.844l-.111-.163C15.317 1.461 14.468 0 12.001 0c-2.44 0-3.476 1.695-4.535 3.898l-.081.16c-1.669 3.236-3.421 6.843-5.303 10.847v.053l-.559 1.22c-.21.504-.317.768-.345.847C-.172 20.74 2.611 24 5.98 24c.027 0 .132 0 .265-.027h.372c1.75-.213 3.554-1.325 5.384-3.317 1.829 1.989 3.635 3.104 5.382 3.317h.372c.133.027.239.027.265.027 3.37.003 6.152-3.261 4.802-6.975z"],
+  ["l","M8 22.38H0l4-6.92h8zm8 0h8l-4-6.92h-8zm0-13.84l-4-6.92-4 6.92 4 6.92Z"],
+  ["l","M12 3.848C5.223 3.848 0 7.298 0 12c0 4.702 5.224 8.152 12 8.152S24 16.702 24 12c0-4.702-5.223-8.152-12-8.152zm7.334 3.839c0 1.08-1.725 1.913-4.488 2.246-.26-2.58-1.005-4.279-1.963-4.913 2.948.184 6.45 1.227 6.45 2.667zM12 16.401c-.96 0-1.746-1.5-1.808-4.389.577.047 1.18.072 1.808.072.628 0 1.23-.025 1.807-.072-.061 2.89-.847 4.389-1.807 4.389zm0-6.308c-.59 0-1.155-.019-1.69-.054.261-1.728.92-3.15 1.69-3.15.77 0 1.428 1.422 1.689 3.15-.535.034-1.099.054-1.689.054zm-.882-5.075c-.956.633-1.706 2.333-1.964 4.915C6.391 9.6 4.665 8.767 4.665 7.687c0-1.44 3.504-2.49 6.453-2.669zM2.037 11.68a5.265 5.265 0 011.048-3.164c.27 1.547 2.522 2.881 5.972 3.37V12c0 3.772.879 6.203 2.087 6.97-5.107-.321-9.107-3.48-9.107-7.29zm10.823 7.29c1.207-.767 2.087-3.198 2.087-6.97v-.115c3.447-.488 5.704-1.826 5.972-3.37a5.26 5.26 0 011.049 3.165c-.004 3.81-4.008 6.969-9.109 7.29z"],
+  ["l","M12 .863C5.34.863 0 6.251 0 12.98c0 .996.038 1.374.246 2.33l3.662 2.71.57 4.515h6.102l.326.227c.377.262.705.375 1.082.375.352 0 .732-.101 1.024-.313l.39-.289h6.094l.563-4.515 3.695-2.71c.208-.956.246-1.334.246-2.33C24 6.252 18.661.863 12 .863zm.996 2.258c.9 0 1.778.224 2.512.649l-2.465 12.548 3.42-12.062c1.059.36 1.863.941 2.508 1.814l.025.034-4.902 10.615 5.572-9.713.033.03c.758.708 1.247 1.567 1.492 2.648l-6.195 7.666 6.436-6.5.01.021c.253.563.417 1.36.417 1.996 0 .509-.024.712-.164 1.25l-3.554 2.602-.467 3.71h-4.475l-.517.395c-.199.158-.482.266-.682.266-.199 0-.483-.108-.682-.266l-.517-.394H6.322l-.445-3.61-3.627-2.666c-.11-.436-.16-.83-.16-1.261 0-.72.159-1.49.426-2.053l.013-.024 6.45 6.551L2.75 9.621c.25-1.063.874-2.09 1.64-2.713l5.542 9.776L4.979 6.1c.555-.814 1.45-1.455 2.546-1.827l3.424 12.069L8.355 3.816l.055-.03c.814-.45 1.598-.657 2.457-.657.195 0 .286.004.528.03l.587 13.05.46-13.059c.224-.025.309-.029.554-.029z"],
+  ["l","M15.954 12c-.089.066-.195.142-.324.233-.826.585-2.023.985-3.58.985h-.104c-1.556 0-2.755-.4-3.58-.985A36.43 36.43 0 018.042 12c.09-.067.196-.143.324-.234.825-.584 2.024-.985 3.58-.985h.104c1.557 0 2.756.401 3.58.985.129.09.235.167.325.234M24 7.181s-.709-.541-2.95-1.365c-1.968-.721-3.452-.883-3.452-.883l.006 4.243c0 .598-.162 1.143-.618 1.765-1.672-.61-3.254-.985-4.981-.985-1.728 0-3.308.375-4.98.985-.457-.619-.62-1.168-.62-1.765l.007-4.243s-1.494.16-3.463.883C.709 6.642 0 7.181 0 7.181c.093 1.926 1.78 3.638 4.435 4.82C1.777 13.18.09 14.887 0 16.818c0 0 .709.54 2.949 1.365 1.968.721 3.453.883 3.453.883l-.007-4.244c0-.597.164-1.143.619-1.764 1.672.61 3.252.983 4.98.983 1.727 0 3.309-.374 4.98-.983.457.62.62 1.167.62 1.764l-.006 4.244s1.484-.16 3.452-.883c2.241-.826 2.95-1.365 2.95-1.365-.093-1.927-1.78-3.64-4.435-4.819 2.657-1.182 4.343-2.888 4.435-4.82"],
+  ["l","M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z"],
+  ["l","M12 0C5.3726 0 0 5.3726 0 12s5.3726 12 12 12 12-5.3726 12-12S18.6274 0 12 0Zm0 22.9636C5.945 22.9636 1.0364 18.055 1.0364 12 1.0364 5.945 5.945 1.0364 12 1.0364S22.9636 5.945 22.9636 12 18.055 22.9636 12 22.9636Zm5.189-7.2325-.269.7263h-.984c.263-.7089 3.5783-8.6177-2.9362-13.9819a9.5254 9.5254 0 0 0-4.0531.4483c.2172.175 2.474 2.0276 3.5373 4.315l-.312.084c-.5861-.6387-2.7156-2.9833-4.7448-3.7379a9.6184 9.6184 0 0 0-2.8448 2.3597c.953.4875 3.4432 1.9748 4.3896 3.1302-.0542.0244-.267.139-.267.139-1.736-1.3195-4.8199-2.0043-4.9775-2.0383a9.5126 9.5126 0 0 0-1.2267 3.6098c4.7759.9613 6.0618 3.1715 6.2818 5.6721H7.878l-1.5545-.6776a.8563.8563 0 0 0-.2524-.0531H3.1767a9.587 9.587 0 0 0 1.9267 2.9155h1.2334c.1063 0 .1993-.0133.2923-.0664l1.2489-.6378h9.042l.269.7264a4.8386 4.8386 0 0 0 2.9466-1.4667 4.839 4.839 0 0 0-2.9467-1.4666zm-4.14-.5786a1.1863 1.1863 0 0 1-.5038-1.2162 1.1862 1.1862 0 0 1 .931-.9309 1.1863 1.1863 0 0 1 1.2161.5038c.3098.4636.2563 1.0924-.1473 1.496-.4032.4032-1.0318.4574-1.496.1473z"],
+  ["l","M14.991 11.48C17.744 10.38 19.458 9.748 24 8.64c-2.467.163-7.922.537-11.682 1.271l2.673 1.57m-8.56 3.651h3.6c.713-1.08 1.422-1.606 2.248-2.191a71.382 71.382 0 00-1.892-.701c-2.297 1.014-3.575 2.375-3.953 2.892m.709-3.928c-3.21 1.147-4.994 2.393-6.199 3.928h3.975c.387-.539 1.862-2.093 4.633-3.174a57.092 57.092 0 00-2.41-.754M8.79 8.788H0c8.862 1.6 13.133 3.66 20 6.572-.587-.439-10.051-6.013-11.209-6.572"],
+  ["l","M24,12c0-6.648-5.352-12-12-12C5.376,0,0,5.352,0,12c0,6.624,5.376,12,12,12C18.648,24,24,18.624,24,12z M23.136,12c0,6.12-4.992,11.136-11.136,11.136C5.88,23.136,0.864,18.121,0.864,12C0.864,5.856,5.88,0.864,12,0.864 C18.144,0.864,23.136,5.856,23.136,12z M16.248,11.28c-0.264,0-0.6,0-1.032,0.024l0.312-0.528h0.504c1.8,0,3.144,0.096,4.368,0.312 l0.552-0.528c-1.368-0.24-3.024-0.384-4.704-0.384H15.84l0.264-0.504h0.456c1.752,0,3.336,0.144,4.872,0.432l0.576-0.552 c-1.728-0.336-3.576-0.503-5.568-0.503c-0.849,0.003-1.698,0.043-2.544,0.12c-0.96,2.063-2.496,3.264-4.224,3.24 C9,12.384,8.159,12.097,7.08,11.52l-1.008-0.576l0.312-0.288l2.328,1.008l0.504-0.384L4.512,9.144l-0.72,0.552L2.112,9l0.024,0.696 c2.256,1.032,3.192,1.608,5.568,3.312c3.096,2.208,5.856,3.408,9.696,4.176l1.008-0.96h-0.24c-2.544,0-4.824-0.84-6.144-2.256 c1.104-0.672,2.471-0.983,4.368-0.983c0.504,0,1.224,0.047,1.896,0.119l0.576-0.552c-0.9-0.11-1.805-0.166-2.712-0.168 c-0.609-0.001-1.217,0.023-1.824,0.072l0.432-0.528c0.511-0.03,1.024-0.046,1.536-0.048c1.272,0,2.112,0.048,3.072,0.192 l0.552-0.528C18.912,11.377,17.52,11.28,16.248,11.28z"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#002654\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#fff\" d=\"M213.3 0h213.4v480H213.3z\"/><path fill=\"#ce1126\" d=\"M426.7 0H640v480H426.7z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#fff\" d=\"M0 0h640v480H0z\"/><path fill=\"#009246\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#ce2b37\" d=\"M426.7 0H640v480H426.7z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><defs><clipPath id=\"jp-a\"><path fill-opacity=\".7\" d=\"M-88 32h640v480H-88z\"/></clipPath></defs><g fill-rule=\"evenodd\" stroke-width=\"1pt\" clip-path=\"url(#jp-a)\" transform=\"translate(88 -32)\"><path fill=\"#fff\" d=\"M-128 32h720v480h-720z\"/><circle cx=\"523.1\" cy=\"344.1\" r=\"194.9\" fill=\"#bc002d\" transform=\"translate(-168.4 8.6)scale(.76554)\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#bd3d44\" d=\"M0 0h640v480H0\"/><path stroke=\"#fff\" stroke-width=\"37\" d=\"M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640\"/><path fill=\"#192f5d\" d=\"M0 0h364.8v258.5H0\"/><marker id=\"us-a\" markerHeight=\"30\" markerWidth=\"30\"><path fill=\"#fff\" d=\"m14 0 9 27L0 10h28L5 27z\"/></marker><path fill=\"none\" marker-mid=\"url(#us-a)\" d=\"m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"red\" d=\"M0 0h640v480H0z\"/><g fill=\"#fff\"><path d=\"M170 195h300v90H170z\"/><path d=\"M275 90h90v300h-90z\"/></g></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#005293\" d=\"M0 0h640v480H0z\"/><path fill=\"#fecb00\" d=\"M176 0v192H0v96h176v192h96V288h368v-96H272V0z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#e30a17\" d=\"M0 0h640v480H0z\"/><circle cx=\"256\" cy=\"240\" r=\"120\" fill=\"#fff\"/><circle cx=\"286\" cy=\"240\" r=\"96\" fill=\"#e30a17\"/><path fill=\"#fff\" d=\"m350 240 108.5-35.3-67 92.4V182.9l67 92.4z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#fff\" d=\"M150.2 0h339.7v480H150.2z\"/><path fill=\"#d52b1e\" d=\"M0 0h150.2v480H0zm489.9 0H640v480H489.9zM326.2 374l-3-59.7a6.6 6.6 0 0 1 7.6-6.8l59.5 10.4-8-22.1a5 5 0 0 1 1.3-5l65.2-52.8-14.8-7a4.5 4.5 0 0 1-2.4-5.5l13-39.6-37.6 8a4.5 4.5 0 0 1-5-2.6l-7.3-17.1-29.3 31.4a4.5 4.5 0 0 1-7.7-4l14.1-72.8-22.6 13.1a4.5 4.5 0 0 1-6.3-1.9L320 95l-23 45.1a4.5 4.5 0 0 1-6.3 2l-22.6-13.2 14.1 72.9a4.5 4.5 0 0 1-7.7 3.9l-29.3-31.4-7.2 17a4.5 4.5 0 0 1-5 2.7l-37.6-8 12.9 39.6a4.5 4.5 0 0 1-2.4 5.5l-14.7 6.9 65.2 52.7a5 5 0 0 1 1.4 5l-8 22.2 59.4-10.4a6.6 6.6 0 0 1 7.7 6.8l-3.1 59.7z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 0h640v53.3H0z\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 53.3h640v53.4H0z\"/><path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 106.7h640V160H0z\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 160h640v53.3H0z\"/><path fill=\"#0d5eaf\" d=\"M0 0h266.7v266.7H0z\"/><path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 213.3h640v53.4H0z\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 266.7h640V320H0z\"/><path fill=\"#0d5eaf\" fill-rule=\"evenodd\" d=\"M0 320h640v53.3H0z\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M0 373.3h640v53.4H0z\"/><g fill=\"#fff\" fill-rule=\"evenodd\" stroke-width=\"1.3\"><path d=\"M106.7 0H160v266.7h-53.3z\"/><path d=\"M0 106.7h266.7V160H0z\"/></g><path fill=\"#0d5eaf\" d=\"M0 426.7h640V480H0z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#012169\" d=\"M0 0h640v480H0z\"/><path fill=\"#fff\" d=\"M0 0h80l560 420v60h-80L0 60Zm560 0h80v60L80 480H0v-60Z\"/><path fill=\"#c8102e\" d=\"M373.3 240 640 440v40L320 240ZM320 280 53.3 480H0l320-240ZM0 0l320 240h-53.3L0 40Zm586.7 0H640L320 240v-40Z\"/><path fill=\"#fff\" d=\"M240 0v480h160V0zM0 160v160h640V160z\"/><path fill=\"#c8102e\" d=\"M272 0v480h96V0zM0 192v96h640v-96z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\"><path fill=\"#000001\" d=\"m0 0 320 240L0 480zm640 0L320 240l320 240z\"/><path fill=\"#007749\" d=\"m0 0 320 240L640 0zm0 480 320-240 320 240z\"/><path fill=\"#ffb81c\" d=\"M640 0h-59.6L0 435.3V480h59.6L640 44.7z\"/><path fill=\"#ffb81c\" d=\"M0 0v44.7L580.4 480H640v-44.7L59.6 0z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"><defs><clipPath id=\"kr-a\"><path fill-opacity=\".7\" d=\"M-95.8-.4h682.7v512H-95.8z\"/></clipPath></defs><g fill-rule=\"evenodd\" clip-path=\"url(#kr-a)\" transform=\"translate(89.8 .4)scale(.9375)\"><path fill=\"#fff\" d=\"M-95.8-.4H587v512H-95.8Z\"/><g transform=\"rotate(-56.3 361.6 -101.3)scale(10.66667)\"><g id=\"kr-c\"><path id=\"kr-b\" fill=\"#000001\" d=\"M-6-26H6v2H-6Zm0 3H6v2H-6Zm0 3H6v2H-6Z\"/><use xlink:href=\"#kr-b\" width=\"100%\" height=\"100%\" y=\"44\"/></g><path stroke=\"#fff\" d=\"M0 17v10\"/><path fill=\"#cd2e3a\" d=\"M0-12a12 12 0 0 1 0 24Z\"/><path fill=\"#0047a0\" d=\"M0-12a12 12 0 0 0 0 24A6 6 0 0 0 0 0Z\"/><circle cy=\"-6\" r=\"6\" fill=\"#cd2e3a\"/></g><g transform=\"rotate(236.3 191.2 62.2)scale(10.66667)\"><use xlink:href=\"#kr-c\" width=\"100%\" height=\"100%\"/><path stroke=\"#fff\" d=\"M0-23.5v3M0 17v3.5m0 3v3\"/></g></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><defs><clipPath id=\"za-a\"><path fill-opacity=\".7\" d=\"M-71.9 0h682.7v512H-71.9z\"/></clipPath></defs><g clip-path=\"url(#za-a)\" transform=\"translate(67.4)scale(.93748)\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#000001\" d=\"M-71.9 407.8V104.4L154 256.1z\"/><path fill=\"#000c8a\" d=\"m82.2 512.1 253.6-170.6H696V512H82.2z\"/><path fill=\"#e1392d\" d=\"M66 0h630v170.8H335.7S69.3-1.7 66 0\"/><path fill=\"#ffb915\" d=\"M-71.9 64v40.4L154 256-72 407.8v40.3l284.5-192z\"/><path fill=\"#007847\" d=\"M-71.9 64V0h95l301.2 204h371.8v104.2H324.3L23 512h-94.9v-63.9l284.4-192L-71.8 64z\"/><path fill=\"#fff\" d=\"M23 0h59.2l253.6 170.7H696V204H324.3zm0 512.1h59.2l253.6-170.6H696v-33.2H324.3L23 512z\"/></g></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#ba0c2f\" d=\"M0 0h640v480H0z\"/><path fill=\"#fff\" d=\"M180 0h120v480H180z\"/><path fill=\"#fff\" d=\"M0 180h640v120H0z\"/><path fill=\"#00205b\" d=\"M210 0h60v480h-60z\"/><path fill=\"#00205b\" d=\"M0 210h640v60H0z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#0057b8\" d=\"M0 0h640v240H0z\"/><path fill=\"gold\" d=\"M0 240h640v240H0z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\"><path fill=\"#ce0000\" stroke=\"#000063\" stroke-width=\"12.8\" d=\"M6.5 473.5H357L127.6 241l238 .3L6.5 11.8z\"/><path fill=\"#fff\" d=\"m167.7 349.8-25 8.3 19.6 18.4-26.4-1.7 10.8 24.2-23.5-11.3.4 26.4-17.4-19.3-9.9 24.6-8.5-24.3L69 414l1.7-25.6L45.8 399l11.7-23-27.2.5 20-17-25.3-9.7 25-8.3-19.7-18.3 26.2 1.6-10.7-24.2L69.5 312l-.5-26.5 17.4 19.3 10-24.6 8.3 24.4 19-19.1-1.8 25.6 25-10.5-11.8 23.1 27.2-.5-19.9 16.9zm-30-170.9-10.5 7.8 5.2 4.2a87 87 0 0 0 28.4-33.3c1.7 19.7-16.4 63.9-63.6 64.3a65.3 65.3 0 0 1-66.1-65c9.2 16.8 15 25 29.6 33.8l4.3-4.1-9.8-8.2L68 175l-6.8-11.5 13.3 1-1.7-13.4 11.7 6.9 3.7-12.5 8.3 10 7.9-9.5 4.2 13 11-7.7-1.4 13.3 13.1-1.6-6.2 12.2z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#0072ce\" d=\"M0 0h640v160H0z\"/><path fill=\"#000001\" d=\"M0 160h640v160H0z\"/><path fill=\"#fff\" d=\"M0 320h640v160H0z\"/></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\"><path fill=\"#f4f5f8\" d=\"M0 0h640v480H0z\"/><path fill=\"#2d2a4a\" d=\"M0 162.5h640v160H0z\"/><path fill=\"#a51931\" d=\"M0 0h640v82.5H0zm0 400h640v80H0z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#ffcd00\" d=\"M0 0h640v480H0z\"/><path fill=\"#003087\" d=\"M0 240h640v240H0z\"/><path fill=\"#c8102e\" d=\"M0 360h640v120H0z\"/></g></svg>"],
+  ["f","<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"><defs><path id=\"ke-a\" stroke-miterlimit=\"10\" d=\"m-28.6 47.5 1.8 1 46.7-81c2.7-.6 4.2-3.2 5.7-5.8 1-1.8 5-8.7 6.7-17.7a58 58 0 0 0-11.9 14.7c-1.5 2.6-3 5.2-2.3 7.9z\"/></defs><path fill=\"#fff\" d=\"M0 0h640v480H0z\"/><path fill=\"#000001\" d=\"M0 0h640v144H0z\"/><path fill=\"#060\" d=\"M0 336h640v144H0z\"/><g id=\"ke-b\" transform=\"matrix(3 0 0 3 320 240)\"><use xlink:href=\"#ke-a\" width=\"100%\" height=\"100%\" stroke=\"#000\"/><use xlink:href=\"#ke-a\" width=\"100%\" height=\"100%\" fill=\"#fff\"/></g><use xlink:href=\"#ke-b\" width=\"100%\" height=\"100%\" transform=\"matrix(-1 0 0 1 640 0)\"/><path fill=\"#b00\" d=\"M640.5 168H377c-9-24-39-72-57-72s-48 48-57 72H-.2v144H263c9 24 39 72 57 72s48-48 57-72h263.5z\"/><path id=\"ke-c\" d=\"M377 312c9-24 15-48 15-72s-6-48-15-72c-9 24-15 48-15 72s6 48 15 72\"/><use xlink:href=\"#ke-c\" width=\"100%\" height=\"100%\" transform=\"matrix(-1 0 0 1 640 0)\"/><g fill=\"#fff\" transform=\"matrix(3 0 0 3 320 240)\"><ellipse rx=\"4\" ry=\"6\"/><path id=\"ke-d\" d=\"M1 5.8s4 8 4 21-4 21-4 21z\"/><use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(-1)\"/><use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(-1 1)\"/><use xlink:href=\"#ke-d\" width=\"100%\" height=\"100%\" transform=\"scale(1 -1)\"/></g></svg>"],
+  ["w",84.6,100,"M2.8 12L3.6 12.5L6.5 11.5L8.3 12L9.7 11.1L10.7 9.6L10.5 8.5L12.8 6.6L13.1 8.7L14.4 10.1L15.6 10.4L15.3 11.3L16.6 13L17.2 12.5L16.9 11.1L18.7 8.3L19.1 6.1L20 6.3L20.7 8.1L23.6 7.5L24.6 8.9L25.1 8.6L24.3 6.2L24.7 5L25.5 4.8L27.1 5.6L27.3 2.3L31.1 3.2L32.9 1.1L36.7 1L39.5 0L39.4 1.5L41.1 4L50.5 5.9L48.2 8.5L50 9.4L48.9 11.4L49.7 11.4L49.6 13.2L51.7 15.2L50.6 15.5L51 15L49.9 13.6L48.8 14.2L46.9 13.6L45.7 15L41.9 16.7L41.4 16.7L41.8 15.9L40.3 16.9L39.9 19L42.1 21.7L41.1 23.4L40.3 23.1L40.1 24.2L41.2 29.2L43.3 31.5L49.5 35.7L52.7 44.3L56.5 48.6L60.9 51.6L68.1 51.9L68 53.3L66.3 54.6L66.2 55.6L74.7 59.9L77.4 62L80.8 63.7L83.5 66.4L84.6 68.9L83.6 71.5L81.7 70.4L80.2 67.2L77.4 66.9L75.8 66.1L75.3 65.1L73.5 65.6L71.7 68.6L70.6 72.2L71.1 73.2L72.8 73.8L74.8 75.6L75.2 79.1L74.7 79.8L73.7 79.7L71.3 80.9L70.8 84.5L68.9 86L67.3 88.8L64.9 88.8L64.3 86.6L65.6 85.5L66.4 82.1L68.3 81.3L68.4 79.6L67.6 78.9L67 75.8L64.7 70L63.9 69.4L61.8 69.2L59.4 67.6L59.4 65.5L58.1 63.6L55 64.2L55.9 63L54.8 62.2L52.9 62.2L50.7 58.2L45.8 58L44.4 56.6L42.8 56L38.9 51.5L36.9 50.2L35.7 48.2L33.3 46.9L32.2 47.2L32.4 45.8L29.1 41.9L27.7 41.6L27.8 39.3L26.3 36.2L25.8 32.9L24.4 31.2L22.1 30.4L19 28.2L15.2 27.2L13.7 28L9.8 32.6L6.2 33.7L6.1 32.8L7.5 30.6L7.2 29.8L4.9 30L1.9 28.1L1.5 26.3L2.9 24.3L2.6 23.2L0.8 22.2L0 20.7L0.4 20L1.5 20.1L3.2 19L3.7 17.6L1.2 13.9L1.3 13.1L2.8 12ZM63.8 86.2L61.4 90.2L60.4 93.1L61.8 96.7L60.6 98.7L60.5 100L56.6 99.2L53.6 96.3L51.2 96L46.7 92.9L43.7 92.1L42.1 91.2L41.4 89.9L42.2 87.7L43.6 86.6L44.8 87.9L46.6 86.5L48 86.6L51.1 88.4L56.2 87.8L58.2 86.7L60.6 86.8L63.3 85.6L64.3 85.8L63.8 86.2ZM21.4 61.6L22.7 65.2L21.5 67.3L22 69.7L20.9 77.6L17.3 76.9L16.7 79.4L16.1 79.9L14.4 79.8L12.8 77.2L12.6 74.7L13.7 71.4L12.7 70.6L13.2 67.1L11.1 63.8L11.4 61.3L12.4 61.9L13.9 61.9L15.6 60.9L18.5 58L21.3 60.3L20.9 61.1L21.4 61.6Z"],
+  ["w",75.2,100,"M30.1 97L27.3 95.2L24.8 95.4L22.3 94L20.9 95L22.2 95.8L21.1 96.2L17 96.5L14 96L14.4 89.3L16.3 83.3L18.7 80.2L18.7 79.2L14.4 78L13.1 76.9L9.7 77.4L9.4 76.6L8.5 76.2L7.2 76.8L5.6 73.8L4 73.1L5.2 68.7L3.3 67.8L2.3 66.5L2 65L2.6 63.2L4.1 62.1L4 60.4L2.6 59.5L3.1 58.5L1.1 56.5L1.6 54.5L0 52.9L2.2 51.3L1.8 50.3L2.7 47.9L2.7 46.8L0.7 42.7L2.5 41.6L4.1 42.4L7.2 41.3L7.7 40.3L7.1 39L9.2 37.3L9.7 35L9.1 34.1L7.3 33.8L6.8 32.9L7.3 31.5L9.5 31.6L10.9 27L11 22.7L9.8 21.4L11.1 17.6L17.7 17.1L19 19.1L18.5 20.2L19.6 20.5L20.3 18.2L21.6 19.5L21.6 21.2L21.9 15.8L22.7 14.5L25 15.1L27.5 14.8L30.6 18.3L32.2 19L31 18.3L28.4 14.7L25.6 13.8L25 12.8L25 9.1L24 8.4L22.9 8.6L22.9 7.2L25.4 6.2L25.5 5.2L23.2 1.6L23.1 0L25 0.1L27.9 1.4L30.9 0.7L31.9 1.1L33.1 1.8L34.2 3.3L34.2 4.6L32.9 6.1L35.2 5.9L35.7 7L37 6.6L40 8.3L42.3 7.4L42.8 8.8L42.3 10.2L40.7 11.7L41 12.6L43.1 12.6L45.5 13.5L48.8 10.7L51.4 10.4L55.2 6.2L58.9 7L59.9 8.8L62.3 10.8L64.6 10.6L65.8 14.8L67.1 16L69 16.5L70.3 23.6L69.9 25.1L67.9 28.2L71.1 31.4L71.9 33L71.4 35.2L72.4 36.7L73 39L71.8 42.3L72.9 45L72.8 46.4L74.3 47.2L75.2 50L73.1 55.6L71.9 55.1L71.3 53.3L69.5 52.8L68.9 53.2L69.9 54.6L63.2 57.1L62.2 58.4L61.7 58.2L60.1 59.6L58.8 59.9L58.2 60.9L56.7 60.6L54.9 61.1L52.7 63.8L51.9 62.5L51.2 62.3L52.2 64.9L54.6 67.5L53.6 69.5L56 73.6L57.1 74.7L58 74.7L61.9 79.1L63.2 79.3L65.3 81.7L64.6 84.5L62.7 84L61.7 86.7L57.8 88.7L56.7 89.9L58.3 92.6L57.8 94.6L58.9 94.9L59.1 95.4L58.8 97.6L57.1 96.8L56.8 95.6L56.1 95.3L54.4 95.7L52.2 94.7L51.9 95.9L48.1 96.3L44.7 98.2L42.6 98.6L41.2 97.1L37.6 96.7L37 98.9L35.5 100L35.7 99L34.6 98.6L33.8 97.3L32 96.4L30.1 97Z"],
+  ["w",100,93.5,"M74.2 3.1L74 4L74.7 4.9L75.6 9.2L76.1 9.5L77.4 8.9L79.4 10.7L79.7 14.5L80.9 15.8L81.5 17.7L81.2 19.3L82 20.1L82.1 21.2L84.7 22.2L85.5 23.3L88 24.6L88.3 25.1L87.8 25.4L89.1 26.8L90.3 30.3L91 30.6L91.1 29.6L92.4 30.7L92.6 30.1L93.1 33.1L95.6 34.9L98.3 38.4L98.9 39.9L98.8 43.3L99.9 46.2L100 48L99.3 49.2L98.3 55.3L97.2 58.3L94.3 61.6L93 65.9L91.5 68.4L90.9 73.6L89.8 74.4L85.8 74.9L83.3 77.2L81.7 77.4L82.3 77.8L82.2 78.7L79.7 76.8L79.9 75.9L78.6 76.7L78 76.2L79 75.4L78.4 74.8L77.2 75.5L77.9 75.8L75.1 77.7L72.4 76.3L69.9 76.3L67.3 74.8L65.8 72.8L65.7 70.1L63.8 67.7L64.6 67.7L64.6 67L61.8 67.7L62.6 66L61.6 63.4L60.6 66.3L58.6 66.6L58.9 65.6L59.9 65.6L60.1 63.4L61.2 61.6L60.8 58.7L59.5 61.8L57.5 63L56.2 64.9L56.4 65.8L55.6 65.7L54.3 64.6L55.1 64.6L54.5 62.8L53.3 60.7L52.2 60.4L51.7 59.2L52.1 58.6L50.7 57.6L48.4 56.8L47.1 57L44.4 55.5L39 56.1L35 57.7L31.5 57.8L27.4 60L25.9 62.4L24.8 62.8L20.3 62.4L16.5 62.8L15.5 64L10.9 66.2L6.9 65.3L4.5 63.6L4.5 61.4L5.4 61.8L6.2 60.5L6.2 56.1L4.7 52.8L4.1 48.8L0.3 40.7L0.4 40.2L1 41.5L1.6 41.4L0.7 38.9L1.3 40.4L1.7 40L2 40.9L2.6 40.8L2.5 39.6L0.6 35.7L1.9 29L2.3 28.7L2.4 30.5L3.8 28.7L8.7 25.6L10.4 25.8L14.6 23.9L15.8 24L19.3 22.8L22.7 18.9L22.2 17.2L22.6 16.2L24.2 14.6L25.7 17.4L25.8 16.1L26.3 16.4L26.4 15.8L25.5 14.7L25.8 14L28.7 14.5L27.8 14.2L28.4 13.1L28 13.4L27.7 12.8L27.8 12.2L28.5 11.6L29.4 12L28.8 11.3L29.3 10.9L30.1 11.2L29.7 10.2L30.8 9L30.9 9.7L31.8 9.6L31.8 8.3L33.1 8.8L33.9 7.7L35.3 8.4L37.1 10.2L36.8 11.7L38.1 10.3L39.3 10.6L39.6 11.3L39.8 10.6L40.7 11.2L40.7 10.5L41.2 10.5L40.1 9.3L41.2 7.3L42.2 6.6L42 5.7L43.1 4.4L43.7 4.7L44.8 3.4L45.2 4L48.3 3.6L48.2 2.4L46.7 1.9L46.1 1.5L46.4 1.2L54 3.8L56.2 2.8L55.7 3.8L56.3 3.6L56.6 4.3L57.8 3.2L58.8 4.1L57.8 5.2L57.6 6.4L56.3 6.6L56.3 8.2L55.1 10.7L58.4 13.2L60.6 14.1L62 15.3L63.9 15.8L64.5 16.9L66.8 17.9L68.4 17.1L69.8 13.6L70.3 11L70 7.8L70.3 5.7L71.1 5.3L70.5 4.1L71.2 3.4L71.7 0.6L72.8 0.1L73.4 2.8L74.2 3.1ZM78.8 84L82 85.3L83.3 85.3L83.6 84.7L86 84L86.6 84.3L87 88.7L86.5 88.1L85.9 89.9L86.1 91.9L85.4 91.8L85.6 91.1L85.1 90.9L84.8 91.5L84.4 90.7L84.2 92.1L83.6 91.9L83.3 93.5L81.3 93.2L81.2 92.7L81.7 92.5L80.8 92.4L79.9 91.1L79.2 88.8L79.9 89.7L80 89.2L78.1 86L78 83.7L78.8 84Z"],
+  ["w",100,53.6,"M86.6 11.1L92.2 11.1L92.5 10.4L93.3 10.5L96.1 5L96.6 5.6L97.7 5.3L98.6 5.9L98.6 9.4L99.2 9.7L99.2 10.5L100 11.6L98.1 12.6L97.5 12.3L97.3 13L96.9 12.2L96.3 13.5L94.3 14.4L93.3 16.4L93.7 16.9L93 17.5L94 18.9L94.8 18.7L94.6 18.1L94.9 19.1L93.6 19.4L93.6 19L92.8 19.5L92.4 18.8L92.1 19.8L89.7 20L87.9 21.2L87.9 20.1L87.4 21.7L87.9 22L87.7 23.4L86.5 25.1L85.2 24.1L86 22.9L85.1 23.7L86.1 26.4L84.5 29.2L85 27.5L83.8 25.8L84.6 24L83.4 24.5L83.7 26.5L83.2 26.2L83.8 27.2L82.3 26.5L82.6 25.4L82.2 26L82.2 26.6L83.9 27.6L83.5 28.1L82.5 27L83.9 28.6L83.6 29L83.1 28.4L83.7 29.6L82.2 28.8L83.5 29.8L84.4 29.7L85.2 32.1L84.5 30.3L84.7 31.5L84.1 31.1L83.4 31.7L83.1 31.2L83.1 31.8L84.3 31.8L84.2 32.4L84.8 32L84.1 33.1L82.6 32.7L83.5 33.3L82.7 33.8L83.6 34.2L81.9 34.4L81 36.1L81 35.6L80.9 36.1L79.5 36.5L77.6 38.7L76.4 39L76.5 39.5L76.1 39.1L76.3 39.6L75.1 41.4L75.3 44.5L77.4 50.4L76.8 53.2L75.5 53.6L75.8 53.4L74.5 52L74.3 50.6L73.9 50.9L74 50.1L73.5 50.3L72.8 49L73.3 48.3L72.5 48.4L72.9 46.3L71.1 44.3L70 44L68.2 44.7L67.7 43.5L66.6 43.1L65 43.4L65.3 43L63.6 43.6L64 43.5L63.6 42.7L63.4 43.4L60.8 43.8L59.7 43.3L59.6 44L61.2 44L60.6 44.9L61.8 45.7L61.2 46.1L59.9 45L59.8 45.9L57.9 45.5L58 45L56.9 44.4L56.2 45L53.5 44.7L53.5 44.1L53.4 44.7L51.9 45.3L52.3 45L51.4 44.7L51.7 45.4L51 46.2L49.3 47.1L49.7 46.8L48.6 46.7L49 47.2L47.7 47.8L47.2 49.4L46.7 49.1L47.7 51.8L47.4 52.2L44.4 51.1L43.7 49L40.4 44.6L38.7 44.4L37.2 46.1L35.2 45L34.3 42.9L31.6 40.5L28.6 40.5L28.6 41.4L23.7 41.4L17.1 39L17.3 38.6L13.1 39L12.5 37.4L10.7 35.9L7 34.7L7.1 33.7L4.9 31L5 29.9L3.8 28.4L3.9 27.8L4.6 28.5L4.2 27.3L5.5 27.2L4 27L3.8 27.7L3 27.4L3.1 26.9L1.7 25.4L1.5 23.4L0.6 22.1L1.1 19.6L0.3 16.4L1 14.3L1.2 8.1L2.6 8.3L1.1 8L1.4 7L1 6.5L1.5 6.3L1 6.3L0 2.6L3.3 3.2L3.6 3.9L2.7 5.3L3.8 3.8L3.7 5.4L2.9 5.8L3.5 5.9L4.1 5.2L4.3 3.6L3.3 1L51.2 1L51.2 0L51.6 0.1L52.1 1.7L53.7 2.2L54.9 2L57.5 3.4L58.5 3L61.1 3.6L62.9 2.8L69 6.4L69.6 7.5L70.3 7.3L70.6 8.5L71.2 8.4L71.2 9.1L73 10.3L73.8 14.6L73 16.8L72 18L72.8 19.1L79.1 16.4L78.9 14.9L79.7 14.5L83 14.5L84.1 12.8L86.6 11.1Z"],
+  ["w",100,79.6,"M58.6 3.9L58.9 4.8L61.6 5.7L61.1 7.5L61.5 7.9L62.5 7.2L63.5 8.1L66.7 9L68.1 10.5L70.4 10.2L72.4 11.6L77.7 11.6L78.2 10L83.4 11.6L84.2 14.3L86.2 13.6L88.4 15.2L90.1 14.5L93.6 15.4L93.8 14.8L95.5 14.1L98 14.4L98.8 15.9L97.7 16.2L98.3 19.6L96.4 21.4L90.9 24.6L89.1 26.5L80.9 28.8L78.4 31.3L79.8 32.4L77.4 33.5L70.2 44.8L71.1 49.4L74.3 52.5L68.6 56.9L66.3 62.4L67.1 63.8L66.3 64.3L62.3 64.5L59.8 66.2L56.1 72.3L55.5 72.6L53.4 71.7L50.8 72.8L47.9 72.4L45.7 72.9L42.6 72.5L38.3 72.8L35.9 74.9L33.9 74.9L32 75.7L30.5 78.5L29.9 78.4L29.7 79.1L28.4 79.6L25.2 78L23.7 75.7L23.4 74L22.5 73.6L22.2 72.7L23.8 70.9L23 71L22.4 71.7L21.6 70.5L18.5 68.1L18.7 67.3L17.8 68.1L14.4 68.3L13.6 64.3L14.1 62.8L16.2 60L17.4 59.7L17.9 58.2L16.8 58.3L14.9 55.5L15.4 52.9L17.2 51L17.6 49.5L16.2 48.7L15 45.3L13.4 43.3L16.7 43.1L17.8 41.9L18.4 39.6L17.4 38.1L19.1 36.3L18.9 31.8L18.2 29.4L23.2 24.7L23.7 23.6L23.1 22.8L21.2 22.4L20.6 19.6L16.4 19.2L16 20.1L14.4 20.7L10.3 20.2L8.5 21L8 20.1L8.6 18.6L7.6 17.5L3 19.8L2.8 17.9L4.3 16.1L3.3 16L4 14.6L3.3 14L3.3 12.2L1.6 12.7L2.4 10.5L1.5 10.3L0 8.5L0.5 6.4L2.9 4.7L5.5 4.7L7.8 3.5L7.7 2L12.1 0L13.6 0.3L15.5 1.9L17.1 2.3L24.9 1.9L26.7 1.3L37.1 3.8L44.3 2.7L48.8 4.3L50.1 3.4L54.3 4.8L57 4.6L58.6 3.9ZM97.5 42L99.9 42.3L100 42.9L97.6 46.7L96.9 47L94.8 46.1L94.4 44.9L93.5 44.4L92.4 45.2L91.4 43.8L94.7 41.3L97.6 40.2L97.9 41L97.5 42Z"],
+  ["w",100,98.4,"M86.4 37.6L84.5 39.2L83.6 39.2L83.1 38.7L81.9 39L81.4 39.6L82.1 40.4L79.8 43.4L78.4 44.2L78 46.2L76.3 47.7L75.6 49.2L75.8 51L75 51.7L75.2 52.4L76.6 51.9L77.1 51.3L76.8 50.5L78.1 49.5L80.6 49.7L80.6 52.2L82.3 54.6L80.8 55.7L80.7 56.4L83.2 59.8L82.7 61.4L81 62.5L79.6 62.6L80.3 64.6L82.1 65.5L82.3 66.6L81 68.6L81.3 69.8L83.2 71.6L84.7 72.3L86.6 72L86.9 72.8L85.5 74.9L85.6 75.9L83.4 76.9L78.6 81.6L76 82.5L73.8 82.3L71 81L70.4 79.9L68.7 79.7L68.6 79L66.2 79.6L62.8 78.6L61.6 77.5L60.6 77.8L56 81.4L54.6 84L54.8 87.1L55.7 88.6L53.5 88.4L51.9 89L51.8 89.5L48.6 88.7L47.1 89.3L45.2 87.9L45.2 87L43.8 86.6L43.2 87.1L42.7 86.2L38.6 84.8L37.9 84.8L37.7 86.2L33 86.2L31.2 84.9L29.2 85.1L27.9 83.8L25 83L24.2 82.3L23.3 82.9L22.9 82.5L23.4 80.9L21 80.1L20.7 79.3L21.9 79L22.9 77.8L24.6 68.1L25.7 66.8L25.2 66.1L24.6 67.1L25.7 58.5L27.5 60L28.4 62.9L29.4 63.8L28.1 60L24.9 56.7L24.8 56.1L26 56.4L25.2 50.7L23.5 50.3L20.8 48.6L18.6 45.1L19.2 43.3L17.9 42L18.5 41L21.1 41.5L19.5 40.5L15.8 40.5L15.6 39.8L16.3 38.8L15.4 38.3L13.9 38.4L13.8 37.2L11.8 37.3L11.2 36.5L9.2 36.4L6 35L3.1 35.2L2.3 33.7L0.6 32.9L3 31.6L1.3 30.3L3.6 30.2L2.6 29.5L0.3 29.5L0.3 27.7L1.6 26.8L4.9 25.9L7.3 25.9L9 24.8L10.7 24.5L12.3 25L14.5 27.7L16.2 26.5L18.7 26.6L19.3 27.2L19.9 26L20.5 26.7L23.6 26.5L22.3 24.9L22.2 20.6L20.6 17.6L20.3 15.5L24.5 15.5L25.3 18.7L32.1 19.6L36.2 18L34.1 17.4L34.5 15.3L37.6 13.5L41.9 12.1L43.1 11.1L44.4 9.3L44.5 3.1L46.6 1.2L50.9 0L51.4 2.4L52.5 3.8L53.1 4.3L55 3.5L56.1 6.2L58.4 6.8L59 8.7L60.8 8.4L62.4 9.4L62.2 12.4L65 12.5L66.6 10.5L67.2 10.6L66.7 12.5L67.3 14.4L70.1 15.5L71.7 17.3L73.7 17.1L75.2 18L76.8 17.5L78.9 18.6L80.3 21.1L81.4 20.6L82.4 21.6L85.3 21.2L86.4 22.1L90.1 23.1L90.1 24L88 26.7L86.4 31.7L85.8 36.8L86.4 37.6ZM99.5 85.1L100 91.2L97.4 98.4L94.8 96.6L95.3 95.5L94.1 94.9L94.3 93.4L93.5 93.4L94 92.3L93.1 90.6L93.8 90L93.1 89.3L94.1 87.5L97.1 85.8L98.3 86L98.6 83.1L99.3 83.4L99.5 85.1Z"],
+  ["w",97.6,100,"M0 44.9L1.9 44.5L2.1 43.3L5.5 43.8L7.8 42.9L8.5 43.5L9.6 42.9L8.3 38.3L7 38.1L6.5 37.4L6.6 35.1L4.5 34.3L4.6 32.8L7.5 29.4L8.8 30.6L12.4 29.7L14 26.7L16 25.4L17.4 22.1L18.9 21.5L19.2 20.2L21.6 17.8L21.4 14.8L23.9 13.2L23.6 12.6L21.8 12.1L21.7 11.1L20.7 11L20.5 10.1L19.5 9.3L20 8.1L19.4 7.2L20.4 6.3L19.2 5.8L19.4 5.1L18.8 4.6L19.4 3.4L20.5 3L25.2 4.1L28.2 3.1L32.2 0L33 0.1L34 3.6L36.1 4.9L35.3 6L35.6 8.1L36.7 9.4L37 12.1L36 12.7L35.2 11.7L34.2 12L35.3 14.2L35.4 16.7L36.6 16.4L38.1 18.2L40.1 18.8L40.2 19.7L42.9 21L40.9 22.9L39.7 26.2L45.8 30L50.6 31.9L53.3 31.4L55 32.2L55.2 33.1L56.9 34.2L58.5 33.9L58.9 34.8L66.3 35.6L66.9 34.3L66.3 32.8L66.8 29.7L68.3 29.2L69 29.5L68.8 31.3L69.3 32.1L68.8 32.6L70.2 34L72.2 34.4L74.2 33.7L75.5 34.1L79.7 33.8L80 32.2L78.3 31.2L78.5 30.4L81.5 30L83.9 27.1L85.6 26.7L88.5 24.5L91 25.6L93.2 24L94.3 24.8L93.5 25.4L93.5 26L94.5 25.5L95 26.6L94 28L96.7 28.1L97.5 28.7L97.6 29.6L96 31.1L96.8 32.9L95.3 32L93.3 32.5L92.5 33.2L89.9 35.3L90.2 36.9L88.3 39.5L88.7 40.5L86.8 44.9L84.1 44.2L84.3 47.6L83.6 47.9L83.5 50.8L82.7 51.7L82.1 51.2L81.6 51.7L80.5 45.6L79.5 45.5L78.4 48.1L77.8 47.3L77.4 47.7L76.9 45.9L77.6 44.1L79.3 43.7L80.5 41.2L81.3 40.9L79.9 40.1L74.5 40.1L72.5 39.6L71.9 36.2L71.5 37L70.9 37L69.7 35.5L69.1 36.1L67.6 34.9L67.8 35.6L66.6 37.4L69.5 39.8L67.8 40L66.4 42.1L68.7 43.4L68.2 45.6L68.7 47.1L69.4 47.4L69.8 52.9L69.2 52.6L68.8 53.2L68.5 51.2L68.3 52.9L67.3 52.5L66.7 53L67 51.2L66.1 50.3L66.9 51.2L66.1 52.3L63.3 53.5L62.5 54.4L62.9 56.3L62.1 57.7L60.9 58.8L60.5 58.6L60.4 59.2L58.2 59.9L58 59.2L57.1 59.7L56.9 60.3L57.8 60.2L55.5 61.9L53.3 64.9L47.5 69.1L47.1 70.9L45.5 71.7L43.9 71.7L42.8 73.7L41.7 73.3L40.6 73.9L39.7 76.1L40.6 81.6L40.1 80.8L39.8 81.2L40.7 82L38.5 89L39 89.2L39 92.4L37.3 92.6L36 95L36.3 95.8L37.6 96.2L36.2 96L34.3 96.5L33.5 97.3L33.1 99L31.3 100L29.8 99.2L28 97.2L27.3 95.4L27 93.7L27.7 95.1L27.4 93.8L25.3 88.9L22.7 84.8L20.8 78.1L19.3 76.1L18.9 74.1L17.3 71.3L15.7 63.6L16.2 62.3L16.1 61.8L15.6 62.5L15.5 62.1L15.5 61.3L16.1 61.4L15.5 61.1L15.1 59.4L15.8 56.4L14.9 53.9L15.3 53.6L14.9 53.6L16.5 52.6L14.6 52.8L15.2 51.8L14.6 51.7L14.7 51.1L15.5 50.8L13.4 50.7L13.7 51.3L13 52.3L13.7 53.4L12.9 54.7L9.6 56.2L7.8 55.8L2.7 50.6L3 50.1L3.7 50.6L6.7 49.6L7.8 47.7L5 48.9L3.6 48.6L1.6 47.4L0.8 46L2 44.9L0.2 45.9L0 44.9Z"],
+  ["w",52.8,100,"M29.2 86.5L25.9 88.5L24.4 88.3L22.7 86.8L20.9 86.9L21.6 86.2L20.1 85.5L18.9 85.5L17.3 86.5L16.1 85.8L15.4 84.3L21.3 80.4L22.2 78.5L21.7 77.9L21.6 75.2L18.5 76.2L20.7 73.2L23.1 71.8L25.2 71.4L26.9 72.2L26.6 70.9L27.1 70.7L27.9 71.8L28.8 71.7L27.9 71.3L27.1 69.9L27.8 67.9L27.3 67.5L27.3 66.3L28 65.8L28.3 64.3L28.2 63.9L26.6 64.3L24.4 61.2L25 58.4L26 57.2L27.3 56.7L24.5 56.8L22.3 58.3L21.4 58.4L20.8 57.7L19.4 58.6L17.7 57.7L17.2 59.2L16.6 58.5L15.9 56.4L16.5 56.4L18.5 51.6L17.4 49.7L17.5 48.1L17.8 47.5L19 47.5L17.6 46.4L17.8 45.4L15.6 48L15.6 46.2L16.3 45L14.6 46.9L14.8 48.5L13.8 52.7L12.9 53.2L13.1 50.5L14.1 48.8L13.5 48.7L13.5 46.4L15.8 39.6L13.3 41.8L12.2 41.5L11.6 40.2L10.7 40.1L12.9 38.7L12.2 38.2L13.6 36.2L13.8 34.9L12.4 32.9L13.7 31.8L12.8 30.6L13.5 28.5L15.9 28.5L14.6 26.6L15 24.9L16.7 24.6L16.3 23.4L16.7 21.5L17.8 21.5L18.3 22.1L19.5 21.5L19.8 22.1L22.9 21.4L26.1 20.7L27.2 21L26.3 24L22.2 27.7L21.9 28.8L22.9 29.1L21.4 31.5L25.3 30.2L32.4 30.3L34 32.4L29.6 41.5L25.8 43.4L28.1 43.1L29.3 43.8L29.2 44.5L25.5 46.6L23.2 46L24.2 46.7L27.2 47.3L28.3 46.6L29.6 46.6L32 47.8L34.6 51L36.9 59L39.9 60.9L43 64.4L42.3 65.3L44.1 69L42 67.9L39.9 68L41.9 68.3L44.9 71.5L45.3 73L43.7 75.3L44.9 76.2L46.4 74.8L50.2 75.1L52.3 76.6L52.8 78.2L52 82.2L51 83.3L50 83.5L50.3 84.6L47.5 85.6L48.2 85.9L48.2 86.9L45.7 87.8L48.2 88.7L51 88.7L50.9 90.3L49 91.4L48.6 92.4L47.6 92.4L45.1 93.7L42.4 93.4L39.3 93.8L35.9 92.7L36.3 93.3L35.4 93.9L32.6 94.1L33 94.9L32.6 95.1L30.5 95.2L27.4 94.2L25.3 94.9L23.8 98.2L21.1 96.9L18.2 97.8L16.2 99.9L14.5 99.3L13.5 99.8L13.3 99.1L17.3 95.7L19 93.7L19.3 92L20.5 91.6L21.1 90.2L26.7 90L30.5 85.5L29.2 86.5ZM10.3 64.7L8 65L8 64L6.1 61.8L4.2 64.4L1.6 63.5L0 61.3L2.1 60.1L1.2 59.1L3.2 58.5L4.1 56L4.9 55.4L5.6 55.9L6.4 54.6L10.8 54.3L13 58L12.1 59.6L13.7 59.4L14.3 60.9L14.2 61.5L13.2 60.5L13.3 62L13.8 62.1L13.5 63L12.4 63.4L11.4 65L10.3 64.7ZM10.4 23.6L9.7 25.4L8.5 26.4L9.3 26.5L9.2 27.1L6.3 29.8L5.7 29.2L6.9 28.1L5.8 27.1L6 25L7.6 25.4L7.3 24.2L10.2 22.2L10.4 23.6ZM10.7 32.2L10.7 34.1L13.2 35L11.5 36.8L11.3 35.2L9.7 35.2L9.1 34L7.8 33.6L7.4 32.9L8.3 32.2L8.2 31.7L9.4 31.3L9.5 30.6L10.1 30.8L10.7 32.2ZM36.5 0.8L37.3 2.1L37.8 1.8L37.8 2.5L36.5 7.9L36.6 5.3L35.9 4.5L35.5 4.7L34.6 3.5L36.1 3L35.7 1.5L35.1 1.2L36.2 0L36.5 0.8ZM12.6 43.6L9.8 44.1L10.7 42.2L9.8 41.1L10.9 40.7L12.7 42.2L12.6 43.6Z"],
+  ["w",83.8,100,"M50.5 19.4L48.9 19.5L49.7 21.1L48.4 23.8L49.3 24.4L48.4 25.4L43.1 23.7L42.6 23.9L42.7 26.8L41.8 28.8L39.9 27.6L38.2 29.4L37.6 31.7L36.1 33.4L37 36.4L33.8 41.1L34 42.5L32.6 43.6L31 43.9L31.3 46.6L30.8 50.4L28.1 55.9L29.5 56.8L29.7 58.9L29.1 60.1L26.7 59.6L25.4 60.2L23.4 63.1L22.8 65.3L23.5 67.4L23.2 70.3L23.8 72.4L23.3 76.3L25.6 78.8L25.1 80.7L23.8 81.1L24.7 84.7L24.4 87L22.6 88.5L21.8 90.2L22.2 92.2L21.7 94.4L21.1 94.5L20.8 93.3L19.1 92.8L18.3 89.1L16.9 93.9L15.9 94.2L14.9 93.3L15.3 94.2L10.5 99.3L6.7 100L6.3 99.2L5.4 99.5L5.6 98.5L3.7 97.8L2 95.7L2.3 93.9L3.8 94.8L4.7 94L3.8 94.3L3.1 93.4L3.4 92.1L4.8 90.4L1.5 92.9L0.7 92.6L1.3 89.9L1.8 89.5L2.8 89.8L4.2 88.8L3 88.9L2.6 88.5L4 86.1L5.2 85L5.2 86.7L5.8 84.9L6.7 84.3L4 85.4L0.8 89.9L1 87.1L2.5 86.8L1.2 86.3L0.7 84.8L2.4 83.2L1.1 83.9L0.7 83.5L0.3 80.9L6 80.2L6.9 81.4L6.9 80.5L8.7 79.7L7.8 79.1L8.1 78.2L7.3 80L5.6 79.7L5.4 79.2L4.7 80.2L1.3 80.4L0.6 79.9L0.3 78.2L1.4 77.9L0.1 76.3L0.2 75L3.6 75.8L5.9 75.3L1.2 74.8L0.6 74.2L0.8 73.3L1.4 73.3L2 72.2L3.2 71.5L3.8 72L5.4 71.6L5.7 71.1L3.9 71.6L4.6 70.1L8.6 70.6L8.9 70.3L8.5 69.7L10.2 69.3L5.9 69.4L6.5 67.9L8.6 66.7L10.3 66.8L11.9 68.5L10.5 66.3L10.8 65.4L12 65L11.1 63.8L11.8 63.1L12.7 62.8L13.6 63.2L13.7 64.1L14.2 63.3L15.4 62.9L16.4 64.6L18.8 64.1L18.7 62.9L20.8 61.6L20.2 60.9L21.1 60.2L20.6 59.8L19.8 60.3L19.3 60.8L19.7 61.3L19.4 61.9L16.6 63.7L15.6 62.4L15.1 62.5L15.1 61.7L18.2 57.1L21.3 54.7L21.4 54.1L20.5 54.6L21.2 52.9L23.3 51.4L23.8 52.1L24.4 52L25.7 50.1L24.1 51.3L23.2 49.9L25 45.7L26.1 45.3L25.3 44.2L28.2 43.5L29.3 42.6L26.4 43.1L26.7 39.8L28 38.6L29.1 38.6L28.1 37.7L30.3 35.6L33.8 35.2L33.4 34.8L30.7 34.7L32.3 32.1L33.8 33L34.4 34L34.7 32.6L33.2 31.9L33.4 30.5L32 31.4L31.8 30.1L32.9 28.7L34.5 28.9L33.5 27.9L35.7 26.5L36.7 29.5L36.9 27.7L36.3 25.8L36.9 25.1L38.7 25.4L40.7 24.8L40.3 24.3L37.5 24.5L37.5 23.4L39.3 22.5L41.1 18.8L42.4 18.3L42.9 15.5L44.2 16.8L45 16.7L44.1 15.3L45.3 14.6L45.9 12.9L47.6 12.6L47.4 15.9L48.4 12.2L49.6 11.1L49.6 14.1L48.7 16.7L50.1 14.8L50.9 15L50.2 13.4L50.5 11.3L52.3 11.6L52.6 10.5L53.1 10.4L54.9 12.1L54.3 9.9L52.9 8.3L54.3 8.4L55.7 7.6L56 8L57.2 7L58 7.7L58.3 9.6L59.3 10.7L59.4 8.2L61.5 5.9L62.7 3.8L62.2 2.6L63.9 0.8L65.5 2.4L66 1.8L67.1 2.7L65.5 5.3L64.7 9.5L65.9 8.3L69.4 1.8L69.9 1.5L70.2 2.3L69.6 4.1L69.7 6.7L71 5.7L71.6 3.4L72.8 2.8L71.8 1.4L73 0L75.5 1.2L75.3 2.6L73.9 4.1L75.1 4.2L74.9 8.2L76.9 2.2L77.8 2.3L79.8 4.4L80.9 3.8L81.4 5.4L82.6 5.6L83.7 6.7L83.7 7.9L81.5 9.4L76.8 9.2L76.8 9.7L79.4 10.8L79.5 12.6L80 13.1L81 13.2L81.4 11.8L82.1 13.1L82.2 12.5L83.5 12.6L83.5 14.8L81.2 14L81 15.8L78.7 17L78 19.1L77.4 19.5L77 18.1L78.5 15.4L77.9 13.6L75.6 12.2L73.4 9.9L71.4 11.4L69.5 11.3L68.1 13.4L67.1 17.2L67 19.8L65.4 21.3L64.4 23.3L61.4 21.5L59.2 22.8L56.3 22.2L53.7 17.3L52.2 17.5L52 19.4L50.5 19.4ZM34.9 23.6L35.9 22.6L36.2 21.1L36.7 20.8L37.2 21.5L37.3 23L35.6 25L33.9 25.8L33.4 25.3L32.6 26.1L30.4 27L30.1 26.3L31.1 25L32.8 24.7L33.8 23.1L34.3 20.9L34 19.3L35.3 17.2L36.1 17.3L35.1 19.5L35.4 22.1L34.9 23.6ZM40.5 14.3L42.1 15.1L41.9 17.9L40.4 18L39.2 19.6L38.8 19.1L38.3 19.1L38.8 18.5L38.9 16.4L40 16.3L39.6 15.4L40.5 14.3ZM46.1 9.9L46.4 10.4L47.3 10.4L47.2 10.8L46.4 12.2L45.3 12.8L44.6 14.5L42.5 14.7L42.8 13.6L43.4 12.6L44.3 12.6L44.3 11.6L45.5 10.2L45.7 8.2L46.1 9.9ZM33.1 20.2L33.7 21.7L33.2 23.1L32.1 23.2L31.6 22.6L30.9 23L30.4 22.3L30.8 21.8L31 21.3L31.8 21.6L32 20.5L32.6 20.7L32.6 19.7L33.1 20.2ZM59.6 2.7L57.6 5.4L56.4 5.7L55.5 5.2L54.9 4.3L58.1 3.7L58.8 2.7L59.6 2.7Z"],
+  ["w",98.8,100,"M76.8 0.4L79.7 2.2L80.2 5.3L80 6L76.9 7.8L77.1 11.5L74.3 15.2L73.5 15.6L71.4 13.8L64.4 12.4L62.8 11.5L59.2 13.6L55.6 12.2L51 15.6L47.3 15.2L47.1 16.3L48.7 18.3L48.1 19.3L48.5 20.2L50.4 20.4L52.5 21.6L54 24.3L51.9 22.3L49.1 21.1L47 21.6L46.8 22.2L49.7 24.8L50.1 26.2L49.4 27.1L48.2 26.2L46.2 23.2L43.5 22.6L43 23.2L43.9 25.4L46.3 27.2L45.8 27.7L43.1 26.7L42.3 25.2L42.2 23.3L37.4 20.5L36.9 19.1L37.7 17.6L34.3 19.1L33.9 26L36.7 29.5L38.3 33.1L41.2 36.1L42.3 38.8L40.3 40L40 39.5L40.4 37.6L38.5 36.5L37.6 36.9L36.7 37.6L37.3 38.9L38.2 41L39.3 40.9L36.3 42.9L33.6 43.4L38.8 45.3L40.2 46.3L41.5 46.4L42.8 48.4L45.1 49L46.4 51L49.7 52.1L50.4 54.1L50.7 60.4L49.7 60.8L45.3 56L44.3 55.6L40.8 56.7L39 57.9L40.2 59.1L40.8 61.7L43.1 62.3L44.2 64.3L40.4 65.8L39.7 65.4L39.7 64.3L37.9 63.2L36 62.2L35.4 62.8L39.3 72.7L39 75.8L40.4 78.6L38.4 77.4L36 73.7L35.3 73.6L34.1 73.8L32.7 76.8L32.7 78.6L31.4 77.6L31.4 74.9L28 70.2L26.5 70.8L26.4 72.2L25.8 74.4L24.1 72.6L22.3 69.5L22.2 67.8L23.5 66.2L23.4 65L22.1 62.8L19.3 60.9L18.9 59.4L17.1 58.3L17.2 57.3L19.1 55.7L20.2 53.3L23.1 53.6L25.1 51.3L26.5 51.4L37.6 56.7L37.3 55.4L40 55.1L40.7 54.2L39.6 53.3L36.6 52.7L31.9 49.7L30.7 50.9L26.7 50.1L21 51.4L19.4 49L19 50.7L17.7 51.1L16.9 50.5L15.5 46.5L14.1 44.8L13 44.3L12.9 43.3L13 42.5L14.3 42.3L16.9 43L17.3 42.6L16.9 41L13 41.3L9.4 37.7L7.5 36.6L6.3 33.3L4.1 30.9L5.5 31.6L6.9 31.4L7.6 29.6L8.4 29.5L7.6 26.9L8.7 25.8L11.6 24.8L13.3 19.8L15 19.1L15.9 17.1L15 14.8L15.2 13.7L19.3 13.4L20.2 12.8L22.2 13.4L24.5 12.2L27 9.4L29.2 9L32.8 9.6L35.4 8.7L36.1 6.3L40.4 6.5L41.3 5.5L45.9 5.5L50.2 4.4L50.7 3.3L56 3L56.9 4.6L59 6L59.8 5.4L61.5 5.8L64.5 7.7L70.6 6.4L72.2 6.6L74.6 5.5L74.9 4.8L74 0.6L75.4 0L76.8 0.4ZM48.4 91.5L50.2 91.6L51.1 90.7L52 90.7L52.3 91.5L51.3 92.1L53 92.5L53.7 94L58.3 93.1L61.6 93.3L62.8 94.2L67 94.8L70 94.2L70.1 97.1L70.7 97.3L73.4 96L75 96L76.4 94.7L76.8 94.7L75.9 98.4L75 98.8L71.1 98.7L59.3 100L58.6 99.8L58.2 97.8L55.4 96.8L45.4 95.5L44.8 93.2L45.1 91.5L45.5 91.1L46.3 91.8L47 89.8L48.4 91.5ZM43.4 42.1L44.6 44.2L48.7 46.1L51.6 46.6L52.4 48.2L52.2 49.4L53.2 52.9L54.2 53.8L56.9 54.3L56.7 55.8L55.9 56.6L52.5 54.4L50.5 50.4L47.3 50.3L46 49.7L45.7 48.1L40.2 43.7L38.9 43.3L37.2 43.7L41.5 41L42.2 40.9L43.4 42.1ZM77.8 36.6L77.6 37.4L79.7 39.8L79.8 41L78.7 40.3L79.4 41.5L77.6 41.8L74.9 41.1L74.3 40.2L75.9 39L76.2 38.5L75.1 38.6L73.9 40L72 39.4L71.3 38.5L72 37.2L74.1 36.9L74.9 36.5L75 35.9L77.1 35.8L77.8 36.6ZM94.3 86L93.2 86.2L92.8 85.6L93.3 84L92.8 82.5L95.1 80L98.8 78.8L98.7 79.7L96.9 83.1L97.1 84L95.7 84.3L94.3 86ZM74.2 52.9L73 53.8L71.6 52.2L73 51L71.3 48.7L71.3 47.7L73.2 47.3L74.9 48.2L74.9 51.7L74.2 52.9ZM11.1 50.5L11.3 52.2L13.1 54.1L13 54.8L10.1 54.6L9.3 52.7L8.1 53.5L8.8 51.2L10 51.3L10.5 49.2L11.1 50.5ZM5 35L5.2 35.9L2.7 34.6L0 30.7L0.7 29.6L2.2 29.2L3.2 29.9L2.3 31.5L3.6 34.5L5 35ZM66.6 26.8L65.7 29.4L64.6 29.2L64.4 28.1L63 29.1L62.3 28.8L62.2 26.5L64.3 26.5L64.8 27.2L66.7 26L66.6 26.8ZM82.6 58.9L85 59.5L85.2 60.4L82.2 61.1L81.4 60.4L79.7 60.2L80.4 59.3L82.6 58.9Z"],
+  ["w",95.1,100,"M89.3 1.3L91 1L90.8 7.9L91 9.1L93.6 12.3L95.1 17.3L95 20.9L94.4 24.1L92.6 25.4L91.7 27.5L91.1 31L88.3 31.7L87.2 33.5L87 35.4L87.8 40.1L87.5 43.5L85.4 47.2L84.2 52L84.6 53.6L86.6 56.8L84.8 57.3L83.4 58.8L82.6 61.9L80.3 63.2L79.2 64.5L78.3 64L78.5 60.8L80.6 58.1L79.2 57.3L78.6 57.4L77.2 59.7L77.9 61.2L77.4 62.2L75.8 60.8L74.1 61L73.4 61.6L72.8 65.1L71.4 67L70.4 66.4L70.7 63.8L71.4 63.3L70 62.4L68.9 62.7L66 67.3L61 66.7L57.3 67.4L59.1 66.3L59 65.7L57.1 65.7L56.6 65.1L56.2 66.3L56.1 63.2L55.3 63.1L54.5 63.7L53.3 66.6L55.9 68.8L55.7 69.9L51.7 71.2L48.6 76.9L46.8 77.6L45 77L42.5 72.8L42.3 70.2L43.9 69L44.7 67.1L41.9 67L39.5 65.7L38.4 65.7L35.8 66.2L33.6 68L24.5 70.5L23.6 70.6L21.8 69.6L20.9 69.9L19.6 74.3L16.6 72.4L12.7 73.3L11.4 72.7L10.2 73.1L10 70.4L10.5 69.6L13.6 69L20.5 63.3L23.9 59.6L25.6 58.8L28.3 58.3L29.1 59.3L33.7 58.8L42.9 56.5L43.6 56.8L43.3 58L44 58.6L46.7 58.8L47.6 58.4L49.9 56.3L49.2 54.2L49.7 53L54.5 47.1L54.7 42.7L55.7 40.9L59.3 39.6L59.4 40.4L56.1 43.5L56.8 44.4L57 46.2L58.7 47L59.5 46.8L60.8 45.1L67 42.5L69.4 40.1L71.3 36.5L74.1 34.9L75.3 33.6L76.2 30.1L78.3 26.3L80.3 19L79.8 16.7L77.9 16L79.1 15L79.9 12.6L79.3 9.2L80.1 7.9L82 6.7L82.5 3.1L84.6 3.2L85.6 6.9L87 5.7L88.4 6.3L89.2 5.3L89.4 3L89 2.7L86 3.7L86 2.6L87 0L89.3 1.3ZM12.2 76.5L13.7 76.8L15.3 76.1L16.2 76.5L16.3 77.5L15 79.5L17.7 79.7L17.4 81L18.6 82.8L15.9 86.9L13.5 96.5L11.4 96.2L11.6 97.8L8.5 100L9.3 97.7L8.6 95L9.3 94.1L8.2 93.7L7.5 95.1L7.3 96.5L8.1 97.7L7.7 98.5L4.7 97.5L4.3 96.5L5.5 96.1L5.7 94.7L4.6 93.2L4.7 91.6L4.7 90.3L6.2 89.2L8.1 85.5L7 85.2L7.6 84.5L7.4 83.6L6.1 81.2L5 80.4L4.2 81.1L4.6 83.4L5.7 83.4L5.8 84.8L5.1 85L3.6 84.1L1.4 86L1.9 84.6L0.8 83.2L0.7 81.5L1.9 83L3.1 83.4L2.4 81.8L0 79.9L0.2 78.9L2 79.1L1.9 78L6 76.2L6.9 74.4L8.7 73.5L10.5 74L11.3 75.9L12.2 76.5ZM36.6 70.5L38.7 70.8L39 74.3L39.5 74.5L36.8 76.5L35.3 79.8L33.6 77.9L31 77.4L28.4 78.8L26 83.5L24.7 84.3L23.5 84.2L24 82.9L22.3 82.8L21.8 81.5L22.5 79.7L21.6 79L21.7 78.1L18.8 78.9L23.5 75.7L24.6 72.9L25.7 72L27.7 73.5L30.7 72.7L31.1 71.6L30.8 70.6L33.5 69.6L36.6 70.5Z"],
+  ["w",100,67.6,"M81.8 6.8L82.9 6.9L84.6 6.1L88.1 3.3L90.5 3.3L87.6 5.5L85.7 9.7L87.7 11.1L88.7 10.6L89.5 11.5L89.6 14.3L88.4 17.3L92.4 16.7L93 19L91.6 21.5L94.4 20L96.5 20.5L97.9 22.4L98.9 22L99.4 22.7L99 25.3L97.7 26.3L99.2 28.1L99.1 28.9L98.2 29.9L100 31.3L99.6 33.3L97.3 34.2L97.3 37L95.5 39.6L94.7 40.2L92.4 39.6L92.5 41L91.7 41.9L92 44L90.2 46.6L86.6 49.1L84.4 49.1L79.2 51.6L77.1 53L71.7 58.2L61 61.3L60.1 62.9L60.4 63.8L59.8 65L58.6 65.8L57 65.1L57.3 66.3L56.5 66.6L53.3 67.6L47.8 66.9L43 64.9L39.2 64.5L36.5 61.8L36.7 60.6L37.7 60.2L37.2 59.4L35 60.8L34.3 59.6L32.9 59.4L30.6 57.7L31 56.7L30.4 56.5L27.7 58.3L16.7 58.9L15.9 54.9L16.3 53.6L18 55.5L22.2 53.8L25.7 48L27.6 47.4L25.9 47L23.1 48.7L22.2 48.7L23.6 47.1L22.7 46.6L23.1 44.5L26.4 42.1L25.7 41.6L23.3 43.5L21.2 44L19.7 42.1L20.4 39.9L18.4 38.5L10.3 37.8L6 39.7L5 38.9L4.1 37L5 35.9L7.2 35.9L10.3 35.1L11.7 34L12.5 34.8L15.5 33L17.2 33.5L23.6 33L24.5 31.8L24.7 30L22.3 31.3L19 30.6L18 29.8L18.3 29.1L24 24.8L24.1 24.3L22.6 23.3L19.8 23.5L19.1 22.3L16.8 21.6L15.2 22.1L14.4 21.4L5.3 25.1L2.3 23.4L0.2 23.1L0 22.6L1.2 20.9L2.1 20.6L5.7 22.3L4.3 20.5L3.5 17L5.2 17.2L7.9 19.2L10.9 17.6L7.1 16.9L5.9 15.4L6.7 14.5L8.7 14.7L6.4 11.6L6.8 10.4L9.5 11.4L8 9.5L9.4 7.9L10.7 8.2L12.9 10L13.3 12.4L15.2 12.4L16.1 11.1L16.6 11.4L17 14.9L17.6 14.1L18.6 14L18.6 10.4L15.3 8.5L14 7.1L14.8 6.3L18.2 6L16.7 5.1L16.4 4.3L12.4 4.3L14.5 2L18.8 2.2L21.1 5L23 6.2L26.1 9.9L28.1 11.4L27.1 12.7L29 14.3L28.4 17.8L27.6 18.7L25.8 18.1L27.6 20.1L27.7 21.2L28.5 21.4L27.9 23.7L29.7 24.9L30.6 28.2L32.4 21.7L33.6 20.1L34.8 19.5L36 21.4L36.8 21.5L37.7 18.3L37.7 11.2L39.1 9.7L40.8 10.9L44.2 16.4L45.7 17.2L46.2 16.1L46 12.3L46.6 10.2L51.6 7.8L56.8 14.5L58 17.9L58.4 15.8L56.4 9.9L56.6 8.4L60.1 8.7L63.4 12.8L67.1 7.4L69.9 9.1L73.2 7.5L73.7 5.7L72.7 1.8L73.1 1L75.3 0.1L77.7 0.3L80.3 3.8L80.3 5.5L81.8 6.8Z"],
+  ["w",47.5,100,"M38 12.9L36.9 13L34.3 14.5L33.9 16.1L32.7 16.8L29.6 16.4L30 18.3L28.7 19.7L28.5 21.4L26.2 23.4L25 23.8L22.7 30.5L24.4 33.7L28.4 37.5L28.3 39L27.4 38.7L37 48.5L38.3 48.4L41.9 53.5L43.4 54.9L45.2 59.3L46.6 65.1L46.4 68.9L47.4 71.1L47.5 73.5L46.8 72.5L46 73.2L46.6 74.9L45.9 74.7L46.3 77.8L46 77.4L45.7 78L45.9 79.3L45.5 80.1L44.9 80.2L44.5 81.8L43.4 82L39.9 84.5L38.8 84.8L38.1 85.9L33.3 88.1L31.7 86.3L31.3 88L29.9 87.1L29.1 87.6L30 87.7L30.1 88.7L28.2 88.7L30.2 89.9L29 91.6L26 89.2L28.4 91.9L28.9 93L28.3 93.6L27.6 93.6L24.1 90.7L26.2 93.4L26.2 94.7L21.9 96.6L19.4 99.7L17.2 99.9L18 98.9L17.5 98.6L17.6 93.3L18 91.9L19.3 91.3L19.2 90.7L17.4 89.3L16.5 89.6L14.9 88L15.8 87.3L17.7 87.2L19 86.1L19 84.7L20.7 85.1L21.3 84.4L23.6 84.1L24.2 85L26.2 85.4L26.2 83.8L24.2 82.1L24.2 79.9L25.2 79.1L27.7 79.5L27.8 77.8L29.7 77.6L33 75.4L34.2 75.7L34.9 75L35.2 73.9L34.7 70.6L35.6 67.9L33.8 63.3L34 61.7L35.1 59.8L34.8 57.6L35.9 55.7L32.7 52L34.2 51L34.2 50.4L31.2 48.3L30.7 47.2L29.4 47.4L28.7 46.3L28.4 44.2L23.1 38.9L21.6 36.1L19.7 34.8L19.2 34L19.6 32.7L16.8 31.6L11.5 28.2L12.6 26.9L12.4 25.6L16 26L18.2 23.2L17.7 22L16.7 21.9L16.2 20.8L14.5 20.3L15.9 18.9L12.8 16.8L9.8 18.5L6.3 17.2L4.7 14.6L5.3 11.7L4.5 10.8L3.5 11.7L2.9 10.1L0 6.8L2.2 4.2L5.5 6.3L7.8 4.1L8.9 5.3L9.7 4L11.8 5.7L13.1 3.8L14.6 4.5L16.6 3.7L17.8 1.5L20.4 0L22.2 1.9L24.1 3L26.1 2.6L26.9 3.4L28.7 3.1L30.2 4L28.7 5.9L29.4 9.6L31.4 10L33.9 12.2L36.6 11.9L38 12.9Z"],
+  ["w",100,97.7,"M1 24.9L1.7 25.9L6.2 27L8.1 25.1L9.7 25.9L14.5 25.7L15.5 25.1L17.9 21.5L21.7 25.8L22.6 26.1L24.5 25.3L27.1 26.5L29.3 26.7L30.9 26.1L30 23.4L30.2 22.6L31.3 21.8L29.9 19.7L35.8 17.2L36.3 16.5L36.5 12L35.3 9.7L36 8.2L41 6.3L42.2 5.6L43.3 4L46.1 4L46.5 3.6L46.6 0.6L47.6 0L49.5 0.3L54.9 2.9L57 4.8L59.8 8.5L63.3 11.3L64.5 13.2L66.1 14.3L69.5 15.2L70 16.4L72.9 18.2L82.3 19.2L85.3 18.1L87.5 15.4L88.4 15.6L91.6 14.8L91.4 16.4L90.5 17.1L92.3 21.5L91.7 22.9L92.4 23.9L94.3 24.9L93.3 26.1L93.3 27.8L94.7 29.3L98.8 30.9L100 32.8L96.6 33.3L95.5 32.7L95.4 33.7L94.3 34.1L94.6 39.1L93.3 39.3L93.3 40.5L90.4 40.2L89.5 39.4L88.9 36.7L87.5 35.5L84.5 35.3L81 34.1L78.5 34.5L76.1 34L74.1 35.5L73 35.5L70.3 33.5L67.7 34.5L64.7 33.4L61.3 33.2L57.8 30.7L55.7 32.6L51.2 32.2L47.2 37.2L41.6 32.3L40.3 32.2L38.6 33.1L37.7 43L44 48.8L45.8 56.1L47.3 58.2L52.2 63.2L54.3 66.4L60.6 72.5L63.9 74.2L64.2 77.5L70.2 84.5L70.1 85.5L69.1 86L64.8 82L61.4 79.7L57.6 75.5L52.4 73.8L48.9 71.9L44.4 72.8L42 72.5L41.2 71.3L41.2 69.3L33.7 63.3L28.4 57.1L27.3 55.1L30 54.3L33.2 54.7L29.8 52.1L24.9 46.9L23.4 44.4L23.6 38L22.8 35.4L17.6 30.2L14.8 29.1L13.5 29.2L12.2 33.5L7.6 41.3L5.9 41.3L1.9 34.7L0 25.7L1 24.9ZM83.6 94.8L83.6 95.7L85 97.7L73.2 89.3L69.1 88.4L63.5 85.3L59.9 84.3L62.9 84L71.5 88.1L70.5 87L72.8 86.9L73.5 88.2L78.3 91.8L83.6 94.8ZM16.5 45.5L16.4 46.4L15.4 45.3L13.5 39.8L14 36.9L13.1 33.9L13.8 33.4L14.3 33.3L14.9 36.6L16.1 38.1L15.9 40.5L16.5 45.5ZM22 37.9L19.9 38.4L18.7 36.8L16.9 36.5L15.7 35L17.1 33.8L17.9 31.9L22 37.9ZM55.5 78.3L50.5 77.9L49.4 77.2L49.8 75.6L56.4 76.4L57.3 77.3L55.5 78.3ZM28.4 53.2L28 53.9L23.7 49.7L20.8 44.6L23.5 46.7L29.3 52.9L28.4 53.2ZM62.5 81.7L53.8 81.8L51.6 81.3L48.6 79.6L51.1 79.3L53.3 79.6L54.1 80.5L62.5 81.7ZM53.3 84.7L60.8 85.4L62.4 86.6L60.7 86.6L58.8 86.3L56.6 87L54.7 86.6L53.3 84.7Z"],
+  ["w",17.6,100,"M10.7 1.8L11.7 1.5L11.8 0.4L12.5 0L13.4 1.2L13.6 3.1L14.6 4.1L14 6.2L15.2 8.1L15.8 11.5L17.6 11.8L16.9 14.1L14.4 15.7L14.8 16.5L14.4 19.6L14.9 20.7L13.9 21.1L12.2 24L11.5 26.1L11.8 28.1L10.5 30.4L11.4 35.3L11.9 35.5L11.8 37.7L10.4 40.3L10.7 42.3L9.1 44.2L9.8 48.6L8.7 49.6L8.1 51.4L7.6 54.5L8 57.9L7.3 58.4L7.2 59.3L7.3 60.7L8 61.1L7.9 64.3L9.2 64.9L9 65.4L7.4 65.5L8.8 66.8L8 67.8L8.1 70.9L6.4 74.5L6.9 75.6L6.2 77.3L4.3 79.8L5.2 83.4L6.8 83.2L6.7 86L7.6 87.4L11.6 87.5L14.7 88.7L13.1 88.2L9.9 90L9.5 93.5L8.9 93.8L7.1 92.9L6.7 92L7.6 91.6L7.9 92.4L9 90.2L6.9 91.3L6.4 92.4L5.4 91.6L5.8 90.2L7.5 89.6L8.4 89.6L7.9 89.3L6.1 89.3L5.2 91.1L4.2 90.3L5.2 89.1L4.3 89.8L3.4 89.6L2.9 87.8L3.8 88.3L5.9 87.3L6.3 88.1L6 88.7L6.4 88.3L6.4 86.5L5.1 85.7L6.3 86.8L4.4 87.6L3.1 86.4L3.6 86.2L3.6 85.1L1.8 84.4L1.2 83.2L2.1 83.2L2.1 82.2L3.8 84.1L4.1 82.6L3.5 83.7L3 83L3.5 82.7L2.2 81.7L2.8 81L3.5 81.1L2.9 79.8L3.8 79.8L3.3 79.3L3.6 78L3 79.5L2.7 79.2L2.8 76.7L3.4 76.4L2.5 76.3L2.3 74.9L4.7 75.4L4 73.9L3 74.8L2.1 74L3.2 73.7L2.5 73.2L3.1 72.5L2.8 71.3L1.4 71.2L1.5 70.5L0.3 71L0.6 71.7L0 71L1.6 69.4L1.3 68.6L3.1 68.3L3.5 67.3L3.4 69.1L2.7 69.6L3.5 69.4L4 68.4L3.8 70.6L4.3 68.7L4 67.5L5.6 67.4L4.6 66.4L6.1 64.9L4.9 63.7L5.3 61.4L6 60.6L5.9 58.4L6.7 58.8L6.5 57.7L5.8 57.5L6.8 56.4L6.4 56.9L5.6 56.4L4.4 57.2L3.5 55.4L5 50.4L4.1 45.5L5 45.1L7 39.9L8.6 33.9L8.1 29.4L8.9 26.8L8.5 25.2L10.2 19.2L10.7 13.1L10.3 12.4L11.4 8.5L10.7 1.8ZM14.3 89.7L14.2 97.2L7.7 96.3L7.9 95.7L9.9 95.3L10.9 96L9.8 94.6L10.5 92.9L10.8 94.2L10.3 94.2L11 95.2L12.1 95.3L12.9 96.2L13.5 95.6L11.4 94.3L11.2 93.4L12.8 92.2L10.9 92.1L10.6 91.1L11.3 90.6L10.8 90L11.7 90.2L12.7 89.1L13.2 89.7L14.3 89.7ZM3.9 61.4L2.7 61.1L3.3 57.3L4 57.4L4.6 58.3L3.9 59.3L4.6 60.3L3.9 61.4ZM2.5 78.4L2.3 81L1.9 81.1L1.7 80.2L2 79.3L1.3 80.6L0.3 80.4L0.8 79.5L0.5 79.1L1.3 78.8L1.1 78.2L1.8 77.1L2.3 77.2L2.5 78.4ZM12.1 97.4L14.6 97.5L14.3 98.2L15 98.6L15.5 100L13.7 98.9L13 98.3L13.1 99.4L11.9 98.5L11.6 98.2L11.8 97.3L12.1 97.4ZM5.6 92.4L7.1 93.5L5.7 94.6L6 93.7L5.4 93.6L5 94.2L4.8 93.3L3.8 92.7L4.6 92.2L5.6 92.4ZM4 64.4L3.4 64.9L3.9 66.9L3.4 67.1L3.3 66.7L2.2 65.1L3.5 63.7L4 64.4ZM8.7 94.3L9.5 94.6L9.3 95.5L8.2 95L7.6 95.3L7.2 94L8.7 94.3ZM17.4 98.2L16.1 98.6L15.4 98.4L15 97.6L15.4 97.4L17.1 97.6L17.4 98.2ZM2.3 76.7L1.4 76.5L0.9 75L1.5 74.7L1.8 74.5L2.3 76.7Z"],
+  ["w",50.9,100,"M7 16L7.5 15.6L7.5 13.4L13.9 6.5L16.9 5.9L28.1 6L30 5L33 0L36.7 8.5L43.2 18L47.4 25.5L48.6 29.6L49.4 35.5L48.3 43.3L48.4 48.3L49.2 49.1L50.9 48.3L48.6 58.5L45.6 64.3L42.1 65.7L35.1 65.7L33.7 67.3L34.1 69.9L28.9 68.8L28 67.2L25.5 68.2L23.2 68.4L22.1 69.6L23.6 71.5L23.2 72.7L22 73.2L20.3 70.5L18.5 70.8L18.3 72.3L19.7 74.4L17.4 77.3L15.1 75.8L16.4 73.7L16.2 72L13 74.7L11 77.8L9.9 77.5L8.9 76.4L6.7 78.4L6.3 80L5.5 80L4.8 76.8L1.6 73.5L2.1 72.7L5.4 73.1L4.6 72L6.4 70.8L3.9 70.8L1.9 64.8L3 63.6L4.9 58.4L6.8 57.1L4.8 56.5L4.9 55.7L8.3 53.5L8.8 51.6L7.3 50.7L8 49L5.6 46.2L5.8 40.4L4.9 36.4L3.4 37.2L0.3 36.4L0 34.9L0.8 33.1L4.8 30.5L6.2 30.3L7.8 31.4L9.3 31.6L10.6 33.9L12.1 31.8L10.6 31.1L8.7 27.1L9.4 25.1L7.3 22.3L7.4 20.3L6 17.2L7 16ZM2.5 99.6L1.2 99.8L0.3 98.5L0.6 97L2.6 95.4L8 93.8L11 94.4L11.5 95.7L10.6 97.5L6.3 99.3L2.5 99.6ZM38.5 71.2L37.1 72.4L35.2 70.9L34.8 70L36.2 68.8L37.4 67.4L38.2 67.3L38.5 71.2Z"]
+];
+const BOARD_PIC_QS = {"logo":[[[0,"Apple"],[1,"Nike"],[2,"McDonald’s;McDonalds;Mc Donalds;Mäcces"],[3,"Adidas"],[4,"WhatsApp;Whats App"]],[[5,"Audi"],[6,"Mercedes-Benz;Mercedes;Daimler"],[7,"Twitch"],[8,"PlayStation;Play Station;Sony"],[9,"Snapchat;Snap"]],[[10,"Puma"],[11,"Airbnb;Air BnB"],[12,"Mitsubishi"],[13,"Toyota"],[14,"Shell"]],[[15,"Under Armour;Under Armor"],[16,"Huawei"],[17,"Škoda"],[18,"Reebok"],[19,"Lufthansa"]]],"flag":[[[20,"Frankreich"],[21,"Italien"],[22,"Japan"],[23,"USA;Vereinigte Staaten;Amerika;Vereinigte Staaten von Amerika"],[24,"Schweiz"]],[[25,"Schweden"],[26,"Türkei;Türkiye"],[27,"Kanada"],[28,"Griechenland"],[29,"Großbritannien;Vereinigtes Königreich;UK;England;United Kingdom"]],[[30,"Jamaika"],[31,"Südkorea;Korea"],[32,"Südafrika"],[33,"Norwegen"],[34,"Ukraine"]],[[35,"Nepal"],[36,"Estland"],[37,"Thailand"],[38,"Kolumbien"],[39,"Kenia"]]],"land":[[[40,"Italien"],[41,"Deutschland"],[42,"Australien"],[43,"USA;Vereinigte Staaten;Amerika"]],[[44,"Spanien"],[45,"Frankreich"],[46,"Indien"],[47,"Großbritannien;Vereinigtes Königreich;UK;England"]],[[48,"Norwegen"],[49,"Griechenland"],[50,"Japan"],[51,"Island"]],[[52,"Vietnam"],[53,"Kroatien"],[54,"Chile"],[55,"Südkorea;Korea"]]]};
+const BOARD_EMOJI = `🦁👑|Der König der Löwen;König der Löwen;Lion King
+🕷️👨|Spider-Man;Spiderman;Spider Man
+🚢🧊💔|Titanic
+👻🚫|Ghostbusters
+🐠🔍|Findet Nemo;Nemo
+🏴‍☠️🌊💀|Fluch der Karibik;Pirates of the Caribbean
+🦖🏞️|Jurassic Park;Jurassic World
+❄️👸⛄|Die Eiskönigin;Eiskönigin;Frozen
+🐀👨‍🍳|Ratatouille
+🎈🏠👴|Oben
+👽🚲🌕|E.T.;E.T. der Außerirdische
+💍🌋🧝|Der Herr der Ringe;Herr der Ringe
+🤫🐑🐑|Das Schweigen der Lämmer;Schweigen der Lämmer
+👦🏠🎄|Kevin – Allein zu Haus;Kevin allein zu Haus;Kevin allein zu Hause;Kevin
+🐺💵📈|The Wolf of Wall Street;Wolf of Wall Street
+🥊🧼|Fight Club`;
+/* Melodien ohne Spotify, vom Haupthandy selbst erzeugt. Alle Stücke sind gemeinfrei. Note:Schläge, „-“ ist eine Pause, davor das Tempo. */
+const BOARD_TUNES = `120 C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4 A4 A4 A4 A4 G4:4|Alle meine Entchen
+110 G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2|Happy Birthday;Zum Geburtstag viel Glück;Happy Birthday to You
+120 C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2|Bruder Jakob;Frère Jacques
+100 G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3|Stille Nacht;Stille Nacht, heilige Nacht;Silent Night
+190 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4|Jingle Bells
+90 C4 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 A#4 E4 G4 F4:2|O Tannenbaum
+75 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5|Für Elise
+130 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2|Ode an die Freude;Freude schöner Götterfunken;Europahymne;Beethovens Neunte
+84 C4 F4:.75 F4:.25 F4:2 C4 G4:.75 E4:.25 F4:2|Hochzeitsmarsch;Brautchor;Treulich geführt;Hier kommt die Braut
+140 G4 -:.5 D4:.5 G4 -:.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5 - C5 -:.5 A4:.5 C5 -:.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4|Eine kleine Nachtmusik;Kleine Nachtmusik
+130 B3:.5 C#4:.5 D4:.5 E4:.5 F#4:.5 D4:.5 F#4 F4:.5 C#4:.5 F4 E4:.5 C4:.5 E4 B3:.5 C#4:.5 D4:.5 E4:.5 F#4:.5 D4:.5 F#4:.5 B4:.5 A4:.5 F#4:.5 D4:.5 F#4:.5 A4:2|In der Halle des Bergkönigs;Halle des Bergkönigs;Bergkönig;Peer Gynt
+95 F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:1.5 D5:.5 F#5:1.5 D5:.5 F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 B4:2|Schwanensee`;
+const BOARD_SONGS = 'Songs erkennen', BOARD_SONG_LEVELS = [['Wer singt das?', 30, 'artist'], ['Wie heißt der Song?', 20, 'title'], ['Wer singt das? Ihr hört nur 5 Sekunden.', 5, 'artist'], ['Wie heißt der Song? Ihr hört nur 3 Sekunden.', 3, 'title']];
+const splitAnswers = a => a.split(';').map(x => x.trim()).filter(Boolean);
+const boardFour = (text, q, make) => { const l = text.split('\n').map(x => x.split('|')), n = l.length / 4; return BOARD_VALS.map((_, i) => l.slice(i * n, i * n + n).map(([x, a]) => ({ q, a:splitAnswers(a), ...make(x) }))); };
+const boardPicSet = (set, q) => () => BOARD_PIC_QS[set].map(l => l.map(([i, a]) => ({ q, a:splitAnswers(a), k:'pic:' + i, pic:i })));
+// Kategorien mit Bild oder Ton. k ist der Merkname der Frage, weil der Fragetext immer gleich ist.
+const BOARD_MEDIA = {
+  'Logos':boardPicSet('logo', 'Welche Marke ist das?'),
+  'Flaggen':boardPicSet('flag', 'Welches Land hat diese Flagge?'),
+  'Länderumrisse':boardPicSet('land', 'Welches Land ist das?'),
+  'Emoji-Filme':() => boardFour(BOARD_EMOJI, 'Welcher Film ist das?', x => ({ k:'emo:' + x, pic:'e:' + x })),
+  'Melodien':() => boardFour(BOARD_TUNES, 'Welche Melodie ist das?', x => ({ k:'tune:' + x.slice(0, 60), tune:x })),
+  [BOARD_SONGS]:boardSongLevels
+};
+const BOARD_CATS = [...Object.keys(BOARD_QS), ...Object.keys(BOARD_MEDIA)];
+const boardKey = q => q.k || q.q, isMedia = c => !!BOARD_MEDIA[c];
+/* Songs aus den Playlists des Musikquiz. Je mehr Punkte, desto kürzer läuft der Song. Der Stapel wird vor dem Start geladen. */
+let boardDeck = [];
+function boardSongQ(c, r){
+  const [q, secs, what] = BOARD_SONG_LEVELS[r], artists = c.artist.split(/,\s*/);
+  const a = what === 'artist' ? [c.artist, ...artists] : [stripExtras(c.title) || c.title, c.title];
+  return { q, a:[...new Set(a)], k:'song:' + c.uri, what, song:{ uri:c.uri, title:c.title, artist:c.artist, duration:c.duration, secs } };
+}
+function boardSongLevels(){
+  const used = new Set(store.get('boardUsed', [])), l = [...boardDeck.filter(c => !used.has('song:' + c.uri)), ...boardDeck.filter(c => used.has('song:' + c.uri))].slice(0, 8);
+  return l.length < 4 ? [] : BOARD_VALS.map((_, r) => l.filter((_, i) => i % 4 === r).map(c => boardSongQ(c, r)));
+}
+async function boardPrep(r){
+  boardDeck = [];
+  if (!pickedCats('board', r).includes(BOARD_SONGS)) return;
+  const skip = why => toast('Die Kategorie „' + BOARD_SONGS + '“ fehlt diesmal: ' + why);
+  try {
+    toast('Songs werden geladen …');
+    if (!playlists.length) await loadPlaylists();
+    const ids = validSelection();
+    if (!ids.length) { skip('Wähle im Musikquiz unter Musik mindestens eine Playlist.'); return; }
+    let timer; boardDeck = (await Promise.race([buildDeck(ids), new Promise((_, no) => { timer = setTimeout(() => no(new Error('slow')), 25e3); })]).finally(() => clearTimeout(timer))).filter(c => c.title && c.artist);
+    if (boardDeck.length < 4) skip('In den gewählten Playlists sind zu wenige Songs.');
+  } catch (e) { boardDeck = []; skip('Spotify hat die Songs nicht geladen.'); }
+}
+/* Ton auf dem Haupthandy. Browser erlauben ihn erst nach einem Tippen, deshalb wird er beim ersten Tippen freigeschaltet. */
+let boardAudio = null, boardNotes = [];
+function boardUnlock(){
+  if (!I || I.game !== 'board') return;
+  activateSdk();
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  // Ohne Spotify-Songs im Spiel darf die Melodie auch bei stummgeschaltetem iPhone klingen. Sonst würde sie Spotify anhalten.
+  try { if (navigator.audioSession) navigator.audioSession.type = I.boards.some(b => b.some(c => c.c === BOARD_SONGS)) ? 'ambient' : 'playback'; } catch {}
+  if (!boardAudio) boardAudio = new C();
+  if (boardAudio.state !== 'running') boardAudio.resume().catch(() => {});
+}
+const noteHz = n => { const m = n.match(/^([A-G])(#?)(\d)$/); return 440 * 2 ** (({ C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] ? 1 : 0) + (Number(m[3]) - 4) * 12 - 9) / 12); };
+function boardTuneStop(){ boardNotes.forEach(o => { try { o.stop(); } catch {} }); boardNotes = []; }
+async function boardTune(text){
+  boardTuneStop();
+  if (!boardAudio) return false;
+  if (boardAudio.state !== 'running') { try { await Promise.race([boardAudio.resume(), sleep(600)]); } catch {} }
+  if (boardAudio.state !== 'running') return false;
+  const [tempo, ...notes] = text.split(' '), beat = 60 / Number(tempo); let t = boardAudio.currentTime + .15;
+  for (const x of notes) {
+    const [n, len] = x.split(':'), d = Number(len || 1) * beat;
+    if (n !== '-') for (const [mul, vol] of [[1, .32], [2, .09], [3, .04]]) {
+      const o = boardAudio.createOscillator(), g = boardAudio.createGain();
+      o.type = 'triangle'; o.frequency.value = noteHz(n) * mul;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(vol * .35, t + d * .8); g.gain.linearRampToValueAtTime(0, t + d * .97);
+      o.connect(g).connect(boardAudio.destination); o.start(t); o.stop(t + d); boardNotes.push(o);
+    }
+    t += d;
+  }
+  return true;
+}
+const boardSounds = () => !!(I && I.q && (I.q.tune || I.q.song) && ['answer', 'buzz'].includes(I.phase));
+function boardHush(end){
+  boardTuneStop();
+  // Am Spielende auch die Stille beenden, die das Handy zwischen den Songs wachhält
+  if (end) { if (clip.board || silentOn) stopClip('end'); clip.board = false; }
+  else if (clip.on && clip.board) stopClip();
+}
+// Klappt der Ton nicht, wird die Frage zurückgenommen: Niemand verliert Punkte, das Feld ist wieder frei
+function boardUndo(note){
+  if (!I || !I.q) return;
+  boardHush();
+  const { c, r } = I.q; I.boards[I.round - 1][c].done[r] = false; I.q = null; I.att = []; I.by = null; I.note = note;
+  boardGo('pick'); partyPush();
+}
+async function boardSound(){
+  if (!boardSounds()) return;
+  const q = I.q, step = I.step, same = () => I && I.q === q && boardSounds();
+  if (q.tune) { const ok = await boardTune(q.tune); if (!ok && same()) toast('Tippe am Haupthandy auf „Nochmal abspielen“, dann kommt der Ton.'); return; }
+  const next = () => {
+    // Diesen Song spielt Spotify nicht: einen anderen nehmen, solange noch niemand geantwortet hat
+    if (!same() || I.step !== step) return;
+    const c = (I.spare || []).pop();
+    if (!c) { boardUndo('Spotify spielt gerade keinen Song ab. Das Feld ist wieder frei.'); return; }
+    Object.assign(q, boardSongQ(c, q.r), { text:q.text }); saveParty(); boardSound();
+  };
+  try {
+    if (q.song.start === undefined) q.song.start = startPos(q.song.duration, q.song.secs);
+    const res = await playClip(q.song, () => {});
+    if (!res) return;
+    clip.board = true;
+    if (!same()) { boardHush(); return; }
+    clipCheck(q.song, res.tok).then(x => { if (x === 'ok' || res.tok !== clip.token) return; if (x === 'track') next(); else if (same() && I.step === step) { boardUndo('Auf dem Abspielgerät läuft nichts. Das Feld ist wieder frei.'); showMsg(silentText(), null, true); } }).catch(() => {});
+  } catch (e) {
+    if (e instanceof SkipError) { next(); return; }
+    if (same() && I.step === step) boardUndo('Der Song ließ sich nicht abspielen. Das Feld ist wieder frei.');
+    handleError(e);
+  }
+}
+// Bild einer Frage: Nummer aus der Sammlung, Emojis oder ein eigenes Foto
+function boardPicHtml(pic){
+  if (pic === null || pic === undefined) return '';
+  let x = '';
+  if (typeof pic === 'number') {
+    const p = BOARD_PICS[pic]; if (!p) return '';
+    x = p[0] === 'l' ? '<svg viewBox="0 0 24 24"><path d="' + p[1] + '"/></svg>' : p[0] === 'f' ? p[1] : '<svg viewBox="-1 -1 ' + (p[1] + 2) + ' ' + (p[2] + 2) + '"><path d="' + p[3] + '"/></svg>';
+    return '<div class="bpic ' + p[0] + '" role="img" aria-label="Bild zur Frage">' + x + '</div>';
+  }
+  if (String(pic).startsWith('e:')) return '<div class="bpic e">' + esc(pic.slice(2)) + '</div>';
+  return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(pic) ? '<div class="bpic p"><img src="' + pic + '" alt="Bild zur Frage"></div>' : '';
+}
+// Eigenes Foto verkleinern, damit es schnell auf allen Handys ist
+async function boardShrink(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const cv = document.createElement('canvas'), x = cv.getContext('2d');
+    for (const [max, qual] of [[640, .72], [520, .6], [400, .5]]) {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      cv.width = Math.max(1, Math.round(img.naturalWidth * s)); cv.height = Math.max(1, Math.round(img.naturalHeight * s));
+      x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL('image/jpeg', qual); if (d.length < 90e3 || max === 400) return d;
+    }
+  } finally { URL.revokeObjectURL(url); }
+}
 // Vier Stufen mit je einer Liste von Fragen
 function boardLevels(cat){
-  const own = ownOf('board').find(x => x.name === cat), parse = (q, a) => ({ q, a:a.split(';').map(x => x.trim()).filter(Boolean) });
-  if (own && !BOARD_QS[cat]) return own.qs.map(x => [parse(x.q, x.a)]);
+  const own = ownOf('board').find(x => x.name === cat), parse = (q, a) => ({ q, a:splitAnswers(a) });
+  if (BOARD_MEDIA[cat]) return BOARD_MEDIA[cat]();
+  if (own && !BOARD_QS[cat]) return own.qs.map((x, i) => [{ ...parse(x.q, x.a), k:'own:' + cat + ':' + i, ...(x.p ? { pic:x.p } : {}) }]);
   if (!BOARD_QS[cat]) return [];
   const l = BOARD_QS[cat].split('\n').map(x => parse(...x.split('|')));
   return BOARD_VALS.map((_, i) => l.slice(i * 3, i * 3 + 3));
@@ -5408,28 +5697,34 @@ function boardFits(said, answers){
     return lev(full, sol) <= (sol.length >= 11 ? 2 : sol.length >= 5 ? 1 : 0);
   });
 }
+// Bei Songs gelten dieselben Regeln wie im Musikquiz, etwa für Zusätze im Titel
+const boardRight = w => boardFits(w, I.q.a) || (!!I.q.song && matchLevel(w, I.q.what === 'artist' ? artistTargets(I.q.song.artist) : titleTargets(I.q.song.title)) > 0);
 const TEAM_NAMES = ['Team Rot', 'Team Blau', 'Team Grün'], TEAM_COLORS = ['#C1272D', '#1F5FBF', '#1E7A3C', '#7A3DB8', '#A84F00', '#0B6E75', '#B0246E', '#5A6270'];
 let boardTimer = null, boardTick = null, boardEnd = null;
 const boardMod = () => I.judge === 'mod' && !selfActive();
 const boardTeam = i => Object.keys(I.pl).filter(k => I.pl[k].team === i);
 const boardOnline = i => { const on = onlineKeys(); return boardTeam(i).some(k => on.has(k)); };
 function boardBuild(r){
-  const picked = shuffle(pickedCats('board', r)), used = store.get('boardUsed', []), taken = new Set(), seen = new Set(), boards = [];
+    const all = shuffle(pickedCats('board', r)), media = all.filter(isMedia), used = store.get('boardUsed', []), taken = new Set(), seen = new Set(), boards = [];
   for (let b = 0; b < r.boards; b++) {
-    const list = [];
-    for (const c of [...picked.filter(c => !seen.has(c)), ...picked.filter(c => seen.has(c))]) {
+        // Auf Wunsch stehen zwei Bild- oder Tonkategorien sicher auf dem Board
+    const list = [], sure = r.media === 'two' ? [...media.filter(c => !seen.has(c)), ...media.filter(c => seen.has(c))].slice(0, 2) : [], picked = [...sure, ...all.filter(c => !sure.includes(c))];
+    for (const c of [...picked.filter(c => !seen.has(c) || sure.includes(c)), ...picked.filter(c => seen.has(c) && !sure.includes(c))]) {
       if (list.length >= r.per) break;
-      const qs = boardLevels(c).map(l => { const free = l.filter(x => !taken.has(x.q)), fresh = free.filter(x => !used.includes(x.q)), from = fresh.length ? fresh : free; return from[rnd(from.length)]; });
+      const qs = boardLevels(c).map(l => { const free = l.filter(x => !taken.has(boardKey(x))), fresh = free.filter(x => !used.includes(boardKey(x))), from = fresh.length ? fresh : free; return from[rnd(from.length)]; });
       if (qs.length !== 4 || qs.some(q => !q)) continue;
-      qs.forEach(q => taken.add(q.q)); seen.add(c); list.push({ c, qs, done:[false, false, false, false] });
+      qs.forEach(q => taken.add(boardKey(q))); seen.add(c); list.push({ c, qs, done:[false, false, false, false] });
     }
-    if (list.length) boards.push(list);
+    if (list.length) boards.push(shuffle(list));
   }
   return boards;
 }
 function boardStart(r){
   const boards = boardBuild(r), n = r.mode === 'solo' ? 0 : Math.min(Number(r.mode), onlineKeys().size);
   I = { game:'board', phase:n ? 'teams' : 'pick', round:1, rounds:boards.length, step:1, judge:r.judge, time:r.time, solo:!n, boards, teams:TEAM_NAMES.slice(0, n).map((name, c) => ({ n:name, c, s:0 })), old:{}, pl:{}, order:[], turn:0, by:null, q:null, att:[] };
+    const inUse = new Set(boards.flat().flatMap(c => c.qs.map(boardKey)));
+  if (boards.some(b => b.some(c => c.c === BOARD_SONGS))) I.spare = boardDeck.filter(c => !inUse.has('song:' + c.uri)).slice(0, 4).map(({ uri, title, artist, duration }) => ({ uri, title, artist, duration }));
+  boardDeck = []; boardUnlock();
   boardJoin();
   I.turn = rnd(I.teams.length);
   partyPush();
@@ -5451,11 +5746,12 @@ function boardJoin(){
 function boardShuffle(){ Object.keys(I.pl).forEach(k => { delete I.pl[k].team; I.pl[k].ready = false; }); I.old = {}; boardJoin(); partyPush(); }
 function boardGo(phase){
   clearTimeout(boardTimer); boardTimer = null;
-  I.phase = phase; I.step++;
+    I.phase = phase; I.step++;
+  if (!boardSounds()) boardHush();
   for (const p of Object.values(I.pl)) p.pass = false;
   boardWait();
 }
-const boardLeft = () => I.phase === 'buzz' ? BOARD_BUZZ : I.phase === 'answer' && !boardMod() ? I.time : 0;
+const boardLeft = () => I.phase === 'buzz' ? BOARD_BUZZ : I.phase === 'answer' && !boardMod() && I.time ? I.time + (I.q && (I.q.tune || I.q.song) ? 10 : 0) : 0;
 // Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit die letzte Eingabe noch ankommt.
 function boardWait(){
   const left = boardLeft(), step = I.step;
@@ -5473,9 +5769,11 @@ function boardPick(c, r){
   if (!cat || !cat.qs[r] || cat.done[r]) return false;
   const q = cat.qs[r];
   cat.done[r] = true;
-  store.set('boardUsed', [...store.get('boardUsed', []).filter(x => x !== q.q), q.q].slice(-600));
-  I.q = { cat:cat.c, text:q.q, a:q.a, pts:BOARD_VALS[r] * I.round }; I.att = []; I.by = I.turn;
-  boardGo('answer');
+  store.set('boardUsed', [...store.get('boardUsed', []).filter(x => x !== boardKey(q)), boardKey(q)].slice(-600));
+  I.note = null;
+  I.q = { cat:cat.c, text:q.q, a:q.a, pts:BOARD_VALS[r] * I.round, c, r, pic:q.pic ?? null, tune:q.tune || null, song:q.song || null, what:q.what || null }; I.att = []; I.by = I.turn;
+    boardGo('answer');
+  boardSound();
   return true;
 }
 const boardOpen = () => I.teams.map((_, i) => i).filter(i => boardOnline(i) && !I.att.some(a => a.t === i));
@@ -5509,7 +5807,7 @@ function boardNext(){
   boardTurn(); boardGo('pick'); partyPush();
 }
 function boardOver(){
-  clearTimeout(boardTimer); boardTimer = null;
+    clearTimeout(boardTimer); boardTimer = null; boardHush(true);
   const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length), max = Math.max(...live.map(i => I.teams[i].s)), best = live.filter(i => I.teams[i].s === max);
   for (const p of Object.values(I.pl)) { p.score = I.teams[p.team].s; p.plus = 0; }
   I.winners = best.length < live.length ? Object.keys(I.pl).filter(k => best.includes(I.pl[k].team)) : [];
@@ -5542,7 +5840,8 @@ function boardAction(k, a){
     else return;
   }
   else if (I.phase === 'pick' && a.t === 'pick' && p.team === I.turn) { if (!boardPick(a.c, a.r)) return; }
-  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !boardMod()) boardJudge(boardFits(a.w, I.q.a), a.w);
+  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !boardMod()) boardJudge(boardRight(a.w), a.w);
+    else if (a.t === 'again') { boardSound(); return; }
   else if (I.phase === 'buzz' && a.t === 'buzz' && boardOpen().includes(p.team)) { I.by = p.team; boardGo('answer'); }
   else if (I.phase === 'buzz' && a.t === 'pass') {
     p.pass = true; const on = onlineKeys();
@@ -5566,6 +5865,7 @@ function boardForce(){
 // Tippen auf dem Haupthandy in der Mitte
 function boardHost(act, v){
   if (!partyRunning()) return;
+    if (act === 'again') { boardUnlock(); boardSound(); return; }
   if (act === 'field' && I.phase === 'pick') { if (boardPick(...v.split(',').map(Number))) partyPush(); }
   if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
 }
@@ -5575,8 +5875,8 @@ function boardState(){
   for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
   return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(),
     teams:JSON.stringify(I.teams.map((t, i) => ({ n:t.n, c:t.c, s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
-    board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts } : null,
-    att:JSON.stringify(marks), sol:show ? I.q.a[0] : null, winners:I.winners || null, kicked:room.kicked };
+    board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts, pic:I.q.pic, snd:I.q.song ? 'song' : I.q.tune ? 'tune' : null } : null, note:I.note || null,
+    att:JSON.stringify(marks), sol:show ? (I.q.song ? I.q.song.artist + ' – ' + (stripExtras(I.q.song.title) || I.q.song.title) : I.q.a[0]) : null, winners:I.winners || null, kicked:room.kicked };
 }
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE'), plainPts = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE');
 function boardHtml(st, me){
@@ -5596,17 +5896,17 @@ function boardHtml(st, me){
   const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + plainPts(t.s) + '</b></div>').join('') + '</div>';
   if (st.phase === 'pick') {
     const mine = my === st.turn, can = mine || !me, dbl = st.round > 1;
-    return whoHtml('Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : ''), mine && st.solo ? 'Du bist dran' : tn(st.turn), mine ? (st.solo ? 'Wähle ein Feld' : 'Euer Team wählt ein Feld') : 'wählt ein Feld') + bar +
+    return whoHtml('Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : ''), mine && st.solo ? 'Du bist dran' : tn(st.turn), mine ? (st.solo ? 'Wähle ein Feld' : 'Euer Team wählt ein Feld') : 'wählt ein Feld') + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + bar +
       '<div class="qgrid">' + JSON.parse(st.board).map((c, i) => '<div class="bcat"><h3>' + esc(c.c) + '</h3><div>' + BOARD_VALS.map((v, r) => '<button type="button" data-act="field" data-v="' + i + ',' + r + '"' + (c.d[r] || !can ? ' disabled' : '') + ' class="' + (c.d[r] ? 'gone' : '') + '" aria-label="' + esc(c.c) + ', ' + v * st.round + ' Punkte' + (c.d[r] ? ', weg' : '') + '">' + v * st.round + '</button>').join('') + '</div></div>').join('') + '</div>';
   }
-  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div><h2>' + esc(st.q.text) + '</h2>' + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : !me && st.mod ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
+  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : !me && st.mod ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
   const clock = st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '';
   const tries = marks.length ? '<div class="box done">' + marks.map((m, i) => {
     const can = st.phase === 'result' && (me ? !st.mod && my !== m.t : true), on = me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
     const sub = (m.void ? 'zählt nicht mehr' : m.ok ? 'richtig' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
     return '<' + tag + (can ? ' type="button" data-act="flip" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b>' + dot(teams[m.t]) + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.pts > 0 ? 'ok' : m.pts < 0 ? 'bad' : '') + '">' + signed(m.pts) + '</i></' + tag + '>';
   }).join('') + '</div>' : '';
-  if (st.phase === 'answer') {
+    if (st.phase === 'answer') {
     const mine = my === st.by, half = marks.length ? st.q.pts / 2 : st.q.pts;
     const line = whoHtml(marks.length ? 'Gebuzzert' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), 'Richtig ' + signed(half) + ', falsch ' + signed(-st.q.pts / 2));
     return card + line + (mine && !st.mod ? '<label class="gnum"><span>' + (st.solo ? 'Deine Antwort' : 'Eure Antwort, die erste zählt') + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>'
@@ -5649,7 +5949,7 @@ function boardClick(act, v, st, b){
     send({ t:'flip', x:seat.flips.join(','), step:st.step }); drawParty(seat.room, st); return true;
   }
   if (act === 'team') { send({ t:'team', i:Number(v), step:st.step }); return true; }
-  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next'].includes(act)) return false;
+  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'again'].includes(act)) return false;
   if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
   b.disabled = true; setTimeout(() => { if (!b.classList.contains('gone')) b.disabled = false; }, 2500);
   if (act === 'field') { const [c, r] = v.split(',').map(Number); send({ t:'pick', c, r, step:st.step }); }
@@ -5679,12 +5979,12 @@ const PARTY = {
     rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8'], [12, '12']]]],
     start:slfStart, state:slfState, html:slfHtml, sync:slfSync, action:slfAction, force:slfForce, keep:slfKeep, after:slfAfter, click:slfClick,
     label:() => I.phase === 'stop' ? 'Sofort auswerten' : 'Runde stoppen', extra:() => I.phase === 'write' ? ['Anderer Buchstabe', () => { if (I && I.phase === 'write') slfRound(true); }] : null },
-  board:{ key:'boardMatch', store:'board', min:2, unit:'Board', defaults:{ mode:'solo', per:6, boards:2, judge:'auto', time:30 }, cats:BOARD_CATS, leastCats:3, short:'Feld wählen, antworten, buzzern. Ab 2 Spielern, auch in Teams.', next:'Weiter',
+  board:{ key:'boardMatch', store:'board', min:2, unit:'Board', defaults:{ mode:'solo', per:6, boards:2, judge:'auto', time:30, media:'two' }, cats:BOARD_CATS, leastCats:3, short:'Feld wählen, antworten, buzzern. Ab 2 Spielern, auch in Teams.', next:'Weiter',
     text:'Wählt reihum ein Feld vom Board: je mehr Punkte, desto schwerer. Liegt jemand falsch, dürfen die anderen buzzern. Du brauchst kein Spotify.',
-    foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung und spielt nicht mit.',
+    foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung und spielt nicht mit. Töne kommen vom Haupthandy. „Songs erkennen“ gibt es, wenn Spotify verbunden ist, und nutzt die Playlists aus dem Musikquiz.',
     how:'Wählt reihum ein Feld vom Board. Richtig bringt die Punkte, falsch kostet die Hälfte. Danach dürfen die anderen buzzern und die Hälfte abstauben.',
-    rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
-    start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
+    rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Bild- und Tonkategorien', 'media', [['two', 'Mindestens 2 pro Board'], ['mix', 'Zufällig']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
+    prep:boardPrep, stop:() => boardHush(true), start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
     main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', pick:'Team überspringen', answer:boardMod() ? 'Falsch' : 'Als falsch werten', buzz:'Niemand buzzert' })[I.phase] || 'Weiter',
     extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null }
 };
@@ -9672,6 +9972,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Manche Handys erlauben beides erst nach einer Berührung
 
 document.addEventListener('pointerdown', () => { keepAwake(); videoAwake(); }, { passive:true });
+document.addEventListener('click', boardUnlock, true);
 
 
 
