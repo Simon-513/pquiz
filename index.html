@@ -309,6 +309,19 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .sword.bad b{text-decoration:line-through;color:var(--muted)}
 .sword.on small{color:var(--bad)}
 #lobbyGames .plchip,#pmRules .plchip{text-decoration:none;color:var(--text)}
+/* Turnier */
+.trow{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.6rem 0;border-top:1px solid var(--line)}
+.boxhead+.trow{border-top:0}
+.trow .tn{font-weight:700;color:var(--muted)}
+.trow .tg{font-weight:600}
+.trow .tg small{display:block;font-size:.875rem;font-weight:500;color:var(--muted)}
+.trow .tw{color:var(--muted);font-size:.95rem;text-align:right;overflow-wrap:anywhere;max-width:10rem}
+.trow.now .tw{color:var(--text);font-weight:600}
+.trow.done .tn{color:var(--ok)}
+.trow.skip .tg{color:var(--muted)}
+#tourGames .plchip{text-decoration:none;color:var(--text)}
+#tourGames{margin-bottom:.9rem}
+#lobby.touron #qrBox,#lobby.touron>.topbar+p,#lobby.tourdone>:not(.topbar):not(#lobbyTour){display:none}
 /* Wer lügt? */
 .ivote.lies{grid-template-columns:1fr}
 .ivote.lies>*{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;padding:.7rem 1rem;border-radius:14px;background:var(--surface);font-weight:600;text-align:center;overflow-wrap:anywhere}
@@ -1448,6 +1461,7 @@ ol.steps li{margin:.25rem 0}
 
   <p class="muted" style="margin:0">Scannt den Code mit der Handykamera oder gebt den Raumcode ein. Der Raum gilt für alle Spiele, ihr müsst nur einmal beitreten.</p>
 
+  <div id="lobbyTour" hidden></div>
   <div class="qr" id="qrBox"></div>
 
   <div class="roomcode"><div class="label">Raumcode</div><div class="code" id="roomCode">····</div></div>
@@ -4526,16 +4540,16 @@ async function partyStart(g){
   const min = PARTY[g].min;
   if (selfPlay() && !selfActive()) { openParty(g); toast('Gib unter „Haupthandy“ zuerst deinen Namen ein.'); const f = $('#selfName'); if (f) f.focus(); return; }
   if (!room.code || onlineKeys().size < min) { if (room.code) toast('Für ' + GAME_NAMES[g] + ' braucht ihr mindestens ' + min + ' Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
-  setGame(g);
+  setGame(g); tourClean();
   if (silentOn) pauseMusic();
   rememberGame(); M = null; lastGame = null;
     if (PARTY[g].prep) {
     partyBusy = true; const b = [$('#pmGo'), $('#lobbyStart')]; b.forEach(x => { x.disabled = true; });
-    try { await PARTY[g].prep(partyRules(g)); } finally { partyBusy = false; b.forEach(x => { x.disabled = false; }); }
+    try { await PARTY[g].prep(tourRules(g)); } finally { partyBusy = false; b.forEach(x => { x.disabled = false; }); }
     if (anyRunning()) { showGame(); return; }
     if (!room.code || onlineKeys().size < min) { openLobby(); return; }
   }
-  PARTY[g].start(partyRules(g));
+  PARTY[g].start(tourRules(g));
   showGame();
 }
 function impStart(r){
@@ -4608,38 +4622,134 @@ const EVE_PTS = [3, 2, 1], EVE_HOURS = 12;
 function eveGames(){ const e = store.get('evening', null); return e && Array.isArray(e.games) && Date.now() - e.at < EVE_HOURS * 3600e3 ? e.games : []; }
 // list: [{ key, name, score, won }]. Gleichstand heißt gleicher Platz, ein Team (group) belegt nur einen.
 function eveAdd(game, list){
-  if (list.length < 2) return;
+  if (list.length < 2) { tourAdd({}); return; }
   const val = x => (x.won ? 1e6 : 0) + x.score, res = {};
   for (const x of list) res[x.key] = { name:x.name, won:!!x.won, pts:x.none ? 0 : EVE_PTS[new Set(list.filter(y => val(y) > val(x)).map(y => y.group === undefined ? y.key : y.group)).size] || 0 };
+  tourAdd(res);
   store.set('evening', { at:Date.now(), games:[...eveGames(), { game, res }] });
 }
 function eveData(){
-  const games = eveGames(), sum = {};
+  const tour = tourGet(), games = tour ? tour.games : eveGames(), sum = {};
   for (const g of games) for (const [k, r] of Object.entries(g.res)) { const s = sum[k] = sum[k] || { key:k, pts:0, wins:0 }; s.name = r.name; s.pts += r.pts; s.wins += r.won ? 1 : 0; }
-  return { n:games.length, list:Object.values(sum).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.name.localeCompare(b.name, 'de')) };
+  return { ...(tour ? { t:tour.done ? 'Endstand' : 'Turnierstand' } : {}), n:games.length, list:Object.values(sum).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.name.localeCompare(b.name, 'de')) };
 }
 function eveHtml(d, me){
   const better = (a, b) => a.pts > b.pts || (a.pts === b.pts && a.wins > b.wins);
-  return '<div class="boxhead"><h2>Abendwertung</h2><span class="muted small">' + (d.n === 1 ? '1 Spiel' : d.n + ' Spiele') + '</span></div>' + d.list.map(x =>
+  return '<div class="boxhead"><h2>' + esc(d.t || 'Abendwertung') + '</h2><span class="muted small">' + (d.n === 1 ? '1 Spiel' : d.n + ' Spiele') + '</span></div>' + d.list.map(x =>
     '<div class="rrow"><span class="rk">' + (1 + d.list.filter(y => better(y, x)).length) + '.</span><span class="rn">' + esc(x.name + (x.key === me ? ' (du)' : '')) + (x.wins ? '<small>' + (x.wins === 1 ? '1 Sieg' : x.wins + ' Siege') + '</small>' : '') + '</span><span class="rs">' + x.pts + '</span></div>').join('');
 }
 const eveBox = (json, me) => { let d = null; try { d = JSON.parse(json || 'null'); } catch {} return d && d.n ? '<div class="box rank eve">' + eveHtml(d, me) + '</div>' : ''; };
 function drawEvening(){
-  const box = $('#lobbyEve'), d = eveData(); box.hidden = !d.n; if (!d.n) return;
-  box.innerHTML = eveHtml(d, selfActive() ? nameKey(selfPlay().name) : null) + '<p class="muted small" style="margin:.7rem 0 0">Platz 1 bringt 3 Punkte, Platz 2 bringt 2, Platz 3 bringt 1.</p>';
+  const box = $('#lobbyEve'), d = eveData(), tour = tourGet(); box.hidden = !d.n || !!(tour && tour.done); if (box.hidden) return;
+  box.innerHTML = eveHtml(d, selfActive() ? nameKey(selfPlay().name) : null) + '<p class="muted small" style="margin:.7rem 0 0">Platz 1 bringt 3 Punkte, Platz 2 bringt 2, Platz 3 bringt 1.</p>'; if (tour) return;
   const row = el('div', 'everow'), btn = (id, label, q, yes, fn) => { const b = txt('button', 'nav sm', label); b.type = 'button'; b.id = id; b.onclick = async () => { if (await ask(q, yes)) { fn(); drawEvening(); if (!M && !I) pushState(); } }; row.append(b); };
   const g = eveGames(), last = g[g.length - 1];
   btn('eveUndo', 'Letztes Spiel streichen', 'Das letzte Spiel (' + last.game + ') aus der Abendwertung streichen?', 'Streichen', () => store.set('evening', { at:Date.now(), games:g.slice(0, -1) }));
   btn('eveReset', 'Zurücksetzen', 'Die ganze Abendwertung löschen und bei null anfangen?', 'Zurücksetzen', () => store.del('evening'));
   box.append(row);
 }
+/* ---------- Turnier ----------
+   Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
+   Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
+const TOUR_MAX = 6, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 } };
+function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
+const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
+const tourSave = t => store.set('tour', { ...t, at:Date.now() });
+// Kurze Spiele: nur für das Turnier, die eigenen Regeln bleiben gespeichert
+const tourRules = g => tourOn(g) && tourGet().short ? { ...partyRules(g), ...TOUR_SHORT[g] } : partyRules(g);
+const tourMusic = r => tourOn('music') && tourGet().short ? { ...r, target:Math.min(r.target, 5) } : r;
+function tourAdd(res){
+  const t = tourGet(), g = I ? I.game : 'music';
+  if (!tourOn(g)) return;
+  const x = t.fin && t.i === t.list.length - 1 ? 2 : 1;
+  t.games.push({ g, res:Object.fromEntries(Object.entries(res).map(([k, r]) => [k, { ...r, pts:r.pts * x }])) });
+  (I || M).tour = true; tourStep(t);
+}
+function tourStep(t){ t.i++; t.done = t.i >= t.list.length; tourSave(t); }
+// Wohin der Knopf nach einem Turnierspiel führt, sonst null
+function tourNext(){
+  const t = tourGet(); if (!t) return null;
+  const i = (I || M || {}).tour ? t.i : !I && M && tourOn('music') ? t.i + 1 : -1;
+  return i < 0 ? null : i >= t.list.length ? 'Zur Siegerehrung' : 'Weiter: ' + GAME_NAMES[t.list[i]];
+}
+// Für Handys und Fernseher
+function tourState(){
+  const t = tourGet(); if (!t) return null;
+  const list = t.list.map((g, i) => { const x = t.games.find(y => y.n === i || y.g === g), w = x ? Object.values(x.res).filter(r => r.won).map(r => r.name) : []; return { n:GAME_NAMES[g], w, s:i < t.i ? (x ? 'done' : 'skip') : i === t.i ? 'now' : 'next', x2:!!t.fin && i === t.list.length - 1 }; });
+  return JSON.stringify({ id:t.id, i:t.i, done:!!t.done, list });
+}
+const tourRead = s => { try { const t = JSON.parse(s || 'null'); return t && Array.isArray(t.list) ? t : null; } catch { return null; } };
+const tourList = t => '<div class="boxhead"><h2>' + (t.done ? 'Die Spiele' : 'Turnier') + '</h2>' + (t.done ? '' : '<span class="muted small">Spiel ' + (t.i + 1) + ' von ' + t.list.length + '</span>') + '</div>' + t.list.map((g, i) =>
+  '<div class="trow ' + g.s + '"><span class="tn">' + (g.s === 'done' ? '✓' : g.s === 'skip' ? '–' : i + 1) + '</span><span class="tg">' + esc(g.n) + (g.x2 ? '<small>zählt doppelt</small>' : '') + '</span><span class="tw">' +
+  esc(g.s === 'done' ? (g.w.length > 2 ? g.w.length + ' Sieger' : g.w.join(' und ') || 'kein Sieger') : g.s === 'skip' ? 'übersprungen' : g.s === 'now' ? 'als Nächstes' : '') + '</span></div>').join('');
+function tourWin(eve, me){
+  let d = null; try { d = JSON.parse(eve || 'null'); } catch {}
+  const l = (d && d.list) || [], top = l.filter(x => x.pts && x.pts === l[0].pts && x.wins === l[0].wins);
+  if (!top.length) return whoHtml('Turnier beendet', 'Unentschieden', 'Niemand hat Punkte geholt.');
+  const mine = l.find(x => x.key === me);
+  return winHtml(top.map(x => x.key === me ? 'Du' : x.name), top.length === 1 && top[0].key === me, mine ? mine.name : '', 'Turniersieg mit ' + (top[0].pts === 1 ? '1 Punkt' : top[0].pts + ' Punkten'));
+}
+const tourHtml = (t, eve, me) => (t.done ? tourWin(eve, me) + eveBox(eve, me) : '') + '<div class="box tour">' + tourList(t) + '</div>';
+const tourCheer = (t, me) => { if (t && t.done) celebrate('tour|' + t.id + '|' + (me || '')); };
+const eveJson = () => { const d = eveData(); return d.n ? JSON.stringify(d) : null; };
+function drawTour(){
+  const box = $('#lobbyTour'), t = tourGet(), live = anyRunning(), end = !!(t && t.done && !live);
+  $('#lobby').classList.toggle('tourdone', end); $('#lobby').classList.toggle('touron', !!t && t.i > 0);
+  $('#lobby h1').textContent = end ? 'Siegerehrung' : t ? 'Turnier' : 'Warteraum';
+  box.hidden = !t; box.innerHTML = ''; if (!t) return;
+  const me = selfActive() ? nameKey(selfPlay().name) : null, s = tourRead(tourState());
+  box.innerHTML = tourHtml(end ? s : { ...s, done:false }, eveJson(), me); if (end) tourCheer(s, me);
+  if (live) return;
+  const row = el('div', end ? 'actions' : 'everow'), btn = (id, label, cls, fn) => { const b = txt('button', cls, label); b.type = 'button'; b.id = id; b.onclick = fn; row.append(b); };
+  const close = () => { store.del('tour'); openLobby(); };
+  if (end) {
+    btn('tourAgain', 'Revanche', 'btn primary', () => tourStart(t.list, t.short, t.fin)); btn('tourNew', 'Neues Turnier', 'btn secondary', tourSheet); btn('tourClose', 'Zurück in den Warteraum', 'btn secondary', close);
+    box.append(row);
+  } else {
+    btn('tourSkip', 'Spiel überspringen', 'nav sm', async () => { if (await ask(GAME_NAMES[t.list[t.i]] + ' überspringen? Dafür gibt es keine Punkte.', 'Überspringen')) { const n = tourGet(); if (!tourOn() || n.i !== t.i) return; tourStep(n); if (n.done && !n.games.length) store.del('tour'); openLobby(); } });
+    btn('tourStop', 'Turnier beenden', 'nav sm', async () => { if (!(await ask(t.games.length ? 'Turnier jetzt beenden? Dann gewinnt, wer gerade vorne liegt.' : 'Turnier abbrechen?', 'Beenden'))) return; const n = tourGet(); if (!n) return; if (!n.games.length) { close(); return; } n.i = n.list.length; n.done = true; tourSave(n); openLobby(); });
+    box.querySelector('.tour').append(row);
+  }
+}
+function tourStart(list, short, fin){
+  if (list.includes('music') && rules().mode === 'solo') store.set('rules', { ...rules(), mode:'turns' });
+  store.set('tour', { id:randStr(6), at:Date.now(), list, short, fin, i:0, done:false, games:[] });
+  lastGame = null; $('#peek').hidden = true; openLobby();
+}
+// Ein beendetes Turnier macht Platz, sobald etwas Neues startet
+function tourClean(){ const t = tourGet(); if (t && t.done) store.del('tour'); }
+let tourPick = null;
+function tourSheet(){
+  if (anyRunning()) { toast('Beendet zuerst das laufende Spiel.'); return; }
+  const can = g => g !== 'music' || !!store.get('token', null), body = $('#peekBody');
+  if (!tourPick) { const p = store.get('tourSet', {}); tourPick = { list:(Array.isArray(p.list) ? p.list : ['guess', 'slf', 'lie', 'board']).filter(g => GAME_NAMES[g] && can(g)), short:p.short !== false, fin:p.fin !== false }; }
+  const p = tourPick; $('#peekTitle').textContent = 'Turnier'; body.innerHTML = '';
+  body.append(txt('p', 'muted small', 'Tippt die Spiele in der Reihenfolge an, in der ihr sie spielen wollt.'));
+  const chips = el('div', 'plchips'); chips.id = 'tourGames';
+  for (const [g, n] of Object.entries(GAME_NAMES)) {
+    const at = p.list.indexOf(g), b = txt('button', 'plchip' + (at >= 0 ? ' on' : ''), at >= 0 ? at + 1 + '. ' + n : n); b.type = 'button'; b.setAttribute('aria-pressed', String(at >= 0));
+    b.onclick = () => { if (!can(g)) { toast('Für das Musikquiz verbindest du zuerst Spotify.'); return; } p.list = at >= 0 ? p.list.filter(x => x !== g) : [...p.list, g].slice(0, TOUR_MAX); tourSheet(); };
+    chips.append(b);
+  }
+  body.append(chips);
+  const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
+  seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '')));
+  const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
+  go.onclick = async () => {
+    if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
+    store.set('tourSet', p); tourStart([...p.list], p.short, p.fin); tourPick = null;
+  };
+  body.append(go); $('#peek').hidden = false;
+}
 // Zustand für die Handys, am Ende mit Abendwertung
-const partyState = () => { const s = PARTY[I.game].state(); if (I.phase === 'over' && eveGames().length > 1) s.eve = JSON.stringify(eveData()); return s; };
+const partyState = () => { const s = PARTY[I.game].state(); if (I.phase === 'over' && (tourGet() ? I.tour : eveGames().length > 1)) s.eve = JSON.stringify(eveData()); return s; };
 function partyOver(){
   const max = Math.max(0, ...Object.values(I.pl).map(p => p.score));
   I.winners = max ? Object.keys(I.pl).filter(k => I.pl[k].score === max) : [];
     I.phase = 'over';
   if (max) eveAdd(GAME_NAMES[I.game], Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), none:!p.score })));
+  else tourAdd({});
   partyPush(); store.del(PARTY[I.game].key);
 }
 // Nach jeder Änderung: Sind alle fertig, geht es weiter. Auf Handys ohne Verbindung wird nicht gewartet.
@@ -4780,7 +4890,7 @@ function renderParty(){
   setHtml($('#iBody'), p.html(st, null)); if (p.after) p.after(st, null); partyCheer(st, null);
   const acts = $('#iActions'); acts.innerHTML = '';
   const btn = (label, fn, p) => { const b = txt('button', 'btn ' + (p ? 'primary' : 'secondary'), label); b.type = 'button'; b.onclick = fn; acts.append(b); };
-  if (I.phase === 'over') { btn('Zurück in den Warteraum', partyEnd, true); btn('Nochmal spielen', partyAgain); }
+  if (I.phase === 'over') { const to = tourNext(); btn(to || 'Zurück in den Warteraum', partyEnd, true); if (!to) btn('Nochmal spielen', partyAgain); }
   else if (I.phase === 'reveal') btn(I.round < I.rounds ? PARTY[I.game].next : 'Zum Endstand', partyForce, true);
   else { btn(p.label(), partyForce, I.phase === 'clues' || (p.main && p.main())); const x = p.extra(); if (x) btn(...x); }
 }
@@ -4793,8 +4903,8 @@ function renderPartyAdmin(bar, end, nb){
   }
   if (playerList(room.players).some(([uid]) => uid !== FB.uid)) nb('Spieler entfernen', kickSheet);
   if (I.phase !== 'over') { nb('Spiel beenden', partyEnd); nb('In die Mitte legen', () => setSelfPlay(false)); return; }
-  const b1 = txt('button', 'btn primary', 'Zurück in den Warteraum'), b2 = txt('button', 'btn secondary', 'Nochmal spielen');
-  b1.type = b2.type = 'button'; b1.onclick = partyEnd; b2.onclick = partyAgain; end.append(b1, b2);
+  const to = tourNext(), b1 = txt('button', 'btn primary', to || 'Zurück in den Warteraum'), b2 = txt('button', 'btn secondary', 'Nochmal spielen');
+  b1.type = b2.type = 'button'; b1.onclick = partyEnd; b2.onclick = partyAgain; end.append(b1); if (!to) end.append(b2);
 }
 // Spielerhandy
 function drawParty(r, st){
@@ -7409,6 +7519,7 @@ async function openRoom(){
 
 // Warteraum: nächstes Spiel wählen
 function drawLobbyGame(){
+  drawTour();
   const live = anyRunning(), g = curGame(), mode = partyRunning() ? GAME_NAMES[I.game] : running() ? MODES[M.mode].name : PARTY[g] ? GAME_NAMES[g] : MODES[rules().mode].name;
   if (g === 'music' && !live && !playlists.length && store.get('token', null)) loadPlaylists();
   $('#lobbyMode').textContent = live ? 'Läuft gerade: ' + mode : PARTY[g] ? PARTY[g].short : 'Modus: ' + mode;
@@ -7416,18 +7527,20 @@ function drawLobbyGame(){
   $('#lobbySettings').hidden = live;
   $('#lobbySettings').textContent = PARTY[g] ? GAME_NAMES[g] + ' einstellen' : 'Musik, Modus und Regeln einstellen';
   const box = $('#lobbyGames'); box.hidden = live; box.innerHTML = '';
-  if (live) return;
+  if (live || tourOn()) { box.hidden = true; return; }
     const seg = el('div', 'plchips');
   for (const [k, n] of Object.entries(GAME_NAMES)) {
     const b = txt('button', 'plchip' + (g === k ? ' on' : ''), n); b.type = 'button'; b.setAttribute('aria-pressed', String(g === k));
     b.onclick = () => { setGame(k); drawLobbyGame(); drawLobby(); }; seg.append(b);
   }
   box.append(Object.assign(txt('h2', '', 'Nächstes Spiel'), { style:'margin-bottom:.6rem' }), seg);
+  const tb = txt('button', 'btn secondary', 'Turnier mit mehreren Spielen'); tb.type = 'button'; tb.id = 'lobbyTourNew'; tb.style.marginTop = '.8rem'; tb.onclick = () => { tourPick = null; tourSheet(); }; box.append(tb);
 }
 async function openLobby(){
 
     wakeHold();
   show('lobby');
+  if (tourOn() && !anyRunning()) setGame(tourGet().list[tourGet().i]);
   drawLobbyGame();
 
   if (room.code) { pushState(); drawLobby(); return; }
@@ -7544,6 +7657,7 @@ async function kickPlayer(uid, name){
 
 }
 
+let qrTimer = null;
 function drawLobby(){
 
   if (!room.code) return;
@@ -7558,7 +7672,7 @@ function drawLobby(){
 
       $('#qrBox').innerHTML = q.createSvgTag({ cellSize:6, margin:0, scalable:true });
 
-    } else setTimeout(drawLobby, 400);
+    } else { clearTimeout(qrTimer); qrTimer = setTimeout(drawLobby, 400); }
 
   }
 
@@ -7843,11 +7957,11 @@ function renderAdmin(){
 
   if (M.phase === 'over') {
 
-    const b1 = txt('button', 'btn primary', 'Zurück in den Warteraum'); b1.type = 'button'; b1.onclick = endMatchToHome;
+    const to = tourNext(), b1 = txt('button', 'btn primary', to || 'Zurück in den Warteraum'); b1.type = 'button'; b1.onclick = endMatchToHome;
 
     const b2 = txt('button', 'btn secondary', 'Nochmal spielen: ' + MODES[M.mode].name); b2.type = 'button'; b2.onclick = playAgain;
 
-    end.append(b1, b2);
+    end.append(b1); if (!to) end.append(b2);
 
   }
 
@@ -8101,9 +8215,10 @@ function nextTurn(from, includeSelf){
 
 async function startMatch(){
 
-  const r = rules(), ids = validSelection();
+  const r = tourMusic(rules()), ids = validSelection();
 
   if (!ids.length) { toast('Wähle unter Musik zuerst mindestens eine Playlist.'); return; }
+  tourClean();
   rememberGame(); I = null; setGame('music');
   activateSdk();
 
@@ -9154,7 +9269,7 @@ function pushState(){
   if (I) { FB.set('rooms/' + room.code + '/state', JSON.parse(JSON.stringify(partyState()))).catch(() => {}); return; }
   if (!M) {
 
-    const r = rules(), lobby = { phase:'lobby', game:curGame(), mode:r.mode, last:lastGame, eve:eveGames().length ? JSON.stringify(eveData()) : null, kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
+    const r = rules(), lobby = { phase:'lobby', game:curGame(), mode:r.mode, last:lastGame, eve:eveJson(), tour:tourState(), kicked:room.kicked, legend:{ normal:colorTasks('normal').map(id => taskById(id).name), adv:colorTasks('adv').map(id => taskById(id).name) }, levels:levels() };
 
     const pool = validSelection();
 
@@ -9658,7 +9773,7 @@ function renderMatch(){
 
     if (M.mode === 'solo' || !room.code) { btn('Nochmal spielen', playAgain, true); btn('Zum Hauptmenü', endMatchToHome, false); }
 
-    else { btn('Zurück in den Warteraum', endMatchToHome, true); btn('Nochmal spielen: ' + MODES[M.mode].name, playAgain, false); }
+    else { const to = tourNext(); btn(to || 'Zurück in den Warteraum', endMatchToHome, true); if (!to) btn('Nochmal spielen: ' + MODES[M.mode].name, playAgain, false); }
 
   }
 
@@ -9945,6 +10060,7 @@ function drawPlayer(r){
 
     seat.formKey = '';
 
+    const tour = st.phase === 'lobby' ? tourRead(st.tour) : null;
     const lobby = st.phase === 'lobby' || !st.phase;
 
     let html = '';
@@ -9964,11 +10080,13 @@ function drawPlayer(r){
         (last ? '<p class="muted small" style="margin:.35rem 0 0">Letztes Spiel (' + esc(modeName(last.mode)) + '): ' +
 
           esc(last.winners.map(n => nameKey(n) === seat.key ? 'du' : n).join(' und ')) + (last.winners.length > 1 ? ' haben' : nameKey(last.winners[0]) === seat.key ? ' hast' : ' hat') + ' gewonnen.</p>' : '') + '</div>';
+      if (tour) html = tourHtml(tour, st.eve, seat.key) + (tour.done ? '' : '<p class="status">Gleich geht es weiter. Das Haupthandy startet das nächste Spiel.</p>');
 
     }
 
-    html += eveBox(st.eve, seat.key);
-    if (PARTY[st.game]) html += '<div class="box"><h2>So geht’s</h2><p class="muted" style="margin:.4rem 0 0">' + esc(PARTY[st.game].how) + '</p></div>';
+    if (!tour || !tour.done) html += eveBox(st.eve, seat.key);
+    if (tour && tour.done) tourCheer(tour, seat.key);
+    else if (PARTY[st.game]) html += '<div class="box"><h2>So geht’s</h2><p class="muted" style="margin:.4rem 0 0">' + esc(PARTY[st.game].how) + '</p></div>';
     else if (st.mode === 'bingo') html += legendHtml(st.legend, st.levels && st.levels[seat.key] === 'adv' ? 'adv' : 'normal');
 
     else if (st.pls && st.pls[seat.key]) html += '<div class="box"><h2>Deine Playlists</h2><p class="muted" style="margin:.4rem 0 0">' + esc(st.pls[seat.key].join(', ')) + '</p></div>';
@@ -10925,13 +11043,15 @@ function tvDraw(r){
 }
 let tvQr = { code:'', svg:'' };
 function tvLobby(st, r){
+  const tour = st.phase === 'lobby' ? tourRead(st.tour) : null;
+  if (tour && tour.done) { tourCheer(tour, null); return '<div class="tvcols"><div>' + tourWin(st.eve, null) + '</div><div>' + eveBox(st.eve, null) + '<div class="box tour">' + tourList(tour) + '</div></div></div>'; }
   if (tvQr.code !== tv.code && window.qrcode) { const q = qrcode(0, 'M'); q.addData(joinUrl(tv.code)); q.make(); tvQr = { code:tv.code, svg:q.createSvgTag({ cellSize:6, margin:0, scalable:true }) }; }
   if (tvQr.code !== tv.code) setTimeout(() => { if (tv.room && window.qrcode) tvDraw(tv.room); }, 600);
   const on = [...onlineSet(r)], names = playerList(r.players).filter(([, x]) => on.includes(nameKey(x.name))).map(([, x]) => x.name);
   return '<div class="tvcols"><div class="tvjoin">' + (tvQr.code === tv.code ? '<div class="qr">' + tvQr.svg + '</div>' : '') + '<p>Raumcode</p><b>' + esc(tv.code) + '</b></div><div>' +
-    '<h1>' + (st.mode === 'solo' && st.phase !== 'lobby' ? 'Gleich geht’s weiter' : 'Macht mit!') + '</h1><p class="muted">Scannt den Code mit der Handykamera.</p>' +
+    (tour ? '<div class="box tour">' + tourList(tour) + '</div>' : '') + (tour && tour.i ? eveBox(st.eve, null) + '</div></div>' : '<h1>' + (st.mode === 'solo' && st.phase !== 'lobby' ? 'Gleich geht’s weiter' : 'Macht mit!') + '</h1><p class="muted">Scannt den Code mit der Handykamera.</p>' +
     '<div class="box"><h2>' + (!names.length ? 'Noch niemand da' : names.length === 1 ? '1 Spieler ist drin' : names.length + ' Spieler sind drin') + '</h2>' + (names.length ? '<div class="tvnames">' + names.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') + '</div>' +
-    '<p class="tvnext">Als Nächstes: <b>' + esc(PARTY[st.game] ? GAME_NAMES[st.game] : 'Musikquiz') + '</b></p>' + eveBox(st.eve, null) + '</div></div>';
+    '<p class="tvnext">Als Nächstes: <b>' + esc(PARTY[st.game] ? GAME_NAMES[st.game] : 'Musikquiz') + '</b></p>' + eveBox(st.eve, null) + '</div></div>');
 }
 function tvMusic(st, r){
   if (st.phase === 'loading' && st.intro) return introHtml(st.intro);
@@ -11074,6 +11194,7 @@ function backupSheet(msg, bad){
   $('#peek').hidden = false;
 }
 const HUB_ICONS = {
+  cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v4M8.500 20h7"/></svg>',
   backup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 10.500l4 4 4-4M4 16v4h16v-4"/></svg>',
   together:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8.5" r="3.5"/><path d="M2 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><circle cx="17" cy="9.5" r="2.8"/><path d="M16.8 19H22c0-3-2-5-5-5-.6 0-1.2.1-1.7.3 1 1.2 1.5 2.8 1.5 4.700z"/></svg>',
     tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>',
@@ -11106,6 +11227,8 @@ function renderHub(){
     const si = savedParty(g);
     if (si) now.push({ name:'Weiterspielen', desc:GAME_NAMES[g] + ', ' + roundText({ ...si, game:g }), icon:HUB_ICONS.play, color:'#5B3FD1', open:() => partyResume(g) });
   }
+  const tour = tourGet();
+  if (tour && !now.length) now.push({ name:tour.done ? 'Siegerehrung' : 'Turnier fortsetzen', desc:tour.done ? 'Das Turnier ist zu Ende' : 'Spiel ' + (tour.i + 1) + ' von ' + tour.list.length + ', ' + GAME_NAMES[tour.list[tour.i]], icon:HUB_ICONS.cup, color:'#B25C00', open:openLobby });
   const top = el('div', 'box hubroom'), n = room.code ? onlineKeys().size : 0, head = el('div');
   head.append(txt('h2', '', room.code ? 'Warteraum ' + room.code : 'Zusammen spielen'), txt('p', 'muted small', !room.code ? 'Einmal beitreten, dann alle Spiele spielen.' : !n ? 'Noch niemand da' : n === 1 ? '1 Spieler ist drin' : n + ' Spieler sind drin'));
   const btn = (label, cls, fn, id) => { const b = txt('button', 'btn ' + cls, label); b.type = 'button'; b.id = id; b.onclick = fn; return b; }, row = el('div', 'hubbtns');
@@ -11120,7 +11243,8 @@ function renderHub(){
     c.type = 'button'; c.onclick = g.open; grid.append(c);
   }
   box.append(grid);
-  list('', [{ name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } },
+  list('', [{ name:'Turnier', desc:'Mehrere Spiele, ein Sieger', icon:HUB_ICONS.cup, color:'#B25C00', open:() => { if (tourGet()) openLobby(); else { tourPick = null; tourSheet(); } } },
+    { name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } },
     { name:'Sicherung', desc:'Eigene Inhalte sichern und übertragen', icon:HUB_ICONS.backup, color:'#3A7D22', open:() => backupSheet() }]);
 }
 function openHub(){
