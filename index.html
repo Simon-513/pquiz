@@ -121,32 +121,92 @@ textarea.field{min-height:5rem;resize:vertical}
 
 /* Startseite mit allen Spielen */
 .backrow{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:36px}
-.gcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:270px;margin-top:.6rem;padding:0;border:0;border-radius:26px;overflow:hidden;text-align:left;color:#fff;
-  background:linear-gradient(160deg,#FF5C7A,#D30F45 48%,#7A0A3A);transition:transform .2s var(--ease)}
+.hubroom .hubbtns{display:flex;gap:.6rem;margin-top:.8rem}
+.hubroom p{margin:.15rem 0 0}
+.hubroom .btn{flex:1;padding-left:.6rem;padding-right:.6rem}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(min-width:700px){main:has(#hub:not([hidden])){max-width:46rem}.ggrid{grid-template-columns:repeat(4,1fr)}}
+.gcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:148px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;transition:transform .2s var(--ease)}
 .gcard:active{transform:scale(.98)}
-.gcard .record{inset:auto;right:-46px;top:-58px;width:250px;height:250px}
+.gcard .gfoot{position:relative;min-height:64px;padding:.6rem .85rem .7rem}
+.gcard .gfoot b{display:block;font-size:1.0625rem;font-weight:700;letter-spacing:-.012em;line-height:1.25}
+.gcard .gfoot span{display:block;font-size:.875rem;line-height:1.3}
+.gcard.gmusic{grid-column:1/-1;min-height:132px;background:linear-gradient(160deg,#FF5C7A,#D30F45 48%,#7A0A3A)}
+.gcard.gmusic .gfoot{background:rgba(60,4,28,.62)}
+.gcard .record{inset:auto;right:-20px;top:-46px;width:190px;height:190px}
 .gcard .record i{position:absolute;inset:34%;border-radius:50%;background:#FFD23D;display:grid;place-items:center}
 .gcard .record i::after{content:"";width:15%;height:15%;border-radius:50%;background:#15081b}
-.gcard .gfoot{position:relative;display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;background:rgba(60,4,28,.62)}
-.gcard .gt{flex:1;min-width:0}
-.gcard .gt b{display:block;font-size:1.375rem;font-weight:700;letter-spacing:-.018em;line-height:1.2}
-.gcard .gt span{display:block;font-size:.9rem;line-height:1.35;margin-top:.1rem}
-.gcard .gopen{flex:none;border-radius:999px;padding:.45rem 1.05rem;font-weight:600;font-size:.95rem;background:#fff;color:#B00A38}
-.gcard{min-height:220px}
-.gcard+.gcard{margin-top:1rem}
 .gcard.gimp{background:linear-gradient(160deg,#6B57F5,#3A24A8 55%,#1D1060)}
-.gcard.gimp .gfoot{background:rgba(20,10,66,.72)}
-.gcard.gimp .gopen{color:#3A24A8}
+.gcard.gimp .gfoot{background:rgba(20,10,66,.8)}
 .gcard.ggue{background:linear-gradient(160deg,#0E9C8A,#0A5F5C 55%,#063A3C)}
-.gcard.ggue .gfoot{background:rgba(2,38,40,.74)}
-.gcard.ggue .gopen{color:#0A5F5C}
+.gcard.ggue .gfoot{background:rgba(2,38,40,.8)}
 .gcard.gslf{background:linear-gradient(160deg,#F58A1F,#B84A06 55%,#6B2600)}
-.gcard.gslf .gfoot{background:rgba(66,22,0,.78)}
-.gcard.gslf .gopen{color:#9A3A00}
+.gcard.gslf .gfoot{background:rgba(66,22,0,.84)}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
-.gcard.gboard .gfoot{background:rgba(5,14,44,.84)}
-.gcard.gboard .gopen{color:#17408F}
-.gcard .gart{position:absolute;left:0;right:0;top:0;width:100%;height:auto}
+.gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
+.gcard .gart{position:absolute;left:50%;top:0;height:140px;width:auto;transform:translateX(-50%)}
+/* Spielmenüs: Startknopf immer sichtbar, Kategorien und Punkte zum Aufklappen */
+.gobar{position:sticky;bottom:0;z-index:7;margin:auto -1rem -2rem;padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.gobar .btn{width:100%}
+.fold{border-top:1px solid var(--line);margin-top:.2rem}
+.fold summary,.foot summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:48px;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker,.foot summary::-webkit-details-marker{display:none}
+.fold summary::after,.foot summary::after{content:"›";font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .2s var(--ease)}
+.fold[open] summary::after,.foot[open] summary::after{transform:rotate(90deg)}
+.fold summary span{margin-left:auto;color:var(--muted);font-size:.95rem}
+.fold .plchips{padding-bottom:.6rem}
+.foot{margin:.8rem 0 1rem;padding:0 1.05rem;border-radius:22px;background:var(--surface)}
+.foot p{margin:0 0 1rem}
+/* Fernseher */
+html.tv body{font-size:1.06rem}
+html.tv{font-size:calc(clamp(13px,min(1.55vw,2.7vh),44px)*var(--tvk,1))}
+html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
+.tvbar{display:flex;align-items:center;gap:1rem;color:var(--muted)}
+.tvbar b{flex:1;color:var(--text)}
+#tvBody{display:flex;flex-direction:column;flex:1}
+#tvBody button{pointer-events:none}
+#tvBody>.iplay{width:100%;max-width:46rem;margin:auto}
+#tvBody>.iplay:has(.qgrid),#tvBody>.iplay:has(.sres){max-width:none}
+#tvBody>.iplay:has(.sres){display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;align-items:start}
+#tvBody .sres{margin:0}
+#tvBody .shead,#tvBody .iplay:has(.sres)>.rank{grid-column:1/-1}
+#tvBody>.iplay:has(.sres)>.rank{display:grid;grid-template-columns:repeat(4,1fr);gap:0 2rem;margin:0}
+#tvBody .iplay:has(.sres)>.rank h2{grid-column:1/-1}
+#tvBody .iplay:has(.sres)>.rank .rrow{border-top:0;padding:.25rem 0;min-height:0}
+#tvBody .sres{padding:.7rem 1rem}
+#tvBody .sres .sword{min-height:0;padding:.35rem 0}
+#tvBody .sres .sword span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .7rem}
+#tvBody .sres .sword b{font-size:1.2rem}
+/* Frage und Lösung links, Geschehen rechts */
+#tvBody>.iplay:has(.bcard),#tvBody>.iplay:has(.iword){max-width:none;display:grid;grid-template-columns:1.35fr 1fr;gap:0 2.5rem;align-content:center;align-items:center}
+#tvBody .iplay:has(.bcard)>*{grid-column:2}
+#tvBody .iplay:has(.bcard)>.bcard{grid-column:1;grid-row:1/span 6}
+#tvBody .iplay:has(.bcard)>.bbar{grid-column:1/-1;margin-top:1.6rem}
+#tvBody .bcard p b{font-size:2.2rem}
+#tvBody .iplay:has(.iword)>*{grid-column:1}
+#tvBody .iplay:has(.iword)>.gq,#tvBody .iplay:has(.iword)>.who{grid-column:1/-1}
+#tvBody .iplay:has(.iword)>.rank{grid-column:2;grid-row:2/span 3;align-self:start;margin-top:1rem}
+#tvBody .bcat button{min-height:3.6rem;font-size:1.7rem}
+#tvBody .qgrid h3{font-size:1.15rem}
+#tvBody .qgrid{gap:.8rem}
+#tvBody .bcat>div{gap:.7rem}
+#tvBody .bcard h2{font-size:2.3rem}
+#tvBody .bpic svg{height:34vh}
+#tvBody .bpic.e{font-size:5rem}
+#tvBody .bbar b{font-size:1.5rem}
+#tvBody .bbar span{font-size:1.05rem}
+.tvcols{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;width:100%;max-width:74rem;margin:auto}
+.tvjoin{text-align:center}
+.tvjoin .qr{width:min(100%,22rem);margin:0 auto 1rem}
+.tvjoin p{margin:0;color:var(--muted)}
+.tvjoin b{font-family:var(--head);font-size:4.5rem;line-height:1.1;letter-spacing:.12em;margin-right:-.12em}
+.tvnames{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
+.tvnames span{padding:.4rem 1rem;border-radius:99px;background:var(--fill);font-weight:600}
+.tvnext{margin:1rem 0 0}
+.tvclock{min-height:4rem;margin:.4rem 0;text-align:center;font-family:var(--head);font-size:3.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tvyears{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1rem}
+.tvyears span{padding:.35rem .8rem;border-radius:10px;background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
+.rank i.ok{color:var(--ok);font-style:normal}.rank i.bad{color:var(--bad);font-style:normal}
 .hubhead{margin:1.7rem 0 .55rem;padding:0 .2rem}
 .glist{background:var(--surface);border-radius:22px;overflow:hidden}
 .grow{position:relative;display:flex;align-items:center;gap:.85rem;width:100%;min-height:60px;padding:.6rem 1rem;border:0;background:none;text-align:left}
@@ -1096,18 +1156,12 @@ ol.steps li{margin:.25rem 0}
 
   <div class="topbar"><button class="nav" id="homeBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiele</button><button class="nav" id="logoutBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3H4v10h5M7 8h7M11.5 5.5 14 8l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Abmelden</button></div>
   <h1>Musikquiz</h1>
+  <button class="btn secondary" id="resumeBtn" hidden style="margin-top:.6rem"></button>
+  <button class="link" id="dropResume" type="button" hidden style="align-self:center">Gespeichertes Spiel verwerfen</button>
 
   <div class="box" id="roomBox"></div>
 
   <div class="box" id="hostBox"></div>
-
-  <button class="box musicbtn" id="toMusic" type="button">
-
-    <span class="boxhead" style="margin:0"><h2>Musik</h2><span class="nav sm">Ändern</span></span>
-
-    <span class="mstats" id="musicInfo"></span>
-
-  </button>
 
   <div class="box">
 
@@ -1117,18 +1171,16 @@ ol.steps li{margin:.25rem 0}
 
   </div>
 
+  <button class="box musicbtn" id="toMusic" type="button">
+
+    <span class="boxhead" style="margin:0"><h2>Musik</h2><span class="nav sm">Ändern</span></span>
+
+    <span class="mstats" id="musicInfo"></span>
+
+  </button>
+
   <div class="box" id="rulesBox"></div>
-
-  <div class="startarea">
-
-    <button class="btn secondary" id="resumeBtn" hidden></button>
-
-    <button class="link" id="dropResume" type="button" hidden style="justify-self:center;margin-top:-.3rem">Gespeichertes Spiel verwerfen</button>
-
-    <button class="btn primary" id="goBtn">Spiel starten</button>
-
-  </div>
-
+  <div class="gobar"><button class="btn primary" id="goBtn">Spiel starten</button></div>
 </section>
 
 
@@ -1355,15 +1407,13 @@ ol.steps li{margin:.25rem 0}
 <section class="screen" id="pmenu" hidden>
   <div class="topbar"><button class="nav" id="pmBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiele</button></div>
   <h1 id="pmTitle"></h1>
-  <p class="muted" id="pmText"></p>
+    <p class="muted" id="pmText"></p>
+  <button class="btn secondary" id="pmResume" type="button" hidden style="margin-top:.6rem"></button>
+  <button class="link" id="pmDrop" type="button" hidden style="align-self:center">Gespeichertes Spiel verwerfen</button>
   <div id="pmShared"></div>
   <div class="box" id="pmRules"></div>
-  <p class="muted small" id="pmFoot" style="margin:.8rem .2rem 0"></p>
-  <div class="startarea">
-    <button class="btn secondary" id="pmResume" type="button" hidden></button>
-    <button class="link" id="pmDrop" type="button" hidden style="justify-self:center;margin-top:-.3rem">Gespeichertes Spiel verwerfen</button>
-    <button class="btn primary" id="pmGo" type="button"></button>
-  </div>
+  <details class="foot"><summary>Punkte und Hinweise</summary><p class="muted small" id="pmFoot"></p></details>
+  <div class="gobar"><button class="btn primary" id="pmGo" type="button"></button></div>
 </section>
 <!-- Imposter, Schätzfragen: Haupthandy in der Mitte -->
 <section class="screen" id="igame" hidden>
@@ -1407,6 +1457,7 @@ ol.steps li{margin:.25rem 0}
 
     <button class="btn secondary" id="lobbySettings">Musik, Modus und Regeln einstellen</button>
 
+        <button class="btn secondary" id="lobbyTv" type="button">Auf dem Fernseher zeigen</button>
     <button class="link" id="closeRoom" style="justify-self:center">Warteraum schließen</button>
 
   </div>
@@ -1458,6 +1509,30 @@ ol.steps li{margin:.25rem 0}
 
 
 
+<!-- Fernseher-Ansicht: nur zuschauen -->
+<section class="screen" id="tvjoin" hidden>
+  <div class="backrow"><button class="nav" id="tvBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button></div>
+  <h1>Auf dem Fernseher</h1>
+  <p class="muted">Zeigt Board, Bilder und Punkte groß an, ohne Lösungen. Das Gerät schaut nur zu und zählt nicht als Spieler.</p>
+  <div class="box" id="tvHost" hidden>
+    <ol class="steps">
+      <li>Öffne auf dem Laptop oder im Browser des Fernsehers <b id="tvAddr"></b></li>
+      <li>Tippe dort auf <b>Auf dem Fernseher zeigen</b>.</li>
+      <li>Gib den Raumcode <b id="tvCodeShow"></b> ein.</li>
+    </ol>
+    <button class="btn secondary" id="tvLink" type="button" style="margin-top:.8rem">Link kopieren</button>
+  </div>
+  <div class="box stack" id="tvGuest">
+    <label for="tvCode"><strong>Raumcode vom Haupthandy</strong></label>
+    <input class="field codefield" id="tvCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="err" id="tvErr" aria-live="polite"></p>
+    <button class="btn primary" id="tvGo" type="button">Anzeigen</button>
+  </div>
+</section>
+<section class="screen" id="tv" hidden>
+  <div class="tvbar"><b id="tvInfo"></b><span id="tvRoom"></span><button class="nav sm" id="tvFull" type="button">Vollbild</button><button class="nav sm" id="tvEnd" type="button">Beenden</button></div>
+  <div id="tvBody"></div>
+</section>
 <!-- Beitreten (Spielerhandy) -->
 
 <section class="screen" id="pjoin" hidden>
@@ -3995,7 +4070,7 @@ const running = () => !!(M && M.phase !== 'over');
 function openHome(){
   setGame('music');
   show('home');
-  $('#home .topbar').nextElementSibling.after($('#roomBox'), $('#hostBox'));
+  $('#dropResume').after($('#roomBox'), $('#hostBox'));
 
   if (!playlists.length) loadPlaylists();
 
@@ -4192,12 +4267,9 @@ function renderRoomBox(){
 
   if (!room.code) {
 
-    box.innerHTML = '<div class="boxhead"><h2>Warteraum</h2></div><p class="muted small" style="margin:0 0 .7rem">Öffne den Warteraum schon jetzt. Die Mitspieler können beitreten, während du alles einstellst. Der Raum gilt für alle Spiele.</p>';
-
-    const b = txt('button', 'btn secondary', roomOpening ? 'Warteraum wird geöffnet …' : 'Warteraum öffnen'); b.type = 'button'; b.id = 'roomOpen'; b.disabled = roomOpening;
-
-    b.onclick = openLobby; box.append(b);
-
+    box.innerHTML = '<div class="boxhead" style="margin:0"><h2>Warteraum</h2></div>';
+    const b = txt('button', 'nav sm', roomOpening ? 'Wird geöffnet …' : 'Öffnen'); b.type = 'button'; b.id = 'roomOpen'; b.disabled = roomOpening; b.setAttribute('aria-label', 'Warteraum öffnen');
+    b.onclick = openLobby; box.firstChild.append(b);
     return;
 
   }
@@ -4377,6 +4449,7 @@ const partyName = k => (I.pl[k] && I.pl[k].name) || '';
 const partyHere = () => new Set(playerList(room.players).map(([, p]) => nameKey(p.name)));
 
 function openParty(g){ setGame(g); show('pmenu'); renderPartyMenu(); }
+let catsOpen = '';
 function renderPartyMenu(){
   const g = curGame(), p = PARTY[g];
   if (!p) return;
@@ -4392,8 +4465,9 @@ function renderPartyMenu(){
     for (const [v, t] of opts) { const b = txt('button', r[key] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(r[key] === v)); b.onclick = () => setRule(key, v); seg.append(b); }
     row.append(txt('span', '', label), seg); box.append(row);
   });
-  const row = el('div', 'row2 col'), chips = el('div', 'plchips');
-  const cats = catsOf(g);
+    const cats = catsOf(g), picked = pickedCats(g, r).length, fold = el('details', 'fold'), chips = el('div', 'plchips'), sum = txt('summary', '', 'Kategorien');
+  sum.append(txt('span', '', picked === cats.length ? 'alle ' + cats.length : picked + ' von ' + cats.length));
+  fold.open = catsOpen === g; fold.ontoggle = () => { if (fold.isConnected) catsOpen = fold.open ? g : ''; };
   for (const c of cats) {
     const on = !r.off.includes(c), b = txt('button', 'plchip' + (on ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
     b.onclick = () => {
@@ -4403,7 +4477,7 @@ function renderPartyMenu(){
     };
     chips.append(b);
   }
-  row.append(txt('span', '', 'Kategorien'), chips); box.append(row);
+    fold.append(sum, chips); box.append(fold);
   const own = ownOf(g).length, ob = txt('button', 'btn secondary', OWN_UI[g].title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
   ob.onclick = () => ownSheet(g); box.append(ob);
   const s = savedParty(g), n = room.code ? onlineKeys().size : 0;
@@ -5880,7 +5954,7 @@ function boardState(){
 }
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE'), plainPts = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE');
 function boardHtml(st, me){
-  const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '';
+  const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '', host = !me && !tv.code;
   const dot = t => '<i class="tdot" style="background:' + TEAM_COLORS[t.c] + '"></i>';
   const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s);
   if (st.phase === 'over') {
@@ -5895,14 +5969,14 @@ function boardHtml(st, me){
   const hot = st.phase === 'pick' ? st.turn : st.phase === 'answer' ? st.by : null;
   const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + plainPts(t.s) + '</b></div>').join('') + '</div>';
   if (st.phase === 'pick') {
-    const mine = my === st.turn, can = mine || !me, dbl = st.round > 1;
+    const mine = my === st.turn, can = mine || host, dbl = st.round > 1;
     return whoHtml('Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : ''), mine && st.solo ? 'Du bist dran' : tn(st.turn), mine ? (st.solo ? 'Wähle ein Feld' : 'Euer Team wählt ein Feld') : 'wählt ein Feld') + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + bar +
       '<div class="qgrid">' + JSON.parse(st.board).map((c, i) => '<div class="bcat"><h3>' + esc(c.c) + '</h3><div>' + BOARD_VALS.map((v, r) => '<button type="button" data-act="field" data-v="' + i + ',' + r + '"' + (c.d[r] || !can ? ' disabled' : '') + ' class="' + (c.d[r] ? 'gone' : '') + '" aria-label="' + esc(c.c) + ', ' + v * st.round + ' Punkte' + (c.d[r] ? ', weg' : '') + '">' + v * st.round + '</button>').join('') + '</div></div>').join('') + '</div>';
   }
-  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : !me && st.mod ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
+  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' && !tv.code ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : host && st.mod && I ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
   const clock = st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '';
   const tries = marks.length ? '<div class="box done">' + marks.map((m, i) => {
-    const can = st.phase === 'result' && (me ? !st.mod && my !== m.t : true), on = me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
+    const can = st.phase === 'result' && (me ? !st.mod && my !== m.t : host), on = me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
     const sub = (m.void ? 'zählt nicht mehr' : m.ok ? 'richtig' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
     return '<' + tag + (can ? ' type="button" data-act="flip" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b>' + dot(teams[m.t]) + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.pts > 0 ? 'ok' : m.pts < 0 ? 'bad' : '') + '">' + signed(m.pts) + '</i></' + tag + '>';
   }).join('') + '</div>' : '';
@@ -5918,7 +5992,7 @@ function boardHtml(st, me){
       : whoHtml('Falsch', 'Wer buzzert?', me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.')) + clock + tries + bar;
   }
   const go = my !== null && my === st.next;
-  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (!me ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (host ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
     (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(st.next)) + ' macht weiter …</p>' : '') + bar;
 }
 function boardFlips(st){
@@ -6841,9 +6915,9 @@ function renderHostBox(){
 
   box.append(Object.assign(txt('p', 'muted small', on
 
-    ? 'Dieses Handy steuert das Spiel und du spielst ganz normal mit. Weiter geht es, wenn alle an ihrem eigenen Handy fertig sind.'
+    ? 'Du steuerst das Spiel und spielst selbst mit.'
 
-    : 'Das Haupthandy liegt für alle sichtbar in der Mitte. Von hier aus lässt sich das Spiel steuern und weiterklicken.'), { style:'margin:.6rem 0 0' }));
+    : 'Alle schauen drauf, hier wird weitergeklickt.'), { style:'margin:.6rem 0 0' }));
 
 }
 
@@ -10014,28 +10088,118 @@ function handleError(e, retry){
 
 /* ---------- Start ---------- */
 
+/* ---------- Fernseher-Ansicht ----------
+   Ein weiteres Gerät schaut nur zu: Es liest den Raum mit, tritt aber nicht bei und schickt nichts. Lösungen für den Spielleiter kommen hier nie an.
+   Geöffnet wird sie über die Startseite oder mit ?tv=CODE in der Adresse. So bleibt sie auch nach dem Neuladen stehen. */
+const tv = { code:null, unsub:null, tick:null, room:null };
+let tvFrom = 'hub';
+const tvUrl = code => redirectUri() + '?tv=' + code;
+function openTvJoin(code){
+  show('tvjoin'); $('#tvErr').textContent = '';
+  const host = !!room.code && !code;
+  $('#tvHost').hidden = !host; $('#tvGuest').hidden = host;
+  if (host) { $('#tvAddr').textContent = redirectUri().replace(/^https?:\/\//, ''); $('#tvCodeShow').textContent = room.code; return; }
+  $('#tvCode').value = cleanCode(code || ''); $('#tvCode').focus();
+}
+async function tvOpen(code){
+  code = cleanCode(code);
+  if (code.length !== 4) { openTvJoin(code || ' '); $('#tvErr').textContent = 'Der Raumcode hat 4 Zeichen.'; return; }
+  $('#tvGo').disabled = true;
+  try {
+    await FB.start();
+    if (await FB.get('rooms/' + code + '/host') === null) { openTvJoin(code); $('#tvErr').textContent = 'Diesen Warteraum gibt es nicht. Prüf den Code.'; return; }
+    tvStop();
+    tv.code = code; tv.room = null;
+    history.replaceState(null, '', location.pathname + '?tv=' + code);
+    document.documentElement.classList.add('tv');
+    show('tv'); setHtml($('#tvBody'), '<p class="status">Verbinde …</p>');
+    $('#tvFull').hidden = !document.documentElement.requestFullscreen;
+    tv.unsub = FB.on('rooms/' + code, tvDraw, () => tvDraw(null));
+    tv.tick = setInterval(tvTick, 200);
+  } catch (e) { openTvJoin(code); $('#tvErr').textContent = fbFail(e); }
+  finally { $('#tvGo').disabled = false; }
+}
+function tvStop(){
+  if (tv.unsub) tv.unsub();
+  clearInterval(tv.tick);
+  Object.assign(tv, { code:null, unsub:null, tick:null, room:null });
+  document.documentElement.classList.remove('tv'); document.documentElement.style.removeProperty('--tvk');
+}
+function tvClose(){
+  tvStop(); $('#tvBody').innerHTML = ''; delete $('#tvBody').dataset.html;
+  history.replaceState(null, '', location.pathname);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  openHub();
+}
+function tvDraw(r){
+  if (!tv.code) return;
+  tv.room = r;
+  const body = $('#tvBody'), info = $('#tvInfo');
+  $('#tvRoom').textContent = 'Raum ' + tv.code;
+  if (!r || !r.host) { info.textContent = ''; setHtml(body, whoHtml('Raum ' + tv.code, 'Geschlossen', 'Der Warteraum ist nicht mehr offen.')); tvFit(); return; }
+  const st = r.state || { phase:'lobby' }, p = PARTY[st.game], live = st.phase && st.phase !== 'lobby' && st.mode !== 'solo';
+  st.pl = st.pl || {};
+  info.textContent = !live ? '' : p ? GAME_NAMES[st.game] : 'Musikquiz, ' + modeName(st.mode);
+  const before = body.dataset.html;
+  if (live && p) { setHtml(body, '<div class="iplay">' + p.html(st, null) + '</div>'); if (p.after) p.after(st, null); partyCheer(st, null); }
+  else if (live) { setHtml(body, tvMusic(st, r)); if (st.phase === 'over' && (st.winners || []).length) celebrate(tv.code + '|' + st.round + '|' + st.winners.join(',')); }
+  else setHtml(body, tvLobby(st, r));
+  if (before !== body.dataset.html) tvFit();
+  tvTick();
+}
+let tvQr = { code:'', svg:'' };
+function tvLobby(st, r){
+  if (tvQr.code !== tv.code && window.qrcode) { const q = qrcode(0, 'M'); q.addData(joinUrl(tv.code)); q.make(); tvQr = { code:tv.code, svg:q.createSvgTag({ cellSize:6, margin:0, scalable:true }) }; }
+  if (tvQr.code !== tv.code) setTimeout(() => { if (tv.room && window.qrcode) tvDraw(tv.room); }, 600);
+  const on = [...onlineSet(r)], names = playerList(r.players).filter(([, x]) => on.includes(nameKey(x.name))).map(([, x]) => x.name);
+  return '<div class="tvcols"><div class="tvjoin">' + (tvQr.code === tv.code ? '<div class="qr">' + tvQr.svg + '</div>' : '') + '<p>Raumcode</p><b>' + esc(tv.code) + '</b></div><div>' +
+    '<h1>' + (st.mode === 'solo' && st.phase !== 'lobby' ? 'Gleich geht’s weiter' : 'Macht mit!') + '</h1><p class="muted">Scannt den Code mit der Handykamera.</p>' +
+    '<div class="box"><h2>' + (!names.length ? 'Noch niemand da' : names.length === 1 ? '1 Spieler ist drin' : names.length + ' Spieler sind drin') + '</h2>' + (names.length ? '<div class="tvnames">' + names.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') + '</div>' +
+    '<p class="tvnext">Als Nächstes: <b>' + esc(PARTY[st.game] ? GAME_NAMES[st.game] : 'Musikquiz') + '</b></p>' + eveBox(st.eve, null) + '</div></div>';
+}
+function tvMusic(st, r){
+  if (st.phase === 'loading' && st.intro) return introHtml(st.intro);
+  const name = k => (st.pl[k] && st.pl[k].name) || '', shown = !!(st.cards && st.cards.length), over = st.phase === 'over', turns = st.mode === 'turns';
+  const here = new Set(playerList(r.players).map(([, x]) => nameKey(x.name)));
+  const rank = standings(st.pl, st.order, st.mode, st.win, over ? st.winners : []).filter(x => here.has(x.k));
+  const mark = k => { const x = st.pl[k].result; return !shown || over || (turns && k !== (st.phase === 'ready' ? st.lastTurn : st.turn)) ? '' : x === 'right' ? ' <i class="ok">✓</i>' : x === 'wrong' ? ' <i class="bad">✗</i>' : ''; };
+  const table = '<div class="box rank"><h2>' + (over ? 'Endstand' : 'Spielstand') + '</h2>' + rank.map(x => '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(name(x.k)) + mark(x.k) + '</span><span class="rs">' + esc(scoreText(st.pl[x.k], st.mode, st.win, st.target)) + '</span></div>').join('') + '</div>';
+  if (over) return '<div class="tvcols"><div>' + winHtml((st.winners || []).map(name), false, '', winSub(st.mode, st.win, st.target, st.tieWin, st.pl[(st.winners || [])[0]])) + '</div><div>' + table + '</div></div>';
+  const sub = st.paused ? 'Pausiert' : { loading:'Gleich geht’s los', ready:turns ? 'zieht die nächste Karte' : '', playing:turns ? 'hört und ordnet ein' : 'Hört genau hin', placing:turns ? 'ordnet ein' : 'Wo gehört der Song hin?', answering:'Jetzt antworten', stopped:'Zeit um', reveal:turns ? '' : 'Auflösung' }[st.phase] || '';
+  const head = turns && st.turn ? whoHtml('Runde ' + st.round, name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
+  const task = st.mode === 'bingo' && st.tasks && st.color !== null && st.color !== undefined && st.phase !== 'ready' ? bannerHtml(st.color, st.tasks.normal.name, st.tasks.adv && st.tasks.adv.name !== st.tasks.normal.name && Object.values(st.pl).some(x => x.lvl === 'adv') ? 'Fortgeschrittene: ' + st.tasks.adv.name : '') : '';
+  const years = turns && st.turn && st.pl[st.turn] ? '<div class="tvyears">' + (st.pl[st.turn].line || []).map(c => '<span>' + esc(c.y) + '</span>').join('') + '</div>' : '';
+  return '<div class="tvcols"><div>' + task + head + '<p class="tvclock"></p>' + (shown ? '<div class="cards' + (st.cards.length > 2 ? ' three' : st.cards.length > 1 ? ' two' : '') + '">' + st.cards.map(c => cardHtml(c, '')).join('') + '</div>' : '') + years + '</div><div>' + table + '</div></div>';
+}
+function tvTick(){
+  const e = document.querySelector('#tvBody .tvclock'), st = tv.room && tv.room.state; if (!e || !st) return;
+  const t = st.timer, left = st.paused ? st.paused.left : t ? Math.max(0, t.end - FB.now()) : 0, s = t || (st.paused && st.paused.kind !== 'none') ? String(Math.ceil(left / 1000)) : '';
+  if (e.textContent !== s) e.textContent = s;
+}
+// Am Fernseher kann niemand scrollen: Passt etwas nicht auf den Bildschirm, wird alles etwas kleiner
+function tvFit(){
+  if (!tv.code) return;
+  const root = document.documentElement;
+  for (let k = 1; k > .44; k -= .07) { root.style.setProperty('--tvk', k.toFixed(2)); if (root.scrollHeight <= innerHeight + 1) return; }
+}
+addEventListener('resize', tvFit);
 /* Startseite. Ein neues Spiel kommt als weiterer Eintrag in GAMES dazu: name, desc, art (Bild der Karte), open (öffnet das Spiel)
    und quick (Direktstart-Zeilen darunter, je { name, desc, icon, color, open }). */
 const HUB_ICONS = {
-  turns:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="9" width="5" height="9" rx="1.5" opacity=".6"/><rect x="9.5" y="5" width="5" height="13" rx="1.5"/><rect x="16" y="9" width="5" height="9" rx="1.5" opacity=".6"/></svg>',
   together:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8.5" r="3.5"/><path d="M2 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><circle cx="17" cy="9.5" r="2.8"/><path d="M16.8 19H22c0-3-2-5-5-5-.6 0-1.2.1-1.7.3 1 1.2 1.5 2.8 1.5 4.700z"/></svg>',
-  bingo:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" opacity=".55"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
-  solo:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.500c0-4.3 3.5-7 8-7s8 2.7 8 7z"/></svg>',
+    tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>',
   join:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h8v16h-8M3 12h10M9.5 8.5 13 12l-3.5 3.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.200v13.600c0 .8.9 1.3 1.6.8l10-6.800c.6-.4.6-1.2 0-1.600l-10-6.800C8.9 3.9 8 4.4 8 5.200z"/></svg>'
 };
-const MODE_COLORS = { turns:'#0A6FD6', together:'#7A45D6', bingo:'#B85C00', solo:'#1C7A36' };
 const GAMES = [
-  { name:'Musikquiz', desc:'Songs aus euren Playlists hören, Jahr, Titel und Künstler erraten.', art:'<span class="record"><i></i></span>', open:() => renderHost(),
-    quick:() => Object.entries(MODES).map(([k, m]) => ({ name:m.name, desc:m.desc, icon:HUB_ICONS[k], color:MODE_COLORS[k],
-      open:() => { store.set('rules', { ...rules(), mode:k }); renderHost(); if (!M) pushState(); } })) },
-  { name:'Imposter', desc:'Einer kennt das geheime Wort nicht. Findet ihn, ab 3 Spielern.', cls:'gimp', open:() => openParty('imposter'),
+  { name:'Musikquiz', desc:'Songs aus euren Playlists erraten', art:'<span class="record"><i></i></span>', open:() => renderHost() },
+  { name:'Imposter', desc:'Ab 3 Spielern', cls:'gimp', open:() => openParty('imposter'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => '<g transform="translate(' + (39 + i * 78) + ' 0)" fill="' + (i === 3 ? '#FFD23D' : '#8E7BFF') + '"><circle cx="0" cy="58" r="21"/><path d="M-34 230V150c0-40 14-62 34-62s34 22 34 62v80z"/>' + (i === 3 ? '<path d="M-31 45h62v7h-62zM-18 45c0-20 4-27 18-27s18 7 18 27z" fill="#15102E"/>' : '') + '</g>').join('') + '</svg>' },
-  { name:'Schätzfragen', desc:'Die beste Schätzung holt den Punkt. Ab 2 Spielern.', cls:'ggue', open:() => openParty('guess'),
+  { name:'Schätzfragen', desc:'Ab 2 Spielern', cls:'ggue', open:() => openParty('guess'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#7FE3CF" stroke-width="4" stroke-linecap="round">' + Array.from({ length:27 }, (_, i) => '<path d="M' + (i * 15) + ' 118v-' + (i % 5 ? 14 : 30) + '"/>').join('') + '</g><g transform="translate(255 80) scale(.74)"><path d="M0 0-30-42a37 37 0 1 1 60 0z" fill="#FFD23D"/><circle cx="0" cy="-62" r="13" fill="#0B4A45"/></g>' + [70, 165, 325].map(x => '<circle cx="' + x + '" cy="66" r="11" fill="#fff"/>').join('') + '</svg>' },
-  { name:'Stadt, Land, Fluss', desc:'Alle schreiben, bis jemand stoppt. Ab 2 Spielern.', cls:'gslf', open:() => openParty('slf'),
+  { name:'Stadt, Land, Fluss', desc:'Ab 2 Spielern', cls:'gslf', open:() => openParty('slf'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['S', 95, 62, -9], ['L', 195, 56, 4], ['F', 295, 64, -4]].map(([l, x, y, r]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-39" y="-39" width="78" height="78" rx="18" fill="' + (l === 'L' ? '#FFD23D' : '#fff') + '"/><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#7A2E00" font-family="-apple-system,system-ui,sans-serif">' + l + '</text></g>').join('') + '</svg>' },
-  { name:'Quizboard', desc:'Feld wählen, antworten, buzzern. Auch in Teams.', cls:'gboard', open:() => openParty('board'),
+  { name:'Quizboard', desc:'Solo oder im Team', cls:'gboard', open:() => openParty('board'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' }
 ];;;
 function hubRow(o){
@@ -10044,21 +10208,28 @@ function hubRow(o){
 }
 function renderHub(){
   const box = $('#hubBody'), saved = savedMatch(); box.innerHTML = '';
-  const list = (title, rows) => { const l = el('div', 'glist'); l.append(...rows.map(hubRow)); if (title) box.append(txt('h2', 'hubhead', title)); else l.style.margin = '.6rem 0 1rem'; box.append(l); };
+  const list = (title, rows) => { const l = el('div', 'glist'); l.append(...rows.map(hubRow)); if (title) box.append(txt('h2', 'hubhead', title)); else l.style.margin = '.9rem 0 0'; box.append(l); };
   const now = [];
   if (saved && store.get('token', null)) now.push({ name:'Weiterspielen', desc:'Musikquiz, ' + MODES[saved.mode].name + ', Runde ' + saved.round, icon:HUB_ICONS.play, color:'#DB1549', open:() => { renderHost(); resumeMatch(); } });
   for (const g of Object.keys(PARTY)) {
     const si = savedParty(g);
     if (si) now.push({ name:'Weiterspielen', desc:GAME_NAMES[g] + ', ' + roundText({ ...si, game:g }), icon:HUB_ICONS.play, color:'#5B3FD1', open:() => partyResume(g) });
   }
-  if (room.code) { const n = onlineKeys().size; now.push({ name:'Warteraum ' + room.code, desc:!n ? 'Noch niemand da' : n === 1 ? '1 Spieler wartet' : n + ' Spieler warten', icon:HUB_ICONS.together, color:'#7A45D6', open:openLobby }); }
+  const top = el('div', 'box hubroom'), n = room.code ? onlineKeys().size : 0, head = el('div');
+  head.append(txt('h2', '', room.code ? 'Warteraum ' + room.code : 'Zusammen spielen'), txt('p', 'muted small', !room.code ? 'Einmal beitreten, dann alle Spiele spielen.' : !n ? 'Noch niemand da' : n === 1 ? '1 Spieler ist drin' : n + ' Spieler sind drin'));
+  const btn = (label, cls, fn, id) => { const b = txt('button', 'btn ' + cls, label); b.type = 'button'; b.id = id; b.onclick = fn; return b; }, row = el('div', 'hubbtns');
+  if (room.code) row.append(btn('Zum Warteraum', 'primary', openLobby, 'hubRoom'));
+  else row.append(btn('Raum öffnen', 'primary', openLobby, 'hubRoom'), btn('Beitreten', 'secondary', () => openJoin(''), 'hubJoin'));
+  top.append(head, row); box.append(top);
   if (now.length) list('', now);
+  box.append(txt('h2', 'hubhead', 'Spiel auswählen'));
+  const grid = el('div', 'ggrid');
   for (const g of GAMES) {
-    const c = el('button', 'gcard' + (g.cls ? ' ' + g.cls : ''), g.art + '<span class="gfoot"><span class="gt"><b>' + esc(g.name) + '</b><span>' + esc(g.desc) + '</span></span><span class="gopen">Öffnen</span></span>');
-    c.type = 'button'; c.onclick = g.open; box.append(c);
+    const c = el('button', 'gcard ' + (g.cls || 'gmusic'), g.art + '<span class="gfoot"><b>' + esc(g.name) + '</b><span>' + esc(g.desc) + '</span></span>');
+    c.type = 'button'; c.onclick = g.open; grid.append(c);
   }
-  for (const g of GAMES) if (g.quick) list(g.name + ': Spielmodi', g.quick());
-  list('Warteraum', [...(room.code ? [] : [{ name:'Warteraum öffnen', desc:'Einmal beitreten, dann alle Spiele zusammen spielen', icon:HUB_ICONS.together, color:'#7A45D6', open:openLobby }]), { name:'Raum beitreten', desc:'Mit dem Raumcode vom Haupthandy, ohne Spotify', icon:HUB_ICONS.join, color:'#0A6FD6', open:() => openJoin('') }]);
+  box.append(grid);
+  list('', [{ name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } }]);
 }
 function openHub(){
   show('hub'); renderHub();
@@ -10068,6 +10239,7 @@ function openHub(){
 }
 function render(){
   const q = new URLSearchParams(location.search), jc = cleanCode(q.get('join'));
+  if (q.has('tv')) { tvOpen(q.get('tv')); return; }
 
   const saved = store.get('join', null);
 
@@ -10153,6 +10325,13 @@ function wire(){
     if (silentOn) pauseMusic();
     playerQueue.then(() => { store.del('token'); openHub(); });
   };
+    $('#tvBack').onclick = () => { if (tvFrom === 'lobby') openLobby(); else openHub(); };
+  $('#tvGo').onclick = () => tvOpen($('#tvCode').value);
+  $('#tvCode').onkeydown = e => { if (e.key === 'Enter') tvOpen($('#tvCode').value); };
+  $('#tvLink').onclick = async () => { try { await navigator.clipboard.writeText(tvUrl(room.code)); toast('Link kopiert.'); } catch { toast('Bitte die Adresse von Hand eintippen.'); } };
+  $('#tvEnd').onclick = tvClose;
+  $('#tvFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); };
+  $('#lobbyTv').onclick = () => { tvFrom = 'lobby'; openTvJoin(''); };
   $('#homeBack').onclick = $('#setupBack').onclick = openHub;
 
   $('#toMusic').onclick = openSettings;
