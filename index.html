@@ -5264,225 +5264,537 @@ function slfClick(act, v, st, b){
 }
 /* ---------- Quizboard ----------
    Teams oder Einzelne wählen reihum ein Feld. Richtig bringt die Punkte, falsch kostet die Hälfte, danach dürfen die anderen buzzern.
-   Je Kategorie 12 Zeilen: drei Fragen zu 100, drei zu 200, drei zu 300, drei zu 500. Hinter | stehen die gültigen Antworten, mit ; getrennt, die erste wird angezeigt. */
+   Je Kategorie vier gleich große Blöcke: erst die Fragen zu 100, dann zu 200, 300 und 500. Hinter | stehen die gültigen Antworten, mit ; getrennt, die erste wird angezeigt. */
 const BOARD_VALS = [100, 200, 300, 500], BOARD_BUZZ = 12;
 const BOARD_QS = {
   'Geografie':`Wie heißt die Hauptstadt von Spanien?|Madrid
 Auf welchem Kontinent liegt Ägypten?|Afrika
 Welcher große Fluss fließt durch Köln?|Rhein
+Wie heißt die Hauptstadt von Frankreich?|Paris
+Welches Land hat die Form eines Stiefels?|Italien
+In welchem Land steht die Freiheitsstatue?|USA;Vereinigte Staaten;Amerika;Vereinigte Staaten von Amerika
 Wie heißt die Hauptstadt von Australien?|Canberra
 In welchem Land steht die Inkastadt Machu Picchu?|Peru
 Welches ist das größte deutsche Bundesland nach Fläche?|Bayern
+Wie heißt die Hauptstadt von Portugal?|Lissabon
+Wie heißt der höchste Berg Deutschlands?|Zugspitze
+In welchem Land liegt die Stadt Marrakesch?|Marokko
 Wie heißt die Hauptstadt von Kanada?|Ottawa
 In welchem Land liegt der Kilimandscharo?|Tansania
 Wie heißt die größte Insel der Welt?|Grönland
+Wie heißt die Hauptstadt von Neuseeland?|Wellington
+Welcher Fluss fließt durch Paris?|Seine
+Welche Meerenge trennt in Istanbul Europa und Asien?|Bosporus
 Wie heißt der tiefste See der Welt?|Baikalsee;Baikal
 In welchem Land liegt die Stadt Samarkand?|Usbekistan
-Wie heißt die Hauptstadt von Kasachstan?|Astana`,
+Wie heißt die Hauptstadt von Kasachstan?|Astana
+Wie heißt die Hauptstadt der Mongolei?|Ulaanbaatar;Ulan Bator;Ulan-Bator
+Welcher Staat liegt vollständig innerhalb von Südafrika?|Lesotho
+Wie heißt der höchste Berg Südamerikas?|Aconcagua`,
   'Tierreich':`Welches ist das größte Tier der Welt?|Blauwal
 Welches Tier ist das schnellste an Land?|Gepard
 Welches Insekt macht Honig?|Biene;Honigbiene;Bienen
+Welches große graue Tier hat einen Rüssel?|Elefant
+Wie viele Beine hat eine Spinne?|8;acht
+Welches Tier der Savanne hat schwarz-weiße Streifen?|Zebra
 Wie nennt man ein männliches Schwein?|Eber;Keiler
 Welcher Vogel legt seine Eier in fremde Nester?|Kuckuck
 Wie nennt man das Junge einer Ziege?|Zicklein;Kitz;Ziegenkitz
+Wie heißt das Junge eines Pferdes?|Fohlen
+Womit atmen Fische?|Kiemen
+Welches Nagetier baut Dämme?|Biber
 Welcher ist der größte lebende Vogel?|Strauß;Vogel Strauß;Afrikanischer Strauß
 Welches Säugetier kann aktiv fliegen?|Fledermaus;Fledermäuse;Flughund
 Wie heißt die größte Echse der Welt?|Komodowaran;Waran;Komododrache
+Wie viele Herzen hat ein Krake?|3;drei
+Welcher Vogel kann rückwärts fliegen?|Kolibri
+Wie nennt man eine Gruppe von Wölfen?|Rudel;Wolfsrudel
 Wie heißt das Nest eines Eichhörnchens?|Kobel
 Welches Säugetier mit Schnabel legt Eier?|Schnabeltier
-Wie nennt man eine Gruppe von Wildschweinen?|Rotte`,
+Wie nennt man eine Gruppe von Wildschweinen?|Rotte
+Wie heißt das größte Nagetier der Welt?|Capybara;Wasserschwein
+Welches Tier ist der nächste lebende Verwandte der Giraffe?|Okapi
+Wie nennt man ein kastriertes männliches Pferd?|Wallach`,
   'Rund ums Geld':`Mit welcher Währung bezahlt man in den USA?|Dollar;US-Dollar;US Dollar
 Wie viele Cent sind ein Euro?|100;hundert;einhundert
 Welche Farbe hat der 50-Euro-Schein?|Orange
+Mit welcher Währung bezahlt man in Deutschland?|Euro
+Welches Tier ist die klassische Spardose?|Schwein;Sparschwein
+Welcher Euro-Schein hat den kleinsten Wert?|5;fünf;5 Euro;fünf Euro;Fünfer
 Mit welcher Währung bezahlt man in Großbritannien?|Pfund;Britisches Pfund;Pfund Sterling
 Mit welcher Währung bezahlt man in Japan?|Yen
 Mit welcher Währung bezahlt man in der Schweiz?|Franken;Schweizer Franken
+Mit welcher Währung bezahlte man in Deutschland vor dem Euro?|D-Mark;Mark;Deutsche Mark;DM
+Welche Farbe hat der 10-Euro-Schein?|Rot
+Mit welcher Währung bezahlt man in Schweden?|Krone;Kronen;Schwedische Krone;Schwedische Kronen
 Mit welcher Währung bezahlt man in Polen?|Zloty;Złoty
 Welches Tier steht an der Börse für steigende Kurse?|Bulle;Stier
 In welcher Stadt sitzt die Europäische Zentralbank?|Frankfurt;Frankfurt am Main
+In welcher Stadt liegt die Wall Street?|New York;New York City
+Mit welcher Währung bezahlt man in Indien?|Rupie;Rupien;Indische Rupie;Indische Rupien
+Wie heißt der Börsenindex mit den 40 wichtigsten deutschen Firmen?|DAX
 Mit welcher Währung bezahlt man in Thailand?|Baht
 Mit welcher Währung bezahlt man in Ungarn?|Forint
-Mit welcher Währung bezahlt man in Südafrika?|Rand`,
+Mit welcher Währung bezahlt man in Südafrika?|Rand
+Mit welcher Währung bezahlt man in Vietnam?|Dong
+Mit welcher Währung bezahlt man in Israel?|Schekel;Neuer Schekel
+Unter welchem Namen wurde der unbekannte Erfinder des Bitcoin berühmt?|Satoshi Nakamoto;Satoshi;Nakamoto`,
   'Marken und Logos':`Welche Marke hat einen angebissenen Apfel als Logo?|Apple
 Welche Sportmarke ist für ihre drei Streifen bekannt?|Adidas
 Welche Fast-Food-Kette hat ein gelbes M als Logo?|McDonald’s;McDonalds;Mc Donalds;Mäcces
+Welche Sportmarke hat den „Swoosh“ als Logo?|Nike
+Welche Schokolade wirbt mit einer lila Kuh?|Milka
+Von welcher Marke sind die bunten Klemmbausteine aus Dänemark?|Lego
 Welche Automarke hat vier Ringe als Logo?|Audi
 Aus welchem Land kommt IKEA?|Schweden
 Welche Marke „verleiht Flügel“?|Red Bull
+Welche Automarke hat einen dreizackigen Stern als Logo?|Mercedes-Benz;Mercedes;Daimler
+Welche Kaffeekette hat eine Meerjungfrau als Logo?|Starbucks
+Welche Marke „macht Kinder froh und Erwachsene ebenso“?|Haribo
 Welche Marke hat ein schwarzes Pferd auf gelbem Grund?|Ferrari
 Aus welchem Land kommt Samsung?|Südkorea
 Welche Firma brachte den Walkman heraus?|Sony
+Welche Modemarke hat ein Krokodil als Logo?|Lacoste
+Aus welchem Land kommt Nokia?|Finnland
+Welche deutsche Sportmarke hat eine springende Raubkatze als Logo?|Puma
 Wer gründete Amazon?|Jeff Bezos;Bezos
 In welcher Stadt hat Adidas seinen Hauptsitz?|Herzogenaurach
-Wofür steht das W in BMW?|Werke`,
+Wofür steht das W in BMW?|Werke
+In welcher Stadt wurde Haribo gegründet?|Bonn
+Wie heißt der Mutterkonzern von Google?|Alphabet
+In welcher Stadt hat Porsche seinen Hauptsitz?|Stuttgart`,
   'Film und Serie':`Welcher Zauberschüler hat eine blitzförmige Narbe?|Harry Potter;Potter
 Welche Hautfarbe haben die Simpsons?|Gelb
 Wie heißt der kleine Clownfisch, den sein Vater im Meer sucht?|Nemo
+Wie heißt der grüne Oger, der mit einem Esel unterwegs ist?|Shrek
+Was für ein Tier ist King Kong?|Gorilla;Affe;Riesengorilla;Riesenaffe
+In welcher Filmreihe kämpfen Jedi mit Lichtschwertern?|Star Wars;Krieg der Sterne
 In welchem Film lieben sich Jack und Rose auf einem Schiff?|Titanic
 Wie heißt der Schneemann in „Die Eiskönigin“?|Olaf
 Welcher Agent trägt die Nummer 007?|James Bond;Bond
+Wie heißt der Cowboy aus „Toy Story“?|Woody
+In welcher Serie spielen Menschen in grünen Trainingsanzügen um ihr Leben?|Squid Game
+Welcher Film von Steven Spielberg machte 1975 Angst vor dem Baden im Meer?|Der weiße Hai;Weißer Hai;Jaws
 In welcher Stadt kämpft Batman gegen das Verbrechen?|Gotham City;Gotham
 Wer spielte Captain Jack Sparrow?|Johnny Depp;Depp
 Wer ist der Vater von Luke Skywalker?|Darth Vader;Anakin Skywalker;Vader;Anakin
+In welcher Stadt leben die Simpsons?|Springfield
+Wer führte bei „Titanic“ und „Avatar“ Regie?|James Cameron;Cameron
+Wie heißt das Café in „Friends“?|Central Perk
 Wer führte bei „Pulp Fiction“ Regie?|Quentin Tarantino;Tarantino
 Wie heißt „Heisenberg“ aus „Breaking Bad“ wirklich?|Walter White;Walter
-Wie heißt das Hotel in „Shining“?|Overlook Hotel;Overlook`,
+Wie heißt das Hotel in „Shining“?|Overlook Hotel;Overlook
+Wie heißt der Bordcomputer in „2001: Odyssee im Weltraum“?|HAL 9000;HAL
+Welcher südkoreanische Film gewann 2020 den Oscar als bester Film?|Parasite
+In welcher Stadt spielt „Stranger Things“?|Hawkins`,
   'Musik':`Welche Band sang „We Will Rock You“?|Queen
 Wie viele Saiten hat eine normale Gitarre?|6;sechs
 Wer wurde „King of Pop“ genannt?|Michael Jackson;Jackson
+Welches Instrument hat schwarze und weiße Tasten?|Klavier;Piano;Flügel;Keyboard
+Welches Instrument besteht aus Trommeln und Becken?|Schlagzeug;Drums;Drumset
+Von wem ist „Last Christmas“?|Wham!;Wham;George Michael
 Aus welcher Stadt kamen die Beatles?|Liverpool
 Wer singt „Atemlos durch die Nacht“?|Helene Fischer;Fischer
 Aus welchem Land kommt ABBA?|Schweden
+In welcher Band singt Mick Jagger?|The Rolling Stones;Rolling Stones;Stones
+Aus wie vielen Linien besteht ein Notensystem?|5;fünf
+Wer sang „Like a Prayer“?|Madonna
 Wer sang „Rolling in the Deep“?|Adele
 Wie hieß der Sänger von Nirvana?|Kurt Cobain;Cobain
 Welche Sängerin ließ „99 Luftballons“ steigen?|Nena
+Wer sang „Purple Rain“?|Prince
+Welcher Komponist schrieb neun Sinfonien und war am Ende taub?|Ludwig van Beethoven;Beethoven
+Aus welchem Land kommt AC/DC?|Australien
 Wer komponierte „Die Zauberflöte“?|Wolfgang Amadeus Mozart;Mozart
 Wer komponierte „Die vier Jahreszeiten“?|Antonio Vivaldi;Vivaldi
-Wie hieß Freddie Mercury mit Geburtsnamen?|Farrokh Bulsara;Bulsara`,
+Wie hieß Freddie Mercury mit Geburtsnamen?|Farrokh Bulsara;Bulsara
+Wer komponierte das Ballett „Der Nussknacker“?|Pjotr Tschaikowski;Tschaikowski;Tschaikowsky;Tchaikovsky;Pjotr Iljitsch Tschaikowski
+Welche Band veröffentlichte „The Dark Side of the Moon“?|Pink Floyd
+Wer schrieb und sang das Original von „I Will Always Love You“?|Dolly Parton;Parton`,
   'Sport':`Wie viele Spieler hat eine Fußballmannschaft zu Beginn auf dem Feld?|11;elf
 Welche Sportart wird in Wimbledon gespielt?|Tennis
 Wie viele Ringe hat das olympische Logo?|5;fünf
+Welche Karte zeigt der Schiedsrichter beim Platzverweis?|Rot;Rote Karte;die rote
+Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?|90;neunzig
+In welcher Sportart jagt man auf Eis einem Puck nach?|Eishockey
 In welcher Stadt ist Schalke 04 zu Hause?|Gelsenkirchen
 In welcher Sportart gibt es den Slam Dunk?|Basketball
 Welche Farbe hat das Trikot des Führenden bei der Tour de France?|Gelb
+Wie viele Spieler hat ein Basketballteam auf dem Feld?|5;fünf
+Alle wie viele Jahre finden Olympische Sommerspiele statt?|4;vier
+Aus welchem Land kommt das Sumo-Ringen?|Japan
 Welches Land wurde 2018 Fußball-Weltmeister der Männer?|Frankreich
 Wer schoss 2014 im WM-Finale das Siegtor?|Mario Götze;Götze
 Welcher Boxer hieß früher Cassius Clay?|Muhammad Ali;Ali
+Wie viele volle Kilometer hat ein Marathon?|42;zweiundvierzig
+Wie viele Formel-1-Titel holte Michael Schumacher?|7;sieben
+Welche deutsche Tennisspielerin gewann 1988 alle vier Grand Slams und Olympia?|Steffi Graf;Graf;Stefanie Graf
 In welcher Stadt waren die Olympischen Sommerspiele 2000?|Sydney
 Wie heißt beim Tennis der Spielstand 40 zu 40?|Einstand;Deuce
-Wie viele Punkte bringt beim Dart die Mitte der Scheibe?|50;fünfzig`,
+Wie viele Punkte bringt beim Dart die Mitte der Scheibe?|50;fünfzig
+Wie heißt beim Golf ein Ergebnis von einem Schlag unter Par?|Birdie
+Wer lief 2009 die 100 Meter in 9,58 Sekunden?|Usain Bolt;Bolt
+In welcher Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?|Athen`,
   'Geschichte':`Welches Bauwerk in Berlin fiel 1989?|Berliner Mauer;Mauer
 In welchem Land herrschten die Pharaonen?|Ägypten
 Welches Schiff sank 1912 nach dem Zusammenstoß mit einem Eisberg?|Titanic
+Wie hießen die Kämpfer in den römischen Arenen?|Gladiatoren;Gladiator
+Welche Seefahrer aus Skandinavien kamen mit Langschiffen?|Wikinger
+Welches Volk baute das Kolosseum?|Römer
 Wer war der erste Bundeskanzler der Bundesrepublik?|Konrad Adenauer;Adenauer
 Welcher Seefahrer erreichte 1492 Amerika?|Christoph Kolumbus;Kolumbus;Columbus
 Wer betrat als erster Mensch den Mond?|Neil Armstrong;Armstrong
+In welchem Jahr endete der Zweite Weltkrieg?|1945
+Welcher Kaiser der Franzosen wurde nach Elba verbannt?|Napoleon Bonaparte;Napoleon;Bonaparte
+Welches Pariser Wahrzeichen entstand zur Weltausstellung 1889?|Eiffelturm
 Wer war der erste Präsident der USA?|George Washington;Washington
 Bei welchem Ort wurde Napoleon 1815 endgültig besiegt?|Waterloo
 Wer erfand in Mainz den Buchdruck mit beweglichen Lettern?|Johannes Gutenberg;Gutenberg
+In welchem Jahr begann der Erste Weltkrieg?|1914
+Wer veröffentlichte 1517 in Wittenberg 95 Thesen?|Martin Luther;Luther
+Wie nannte man die Geheimpolizei der DDR?|Stasi;Staatssicherheit;Ministerium für Staatssicherheit;MfS
 Wer flog als erster Mensch ins Weltall?|Juri Gagarin;Gagarin
 Welcher Vulkan verschüttete Pompeji?|Vesuv
-Welche ägyptische Herrscherin war die Geliebte von Julius Cäsar?|Kleopatra;Cleopatra`,
+Welche ägyptische Herrscherin war die Geliebte von Julius Cäsar?|Kleopatra;Cleopatra
+Welches Pariser Gefängnis wurde am 14. Juli 1789 gestürmt?|Bastille
+In welcher Stadt wurde John F. Kennedy erschossen?|Dallas
+Wer zog mit Elefanten über die Alpen gegen Rom?|Hannibal`,
   'Essen und Trinken':`Woraus werden Pommes gemacht?|Kartoffeln;Kartoffel
 Aus welchem Land kommt die Pizza?|Italien
 Welche Frucht steckt in Guacamole?|Avocado;Avocados
+Aus welchem Getreide macht man Popcorn?|Mais
+Welche Farbe hat eine reife Banane?|Gelb
+Woraus macht man Butter?|Milch;Sahne;Rahm;Kuhmilch
 Aus welcher Hülsenfrucht wird Hummus gemacht?|Kichererbsen;Kichererbse
 Aus welcher Frucht wird Wein gemacht?|Trauben;Weintrauben;Traube;Weintraube
 Aus welchem Land kommt Sushi, wie wir es kennen?|Japan
+Welcher Käse gehört zu Tomate und Basilikum in den Caprese-Salat?|Mozzarella
+Aus welchem Land kommt der Gouda?|Niederlande;Holland
+Welches Gemüse bringt einen beim Schneiden zum Weinen?|Zwiebel;Zwiebeln
 Welches teure Gewürz färbt Paella gelb?|Safran
 Welcher Nachtisch besteht aus Löffelbiskuit, Kaffee und Mascarpone?|Tiramisu
 Aus welcher Bohne wird Tofu gemacht?|Sojabohne;Soja;Sojabohnen
+Welche Nudelsorte sieht aus wie Schmetterlinge?|Farfalle
+Nach welcher Stadt ist das Schnitzel aus Kalbfleisch benannt?|Wien
+Wie heißt der griechische Dip aus Joghurt, Gurke und Knoblauch?|Tsatsiki;Zaziki;Tzatziki
 Wie heißt der scharfe, fermentierte Kohl aus Korea?|Kimchi
 Aus welcher Pflanze wird Tequila gemacht?|Agave;Blaue Agave;Agaven
-Aus welcher Nuss wird Marzipan gemacht?|Mandel;Mandeln`,
+Aus welcher Nuss wird Marzipan gemacht?|Mandel;Mandeln
+Von welchem Fisch stammt echter Kaviar?|Stör;Störe
+Welcher französische Blauschimmelkäse wird aus Schafsmilch gemacht und reift in Höhlen?|Roquefort
+Aus welchem Gemüse wird Baba Ganoush gemacht?|Aubergine;Auberginen`,
   'Wissenschaft':`Wie lautet die chemische Formel für Wasser?|H2O;H₂O
 Welcher Planet wird der Rote Planet genannt?|Mars
 Um welchen Stern kreist die Erde?|Sonne
+Wie nennt man gefrorenes Wasser?|Eis
+Welcher Himmelskörper kreist um die Erde?|Mond
+Wie viele Planeten hat unser Sonnensystem?|8;acht
 Welcher ist der größte Planet unseres Sonnensystems?|Jupiter
 Welches Element hat das Zeichen O?|Sauerstoff;Oxygenium
 Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?|100;hundert
+Welcher Planet ist für seine auffälligen Ringe bekannt?|Saturn
+Welche Kraft hält uns auf dem Boden?|Schwerkraft;Gravitation;Anziehungskraft;Erdanziehung;Erdanziehungskraft
+Welches Metall ist bei Zimmertemperatur flüssig?|Quecksilber
 Welches Element hat das Zeichen Au?|Gold
 Wer stellte die Relativitätstheorie auf?|Albert Einstein;Einstein
 Welches Gas nehmen Pflanzen bei der Fotosynthese auf?|Kohlendioxid;Kohlenstoffdioxid;CO2;CO₂
+Welches Element hat das Zeichen Fe?|Eisen
+Welchem Forscher soll ein fallender Apfel auf die Sprünge geholfen haben?|Isaac Newton;Newton
+Wie lautet die Abkürzung für das Molekül, das unser Erbgut trägt?|DNA;DNS
 Aus welchem Gas besteht der größte Teil der Luft?|Stickstoff
 Wer entdeckte das Penicillin?|Alexander Fleming;Fleming
-In welcher Einheit misst man den elektrischen Widerstand?|Ohm`,
+In welcher Einheit misst man den elektrischen Widerstand?|Ohm
+Welches Element hat das Zeichen Na?|Natrium
+Wer bekam Nobelpreise in Physik und in Chemie?|Marie Curie;Curie
+Nach wem ist die Härteskala für Minerale benannt?|Friedrich Mohs;Mohs`,
   'Videospiele':`Wie heißt der bekannteste Klempner von Nintendo?|Mario;Super Mario
 In welchem Spiel baut man mit Blöcken und fürchtet Creeper?|Minecraft
 Welches gelbe Pokémon begleitet Ash?|Pikachu
+Welche Firma stellt die PlayStation her?|Sony
+Wie heißt der grüne Dino, auf dem Mario reitet?|Yoshi
+In welchem Spiel springen 100 Spieler aus einem fliegenden Bus?|Fortnite
 Wie heißt der Bruder von Super Mario?|Luigi
 Wie heißt der blaue Igel von Sega?|Sonic
 In welchem Spiel fallen Blöcke, die volle Reihen bilden sollen?|Tetris
+Welche gelbe Figur frisst Punkte im Labyrinth und flieht vor Geistern?|Pac-Man;Pacman;Pac Man
+Welche Prinzessin muss Mario immer wieder retten?|Peach;Prinzessin Peach
+In welchem Spiel sucht eine Crew im Raumschiff die Verräter?|Among Us
 Wie heißt der Held der „Zelda“-Spiele?|Link
 Wie heißt die Heldin von „Tomb Raider“?|Lara Croft;Lara;Croft
 In welcher Stadt spielt „GTA V“?|Los Santos
+Wie heißt der Affe mit der roten Krawatte?|Donkey Kong
+Welche Firma steckt hinter „GTA“?|Rockstar Games;Rockstar;Rockstar North
+Wie heißt der größte Gegenspieler von Super Mario?|Bowser
 Wie heißt der Hexer aus „The Witcher“?|Geralt von Riva;Geralt
 Aus welchem Land kommt das Studio hinter „Minecraft“?|Schweden
-Wie heißt der größte Gegenspieler in den „Zelda“-Spielen?|Ganon;Ganondorf`,
+Wie heißt der größte Gegenspieler in den „Zelda“-Spielen?|Ganon;Ganondorf
+Wie heißt der Held von „Halo“?|Master Chief
+Wie heißt die künstliche Intelligenz in „Portal“?|GLaDOS
+Wie heißt das Königreich in den „Zelda“-Spielen?|Hyrule`,
   'Sprichwörter':`„Morgenstund hat Gold im …“|Mund
 „Der Apfel fällt nicht weit vom …“|Stamm
 „Wer andern eine Grube gräbt, fällt selbst …“|hinein;rein
+„Übung macht den …“|Meister
+„Ende gut, alles …“|gut
+„Aller guten Dinge sind …“|drei;3
 „Viele Köche verderben den …“|Brei
 „Einem geschenkten Gaul schaut man nicht ins …“|Maul
 „Lügen haben kurze …“|Beine
+„Wer zuletzt lacht, lacht am …“|besten
+„Reden ist Silber, Schweigen ist …“|Gold
+„Hunde, die bellen, … nicht“|beißen
 „Stille Wasser sind …“|tief
 „Den Letzten beißen die …“|Hunde
 „Was Hänschen nicht lernt, lernt … nimmermehr“|Hans
+„Wo gehobelt wird, da fallen …“|Späne
+„Der Krug geht so lange zum Brunnen, bis er …“|bricht
+„Kleinvieh macht auch …“|Mist
 „Eine Schwalbe macht noch keinen …“|Sommer
 „Steter Tropfen höhlt den …“|Stein
-„Gut Ding will … haben“|Weile`,
+„Gut Ding will … haben“|Weile
+„Müßiggang ist aller Laster …“|Anfang
+„Des einen Freud ist des andern …“|Leid
+„Wes Brot ich ess, des … ich sing“|Lied`,
   'Der Körper':`Welches Organ pumpt das Blut durch den Körper?|Herz
 Wie viele Finger hat ein Mensch, die Daumen mitgezählt?|10;zehn
 Womit riecht man?|Nase
+Womit hört man?|Ohren;Ohr
+Wie viele Zehen hat ein Mensch?|10;zehn
+Mit welchem Organ denkt man?|Gehirn;Hirn
 Mit welchem Organ atmet man?|Lunge
 Welches ist das größte Organ des Menschen?|Haut
 Wie viele Zähne hat ein Erwachsener mit allen Weisheitszähnen?|32;zweiunddreißig
+Welches Gelenk verbindet Ober- und Unterschenkel?|Knie;Kniegelenk
+Welches Organ zersetzt das Essen mit Säure?|Magen
+Welches Vitamin bildet die Haut mithilfe von Sonnenlicht?|Vitamin D;D;D3;Vitamin D3
 Welcher ist der längste Knochen des Menschen?|Oberschenkelknochen;Oberschenkel;Femur
 Welches Organ filtert das Blut und bildet Urin?|Niere;Nieren
 In welchem Sinnesorgan sitzen die kleinsten Knochen?|Ohr;Mittelohr;Ohren
+Welcher Muskel unter der Lunge ist der wichtigste zum Atmen?|Zwerchfell
+Wie heißt der farbige Teil des Auges?|Iris;Regenbogenhaut
+Welches Organ baut Alkohol ab?|Leber
 Welches Organ stellt Insulin her?|Bauchspeicheldrüse;Pankreas
 Wie heißt die Kniescheibe mit Fachbegriff?|Patella
-Wie heißt die größte Schlagader des Menschen?|Aorta;Hauptschlagader`,
+Wie heißt die größte Schlagader des Menschen?|Aorta;Hauptschlagader
+Wie viele Halswirbel hat ein Mensch?|7;sieben
+Wie heißt der kleinste Knochen des Menschen?|Steigbügel
+Wie heißt die kräftige Sehne über der Ferse?|Achillessehne`,
   'Ich hab Angst':`Welches Fest feiert man am 31. Oktober mit Verkleidung?|Halloween
 Mit welcher Knolle hält man Vampire fern?|Knoblauch
 Welches Wesen verwandelt sich bei Vollmond?|Werwolf
+Welches achtbeinige Tier spinnt Netze?|Spinne;Spinnen
+Worauf fliegen Hexen?|Besen;Hexenbesen
+Wie nennt man einen in Binden gewickelten Toten aus Ägypten?|Mumie;Mumien
 Welcher Vampir lebt in einem Schloss in Transsilvanien?|Dracula;Graf Dracula
 Wie heißt der Clown aus „Es“?|Pennywise
 Welches Gemüse höhlt man an Halloween aus?|Kürbis;Kürbisse
+Welche Untoten haben es auf Gehirne abgesehen?|Zombies;Zombie
+Welche Zahl gilt als Unglückszahl?|13;dreizehn
+Worin schläft ein Vampir tagsüber?|Sarg
 Wie heißt die Angst vor Spinnen mit Fachbegriff?|Arachnophobie
 Wer schrieb „Es“ und „Shining“?|Stephen King;King
 In welchem See soll ein Ungeheuer namens Nessie leben?|Loch Ness
+Wie heißt die Mörderpuppe mit den roten Haaren?|Chucky
+Wer tötet in „Nightmare on Elm Street“ seine Opfer im Traum?|Freddy Krueger;Freddy;Krueger;Freddy Krüger
+Wer führte bei „Psycho“ Regie?|Alfred Hitchcock;Hitchcock
 Wie heißt die Angst vor engen Räumen mit Fachbegriff?|Klaustrophobie
 Wer schrieb „Frankenstein“?|Mary Shelley;Shelley
-Wie heißt der Mörder mit der Hockeymaske aus „Freitag der 13.“?|Jason Voorhees;Jason;Voorhees`,
+Wie heißt der Mörder mit der Hockeymaske aus „Freitag der 13.“?|Jason Voorhees;Jason;Voorhees
+Wie heißt der Mörder mit der weißen Maske aus „Halloween“?|Michael Myers;Myers
+Wie heißt die Angst vor weiten Plätzen mit Fachbegriff?|Agoraphobie
+Wie heißt das besessene Mädchen in „Der Exorzist“?|Regan;Regan MacNeil`,
   'Märchen und Disney':`Bei wie vielen Zwergen wohnt Schneewittchen?|7;sieben
 Wer verliert auf dem Ball einen Schuh?|Aschenputtel;Cinderella;Aschenbrödel
 Wie heißt die Ente im Matrosenanzug?|Donald Duck;Donald
+Welches Tier trifft Rotkäppchen im Wald?|Wolf
+Wie heißt Disneys berühmteste Maus?|Micky Maus;Mickey Mouse;Micky;Mickey
+Welches vergiftete Obst isst Schneewittchen?|Apfel
 Wer lässt aus einem Turm das lange Haar herunter?|Rapunzel
 Wie heißt der Sohn von Mufasa in „Der König der Löwen“?|Simba
 Wer knabbert mit Hänsel am Hexenhaus?|Gretel
+Wer sticht sich an einer Spindel und schläft hundert Jahre?|Dornröschen
+Wie heißt Disneys fliegender Elefant?|Dumbo
+Wer wohnt in Aladdins Wunderlampe?|Dschinni;Dschinn;Genie;Flaschengeist;Lampengeist;Geist
 Wie heißt Disneys kleine Meerjungfrau?|Arielle;Ariel
 Wer kann Stroh zu Gold spinnen?|Rumpelstilzchen
 Wie heißen die Brüder, die Märchen sammelten?|Brüder Grimm;Grimm;Gebrüder Grimm
+Bei wem schneit es, wenn die Betten geschüttelt werden?|Frau Holle;Holle
+Wie heißt Donalds steinreicher Onkel?|Dagobert Duck;Dagobert;Onkel Dagobert
+Auf welcher Insel lebt Peter Pan?|Nimmerland;Neverland
 Wer schrieb das Märchen „Die kleine Meerjungfrau“?|Hans Christian Andersen;Andersen
 Welches Tier steht bei den Bremer Stadtmusikanten ganz oben?|Hahn
-Wie heißt die Fee bei „Peter Pan“?|Tinkerbell;Tinker Bell;Glöckchen;Naseweis`,
+Wie heißt die Fee bei „Peter Pan“?|Tinkerbell;Tinker Bell;Glöckchen;Naseweis
+Wie heißt der böse Onkel in „Der König der Löwen“?|Scar
+Wie heißt der Holzschnitzer, der Pinocchio erschafft?|Geppetto
+Wie viele der sieben Geißlein frisst der Wolf?|6;sechs`,
   'Internet':`Welche Suchmaschine hat ein buntes G als Logo?|Google
 Welche Videoplattform hat ein weißes Dreieck auf Rot als Logo?|YouTube;You Tube
 Welcher Messenger hat einen Telefonhörer auf Grün als Logo?|WhatsApp;Whats App
+Welche App für kurze Videos hat eine Musiknote als Logo?|TikTok;Tik Tok
+Wie heißt das Zeichen in der Mitte jeder E-Mail-Adresse?|At-Zeichen;At;Klammeraffe;Affenschwanz;Ät
+Wie heißt das Zeichen vor einem Hashtag?|Raute;Rautezeichen;Doppelkreuz
 Wie heißt Twitter seit 2023?|X
 Welche Streaming-Plattform hat Lila als Markenfarbe?|Twitch
 Wie heißt das Online-Lexikon, an dem jeder mitschreiben kann?|Wikipedia
+Welche Länderendung haben Internetadressen aus Deutschland?|.de;de
+Zu welchem Konzern gehört Instagram?|Meta;Facebook
+Wie nennt man massenhaft verschickte Werbe-Mails?|Spam;Spam-Mails;Junk
 Wer gründete Facebook?|Mark Zuckerberg;Zuckerberg
 Aus welchem Land kommt ByteDance, die Firma hinter TikTok?|China
 Wofür steht „www“?|World Wide Web
+Welcher Browser hat einen Fuchs als Logo?|Firefox;Mozilla Firefox;Mozilla
+Wofür steht „LOL“?|Laughing Out Loud;Laugh Out Loud
+Welches Land hat die Internetendung .at?|Österreich
 Wer erfand das World Wide Web?|Tim Berners-Lee;Berners-Lee;Berners Lee
 Welche Firma brachte ChatGPT heraus?|OpenAI;Open AI
-Welche Länderendung haben Internetadressen aus der Schweiz?|.ch;ch`,
+Welche Länderendung haben Internetadressen aus der Schweiz?|.ch;ch
+Wofür steht das W in WLAN?|Wireless
+Welche Länderendung haben Internetadressen aus Großbritannien?|.uk;uk;co.uk
+Wer startete 1991 das Betriebssystem Linux?|Linus Torvalds;Torvalds`,
   'Auto und Verkehr':`Bei welcher Ampelfarbe muss man anhalten?|Rot
 Für welche Stadt steht das Kennzeichen B?|Berlin
 Welche Marke baute den Käfer?|VW;Volkswagen
+Wie viele Räder hat ein normales Auto auf der Straße?|4;vier
+Welches Dokument bekommt man nach bestandener Fahrprüfung?|Führerschein;Fahrerlaubnis
+Auf welcher Straßenseite fährt man in Deutschland?|Rechts;rechten;rechte;rechte Seite
 Für welche Stadt steht das Kennzeichen M?|München
 Wie viele Ecken hat ein Stoppschild?|8;acht
 Wie schnell darf man innerorts ohne anderes Schild fahren, in km/h?|50;fünfzig
+Für welche Stadt steht das Kennzeichen K?|Köln
+Welche Marke baut den 911?|Porsche
+Auf welcher Straßenseite fährt man in England?|Links;linken;linke;linke Seite
 Für welche Stadt steht das Kennzeichen HH?|Hamburg;Hansestadt Hamburg
 Welche Richtgeschwindigkeit gilt auf deutschen Autobahnen, in km/h?|130;hundertdreißig
 Aus welchem Land kommt Volvo?|Schweden
+Für welche Stadt steht das Kennzeichen S?|Stuttgart
+Welche Marke baut den Corsa?|Opel
+Für welche Stadt steht das Kennzeichen F?|Frankfurt am Main;Frankfurt
 Wer meldete 1886 das erste Automobil zum Patent an?|Carl Benz;Karl Benz;Benz
 Für welche Stadt steht das Kennzeichen KA?|Karlsruhe
-Aus welchem Land kommt Škoda?|Tschechien;Tschechische Republik`,
+Aus welchem Land kommt Škoda?|Tschechien;Tschechische Republik
+Für welche Stadt steht das Kennzeichen HRO?|Rostock;Hansestadt Rostock
+Aus welchem Land kommt Dacia?|Rumänien
+Welcher Motor hat einen rotierenden Kreiskolben?|Wankelmotor;Wankel`,
   'Stars und Promis':`Wer sang „Shake It Off“?|Taylor Swift;Swift
 Wer moderierte jahrzehntelang „Wetten, dass..?“?|Thomas Gottschalk;Gottschalk
 Welches Model sucht im Fernsehen „Germany’s Next Topmodel“?|Heidi Klum;Klum
+Wer sang „Umbrella“ und „Diamonds“?|Rihanna
+Welcher Fußballer ist als CR7 bekannt?|Cristiano Ronaldo;Ronaldo
+Wer wurde als Teenager mit „Baby“ zum Weltstar?|Justin Bieber;Bieber
 Wer spielte den Terminator?|Arnold Schwarzenegger;Schwarzenegger;Arnie
 Welcher Musiker von Modern Talking wurde als DSDS-Juror bekannt?|Dieter Bohlen;Bohlen
 Wie heißt die Frau von Barack Obama mit Vornamen?|Michelle;Michelle Obama
+Mit welchem Rapper ist Beyoncé verheiratet?|Jay-Z;Jay Z;JayZ;Shawn Carter
+Welcher Schauspieler wurde beim Wrestling als „The Rock“ bekannt?|Dwayne Johnson;Johnson
+Wer moderierte „TV total“ von 1999 bis 2015?|Stefan Raab;Raab
 Wer spielte Hermine in „Harry Potter“?|Emma Watson;Watson
 Wer spielte Forrest Gump?|Tom Hanks;Hanks
 Wer gründete die Raumfahrtfirma SpaceX?|Elon Musk;Musk
+Wer spielt Ethan Hunt in „Mission: Impossible“?|Tom Cruise;Cruise
+Wer gewann 2010 den Eurovision Song Contest für Deutschland?|Lena Meyer-Landrut;Lena;Meyer-Landrut
+Wie heißt der ältere Sohn von König Charles?|William;Prinz William
 Wie heißt Eminem mit bürgerlichem Namen?|Marshall Mathers;Mathers;Marshall Bruce Mathers
 Wie heißt Lady Gaga mit bürgerlichem Nachnamen?|Germanotta;Stefani Germanotta
-Wer spielte den Joker in „The Dark Knight“?|Heath Ledger;Ledger`
+Wer spielte den Joker in „The Dark Knight“?|Heath Ledger;Ledger
+Wie hieß Marilyn Monroe eigentlich mit Vornamen?|Norma Jeane;Norma Jean;Norma;Norma Jeane Baker;Norma Jeane Mortenson
+Wie hieß Elton John ursprünglich?|Reginald Dwight;Dwight;Reginald Kenneth Dwight
+Welcher Rapper heißt eigentlich Paul Würdig?|Sido`,
+  'Weihnachten':`Welche Farbe hat der Mantel des Weihnachtsmanns?|Rot
+Wie viele Türchen hat ein normaler Adventskalender?|24;vierundzwanzig
+Wer bringt vor allem in Süddeutschland statt des Weihnachtsmanns die Geschenke?|Christkind;Christkindl
+Wie viele Kerzen hat ein Adventskranz?|4;vier
+Welches Rentier hat eine rote Nase?|Rudolph;Rudolf
+Der wievielte Dezember ist Nikolaustag?|6;6.;sechste;sechster;6. Dezember
+In welchem Ort wurde Jesus laut Bibel geboren?|Bethlehem;Betlehem
+Welche Stadt ist für Lebkuchen und ihren Christkindlesmarkt berühmt?|Nürnberg
+Unter welchem Zweig küsst man sich an Weihnachten?|Mistelzweig;Mistel;Misteln
+Wie heißt der Geizhals in „Eine Weihnachtsgeschichte“ von Charles Dickens?|Ebenezer Scrooge;Scrooge
+Die Weisen brachten Gold, Weihrauch und was noch?|Myrrhe
+In welcher Stadt findet der Striezelmarkt statt?|Dresden`,
+  'Fußball':`Welcher Verein spielt in der Allianz Arena?|FC Bayern München;Bayern München;FC Bayern;Bayern
+Welcher Spieler darf den Ball im Strafraum in die Hand nehmen?|Torwart;Torhüter;Keeper;Tormann;Torfrau
+Welche zwei Farben trägt Borussia Dortmund?|Schwarz-Gelb;Schwarz und Gelb;Gelb und Schwarz;Gelb-Schwarz;Schwarzgelb
+Wie nennt man drei Tore eines Spielers in einem Spiel?|Hattrick;Dreierpack
+Aus welcher Stadt kommt Werder?|Bremen
+Welches Land wurde 2022 Weltmeister der Männer?|Argentinien
+Wie viele WM-Titel holten die deutschen Männer von 1954 bis 2014?|4;vier
+Wer wurde „der Kaiser“ genannt?|Franz Beckenbauer;Beckenbauer
+Wie heißt das Stadion des FC Barcelona?|Camp Nou;Spotify Camp Nou;Nou Camp
+Welcher Deutsche schoss bei Weltmeisterschaften insgesamt 16 Tore?|Miroslav Klose;Klose;Miro Klose
+In welcher Stadt gewann Deutschland 1954 das WM-Finale?|Bern
+Welches Land wurde 2004 überraschend Europameister?|Griechenland`,
+  'Deutschland':`Welche Farbe ist auf der deutschen Flagge oben?|Schwarz
+Wie heißt das große Volksfest auf der Münchner Theresienwiese?|Oktoberfest;Wiesn
+Wie viele Bundesländer hat Deutschland?|16;sechzehn
+Wie heißt die Hauptstadt von Bayern?|München
+Auf welchem Berliner Bauwerk steht die Quadriga?|Brandenburger Tor
+Wie heißt die größte deutsche Insel?|Rügen
+Wie heißt die Hauptstadt von Niedersachsen?|Hannover
+In welcher Stadt steht der Zwinger?|Dresden
+Wie heißt der höchste Berg im Harz?|Brocken
+Wie heißt die Hauptstadt von Mecklenburg-Vorpommern?|Schwerin
+Welcher König ließ Schloss Neuschwanstein bauen?|Ludwig II.;Ludwig der Zweite;Ludwig;Ludwig 2
+In welcher Stadt mündet die Mosel in den Rhein?|Koblenz`,
+  'Superhelden und Comics':`Welcher Held bekam seine Kräfte durch einen Spinnenbiss?|Spider-Man;Spiderman;Spider Man;Peter Parker
+Welche Farbe hat Hulk?|Grün
+Welcher Held hat ein großes S auf der Brust?|Superman
+Welcher kleine Gallier wird durch Zaubertrank stark?|Asterix
+Wie heißt der junge Helfer von Batman?|Robin
+Welches Werkzeug ist die Waffe von Thor?|Hammer;Mjölnir;Mjolnir
+Wie heißt Batman mit bürgerlichem Namen?|Bruce Wayne;Wayne
+Welches Material schwächt Superman?|Kryptonit;Kryptonite
+Wie heißt der kleine Hund von Obelix?|Idefix
+Aus welchem Metall ist der Schild von Captain America?|Vibranium
+Aus welchem Land kommt Black Panther?|Wakanda
+Wie heißt Wonder Woman mit bürgerlichem Namen?|Diana Prince;Diana`,
+  'Cocktails und Drinks':`Welche Farbe hat ein Aperol Spritz?|Orange
+Was mischt man mit Limo zu einem Radler?|Bier
+Welches Kraut gehört in einen Mojito?|Minze;Pfefferminze
+Welcher Alkohol steckt in einem Cuba Libre?|Rum
+Welche Nuss gibt neben Ananas der Piña Colada ihren Geschmack?|Kokosnuss;Kokos;Kokosnüsse
+Was mischt man klassisch zum Gin?|Tonic Water;Tonic;Tonicwater
+Welcher Schnaps gehört in einen Caipirinha?|Cachaça;Cachaca;Pitu;Zuckerrohrschnaps
+Welcher Schnaps gehört in einen Moscow Mule?|Wodka;Vodka
+Aus welchem Land kommt der Ouzo?|Griechenland
+Ein Negroni besteht aus Gin, rotem Wermut und was noch?|Campari
+Welcher Cocktail aus Tequila und Limette hat einen Salzrand?|Margarita
+Welche Beere gibt dem Gin seinen Geschmack?|Wacholder;Wacholderbeere;Wacholderbeeren`,
+  'Weltall':`Wie nennt man Menschen, die ins Weltall fliegen?|Astronauten;Astronaut;Kosmonauten;Raumfahrer;Astronautin
+Wie heißt unsere Galaxie?|Milchstraße
+Auf welchem Planeten leben wir?|Erde
+Welcher Planet ist der Sonne am nächsten?|Merkur
+Wie heißt die Raumfahrtbehörde der USA?|NASA
+Welcher Himmelskörper gilt seit 2006 nicht mehr als Planet?|Pluto
+Welcher Planet ist der heißeste?|Venus
+Wie heißt die Internationale Raumstation abgekürzt?|ISS
+Wie hieß die Hündin, die 1957 ins All flog?|Laika
+Wie heißt der größte Mond des Saturn?|Titan
+Wie heißt die große Nachbargalaxie, die auf uns zukommt?|Andromeda;Andromedagalaxie;Andromedanebel
+Wie hieß der erste künstliche Satellit?|Sputnik;Sputnik 1`,
+  'Kindheit':`Welcher gelbe Schwamm wohnt in einer Ananas?|SpongeBob;SpongeBob Schwammkopf;Schwammkopf;Sponge Bob
+Welcher Handwerker fragt: „Können wir das schaffen?“|Bob der Baumeister;Bob
+Wie heißen die kleinen blauen Wesen mit weißen Mützen?|Schlümpfe;Schlumpf
+Wie heißt SpongeBobs bester Freund?|Patrick;Patrick Star
+Welcher Elefant ruft „Törööö!“?|Benjamin Blümchen;Benjamin
+Welche kleine Hexe reitet auf Kartoffelbrei?|Bibi Blocksberg;Bibi
+Wie heißt das virtuelle Haustier im Plastik-Ei?|Tamagotchi;Tamagotchis
+Welches Spiel mit einer wachsenden Schlange war auf Nokia-Handys?|Snake
+In welcher Stadt lebt SpongeBob?|Bikini Bottom
+Wie heißt der beste Freund von Benjamin Blümchen?|Otto
+Wie heißt der geldgierige Chef von SpongeBob?|Mr. Krabs;Mister Krabs;Krabs;Eugene Krabs
+Wie heißt der Erste Detektiv der „Drei ???“?|Justus Jonas;Justus;Jonas`,
+  'Übersetz mal':`Was heißt „butterfly“ auf Deutsch?|Schmetterling;Falter
+Was heißt „danke“ auf Spanisch?|Gracias
+In welcher Sprache sagt man „Bonjour“?|Französisch
+Was heißt „spoon“ auf Deutsch?|Löffel
+Was heißt das englische Wort „gift“ auf Deutsch?|Geschenk;Gabe
+Was sagt man auf Englisch für „Prost“?|Cheers
+Was heißt „squirrel“ auf Deutsch?|Eichhörnchen
+Was heißt „Bier“ auf Spanisch?|Cerveza
+Was heißt das englische Wort „billion“ auf Deutsch?|Milliarde
+Was heißt „hedgehog“ auf Deutsch?|Igel
+Was heißt „Guten Tag“ auf Japanisch?|Konnichiwa;Konichiwa
+Was heißt „thimble“ auf Deutsch?|Fingerhut`
 };
 /* Bilder: Logos aus Simple Icons (CC0), Flaggen aus flag-icons (MIT, © 2013 Panayiotis Lipiridis), Umrisse aus world-atlas/Natural Earth (ISC, © Michael Bostock).
    Logos und Marken gehören ihren Inhabern und stehen hier nur als Quizfrage. 
@@ -5753,7 +6065,8 @@ function boardLevels(cat){
   if (own && !BOARD_QS[cat]) return own.qs.map((x, i) => [{ ...parse(x.q, x.a), k:'own:' + cat + ':' + i, ...(x.p ? { pic:x.p } : {}) }]);
   if (!BOARD_QS[cat]) return [];
   const l = BOARD_QS[cat].split('\n').map(x => parse(...x.split('|')));
-  return BOARD_VALS.map((_, i) => l.slice(i * 3, i * 3 + 3));
+  const n = l.length / 4;
+  return BOARD_VALS.map((_, i) => l.slice(i * n, i * n + n));
 }
 /* Getippte Antwort prüfen: Groß- und Kleinschreibung, Artikel und kleine Tippfehler zählen nicht. Zahlen müssen stimmen.
    Die Lösung darf auch in einem Satz stehen, mehrere Vorschläge auf einmal gelten nicht. */
@@ -5778,8 +6091,14 @@ let boardTimer = null, boardTick = null, boardEnd = null;
 const boardMod = () => I.judge === 'mod' && !selfActive();
 const boardTeam = i => Object.keys(I.pl).filter(k => I.pl[k].team === i);
 const boardOnline = i => { const on = onlineKeys(); return boardTeam(i).some(k => on.has(k)); };
+// Lange nicht gespielte Kategorien zuerst, mit etwas Zufall. So wiederholt sich möglichst spät etwas.
+function boardOrder(cats){
+  const last = {}; store.get('boardUsed', []).forEach((k, i) => { last[k] = i; });
+  const songs = Object.keys(last).filter(k => k.startsWith('song:')), at = c => Math.max(-1, ...(c === BOARD_SONGS ? songs : boardLevels(c).flat().map(boardKey)).map(k => k in last ? last[k] : -1));
+  return shuffle([...cats]).map(c => [c, at(c)]).sort((a, b) => a[1] - b[1]).map(([c], i) => [c, i + Math.random() * 8]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
 function boardBuild(r){
-    const all = shuffle(pickedCats('board', r)), media = all.filter(isMedia), used = store.get('boardUsed', []), taken = new Set(), seen = new Set(), boards = [];
+    const all = boardOrder(pickedCats('board', r)), media = all.filter(isMedia), used = store.get('boardUsed', []), taken = new Set(), seen = new Set(), boards = [];
   for (let b = 0; b < r.boards; b++) {
         // Auf Wunsch stehen zwei Bild- oder Tonkategorien sicher auf dem Board
     const list = [], sure = r.media === 'two' ? [...media.filter(c => !seen.has(c)), ...media.filter(c => seen.has(c))].slice(0, 2) : [], picked = [...sure, ...all.filter(c => !sure.includes(c))];
@@ -5843,7 +6162,7 @@ function boardPick(c, r){
   if (!cat || !cat.qs[r] || cat.done[r]) return false;
   const q = cat.qs[r];
   cat.done[r] = true;
-  store.set('boardUsed', [...store.get('boardUsed', []).filter(x => x !== boardKey(q)), boardKey(q)].slice(-600));
+  store.set('boardUsed', [...store.get('boardUsed', []).filter(x => x !== boardKey(q)), boardKey(q)].slice(-1500));
   I.note = null;
   I.q = { cat:cat.c, text:q.q, a:q.a, pts:BOARD_VALS[r] * I.round, c, r, pic:q.pic ?? null, tune:q.tune || null, song:q.song || null, what:q.what || null }; I.att = []; I.by = I.turn;
     boardGo('answer');
