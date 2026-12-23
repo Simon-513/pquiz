@@ -125,17 +125,19 @@ textarea.field{min-height:5rem;resize:vertical}
 .hubroom p{margin:.15rem 0 0}
 .hubroom .btn{flex:1;padding-left:.6rem;padding-right:.6rem}
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-@media(min-width:700px){main:has(#hub:not([hidden])){max-width:46rem}.ggrid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:700px){main:has(#hub:not([hidden])){max-width:46rem}.ggrid{grid-template-columns:repeat(3,1fr)}}
 .gcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:148px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;transition:transform .2s var(--ease)}
 .gcard:active{transform:scale(.98)}
 .gcard .gfoot{position:relative;min-height:64px;padding:.6rem .85rem .7rem}
 .gcard .gfoot b{display:block;font-size:1.0625rem;font-weight:700;letter-spacing:-.012em;line-height:1.25}
 .gcard .gfoot span{display:block;font-size:.875rem;line-height:1.3}
-.gcard.gmusic{grid-column:1/-1;min-height:132px;background:linear-gradient(160deg,#FF5C7A,#D30F45 48%,#7A0A3A)}
+.gcard.gmusic{background:linear-gradient(160deg,#FF5C7A,#D30F45 48%,#7A0A3A)}
 .gcard.gmusic .gfoot{background:rgba(60,4,28,.62)}
-.gcard .record{inset:auto;right:-20px;top:-46px;width:190px;height:190px}
+.gcard .record{inset:auto;right:-26px;top:-34px;width:150px;height:150px}
 .gcard .record i{position:absolute;inset:34%;border-radius:50%;background:#FFD23D;display:grid;place-items:center}
 .gcard .record i::after{content:"";width:15%;height:15%;border-radius:50%;background:#15081b}
+.gcard.glie{background:linear-gradient(160deg,#5FA834,#2F6E1C 55%,#143A0E)}
+.gcard.glie .gfoot{background:rgba(9,36,6,.82)}
 .gcard.gimp{background:linear-gradient(160deg,#6B57F5,#3A24A8 55%,#1D1060)}
 .gcard.gimp .gfoot{background:rgba(20,10,66,.8)}
 .gcard.ggue{background:linear-gradient(160deg,#0E9C8A,#0A5F5C 55%,#063A3C)}
@@ -307,6 +309,23 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .sword.bad b{text-decoration:line-through;color:var(--muted)}
 .sword.on small{color:var(--bad)}
 #lobbyGames .plchip,#pmRules .plchip{text-decoration:none;color:var(--text)}
+/* Wer lügt? */
+.ivote.lies{grid-template-columns:1fr}
+.ivote.lies>*{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;padding:.7rem 1rem;border-radius:14px;background:var(--surface);font-weight:600;text-align:center;overflow-wrap:anywhere}
+.ivote.lies>button.on{background:var(--accent-fill)}
+.ivote.lies .own{color:var(--muted)}
+.ivote.lies small{font-weight:400;font-size:.875rem}
+.gnum .field.ltext{font-size:1.25rem}
+.lrow{padding:.65rem 0;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.lrow span{display:block;color:var(--muted);font-size:.95rem}
+.lrow span.bad{color:var(--bad)}
+#tvBody .ivote.lies{grid-template-columns:1fr 1fr;gap:.8rem}
+#tvBody .ivote.lies>*{font-size:1.4rem;min-height:4.4rem}
+#tvBody .iplay:has(.ivote.lies){max-width:60rem}
+#tvBody .llist{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+#tvBody .llist .lrow{border-top:0}
 /* Schätzfragen */
 .gq{text-align:center;padding:.4rem 0 .2rem}
 .gq small{color:var(--muted);font-size:.95rem}
@@ -4302,7 +4321,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4340,20 +4359,21 @@ const IMP_MIN = 3, IMP_TWO = 6;
 /* ---------- Eigene Inhalte ----------
    Eigene Wörter, Fragen und Kategorien liegen nur auf dem Haupthandy (store „own“). */
 const OWN_WORDS = 'Eigene Wörter', OWN_QS = 'Eigene Fragen', OWN_MIN = 5, OWN_MAX = 300;
-const ownAll = () => ({ imposter:[], guess:[], slf:[], board:[], ...store.get('own', {}) });
+const ownAll = () => ({ imposter:[], guess:[], slf:[], board:[], lie:[], ...store.get('own', {}) });
 const ownOf = g => ownAll()[g];
 const setOwn = (g, list) => store.set('own', { ...ownAll(), [g]:list });
 // Alle wählbaren Kategorien eines Spiels, die eigenen eingeschlossen
 function catsOf(g){
   const own = ownOf(g), base = PARTY[g].cats;
   if (g === 'imposter') return own.length >= OWN_MIN ? [...base, OWN_WORDS] : base;
-  if (g === 'guess') return own.length ? [...base, OWN_QS] : base;
+  if (g === 'guess' || g === 'lie') return own.length ? [...base, OWN_QS] : base;
   return g === 'slf' ? [...base, ...own] : g === 'board' ? [...base.filter(c => c !== BOARD_SONGS || store.get('token', null)), ...own.map(x => x.name)] : base;
 }
 const pickedCats = (g, r) => catsOf(g).filter(c => !r.off.includes(c));
 const OWN_UI = {
   imposter:{ title:'Eigene Wörter', none:'Zum Beispiel Insider, Orte oder Leute, die ihr alle kennt.', hint:'Ein Wort pro Zeile', note:n => n < OWN_MIN ? 'Ab ' + OWN_MIN + ' Wörtern erscheint die Kategorie „' + OWN_WORDS + '“.' : 'Kategorie „' + OWN_WORDS + '“, der Imposter rät dann aus diesen Wörtern.' },
   guess:{ title:'Eigene Fragen', none:'Zum Beispiel: Wie viele Kilometer sind es bis zu Oma?', note:() => 'Kategorie „' + OWN_QS + '“. Wer die Fragen schreibt, kennt natürlich die Antworten.' },
+  lie:{ title:'Eigene Fragen', none:'Zum Beispiel: Was hat Oma 1974 aus dem Hotel mitgehen lassen?', note:() => 'Kategorie „' + OWN_QS + '“. Wer die Fragen schreibt, kennt natürlich die Antworten.' },
   slf:{ title:'Eigene Kategorien', none:'Zum Beispiel „Grund, die Schule zu schwänzen“.', hint:'Eine Kategorie pro Zeile', note:() => 'Neue Kategorien sind gleich ausgewählt.' },
   board:{ title:'Eigene Kategorien', none:'Eine Kategorie braucht vier Fragen, von leicht bis schwer.', note:() => 'Neue Kategorien sind gleich ausgewählt. Wer die Fragen schreibt, kennt natürlich die Antworten.' }
 };
@@ -4390,6 +4410,15 @@ function ownAddQuestion(q, a, unit){
   setOwn('guess', [...ownOf('guess'), { q, a:n, unit }]);
   return '';
 }
+function ownAddLie(q, a){
+  q = q.replace(/\s+/g, ' ').trim().slice(0, 200); a = splitAnswers(a).map(lieClean).filter(Boolean).join(';');
+  if (!q) return 'Schreib zuerst eine Frage.';
+  if (!a) return 'Schreib auch die echte Antwort dazu.';
+  if (ownOf('lie').some(x => x.q.toLowerCase() === q.toLowerCase())) return 'Diese Frage gibt es schon.';
+  if (ownOf('lie').length >= OWN_MAX) return 'Mehr als ' + OWN_MAX + ' eigene Fragen gehen nicht.';
+  setOwn('lie', [...ownOf('lie'), { q, a }]);
+  return '';
+}
 function ownSheet(g){
   const ui = OWN_UI[g], list = ownOf(g), body = $('#peekBody');
   $('#peekTitle').textContent = ui.title; body.innerHTML = '';
@@ -4403,7 +4432,10 @@ function ownSheet(g){
   if (g === 'guess') {
     const q = field('Frage', 'textarea', 'ownQ'), a = field('Antwort (Zahl)', 'input', 'ownA', '', 'decimal'), u = field('Einheit, wenn nötig', 'input', 'ownU', 'Meter, Euro, Jahr …');
     add.onclick = () => { const err = ownAddQuestion(q.value, a.value, u.value); if (err) toast(err); else again('Frage gespeichert.'); };
-      } else if (g === 'board') {
+      } else if (g === 'lie') {
+    const q = field('Frage', 'textarea', 'ownQ'), a = field('Echte Antwort', 'input', 'ownA', 'Mehrere Schreibweisen mit ; trennen');
+    add.onclick = () => { const err = ownAddLie(q.value, a.value); if (err) toast(err); else again('Frage gespeichert.'); };
+  } else if (g === 'board') {
     const ownPic = v => {
       const box = el('div', 'ownpic'), inp = el('input'), b = txt('button', 'nav sm', 'Bild hinzufügen'), out = { data:'' };
       inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true; inp.id = 'ownP' + v; b.type = 'button';
@@ -4423,8 +4455,9 @@ function ownSheet(g){
   if (!list.length) { $('#peek').hidden = false; return; }
   const box = el('div', 'ownlist');
   list.forEach((x, i) => {
-    const name = g === 'guess' ? x.q : g === 'board' ? x.name : x, row = el('div', 'drow'), t = txt('span', 'dn', name), b = txt('button', 'nav sm', 'Löschen'); b.type = 'button'; b.setAttribute('aria-label', name + ' löschen');
+    const name = g === 'guess' || g === 'lie' ? x.q : g === 'board' ? x.name : x, row = el('div', 'drow'), t = txt('span', 'dn', name), b = txt('button', 'nav sm', 'Löschen'); b.type = 'button'; b.setAttribute('aria-label', name + ' löschen');
     if (g === 'guess') t.append(txt('small', '', numText(x.a, x.unit)));
+    if (g === 'lie') t.append(txt('small', '', x.a.split(';')[0]));
     b.onclick = () => { setOwn(g, ownOf(g).filter((_, j) => j !== i)); again(); };
     row.append(t, b); box.append(row);
   });
@@ -5056,6 +5089,291 @@ function guessSend(){
   const n = parseNum($('#gNum').value);
   if (n === null) { toast('Gib eine Zahl ein, zum Beispiel 1.250 oder 3,5.'); $('#gNum').focus(); return false; }
   send({ t:'num', num:n, step:Number($('#gNum').dataset.q) });
+  return true;
+}
+/* ---------- Wer lügt? ----------
+   Zu einer kuriosen Frage erfindet jeder eine falsche Antwort. Danach suchen alle die echte zwischen den Lügen.
+   Zeilen: Frage|echte Antwort;weitere Schreibweisen|drei Lügen der App. Die App mischt mindestens eine davon unter. */
+const LIE_QS = {
+  'Tiere':`Welche Form hat der Kot von Wombats?|Würfel|Sterne|Spiralen|Herzen
+Wovon hat ein Oktopus gleich drei Stück?|Herzen|Mägen|Schnäbel|Lebern
+Womit schmecken Schmetterlinge?|Mit den Füßen;Füße|Mit den Flügeln|Mit den Augen|Mit dem Hinterleib
+Was tun Seeotter beim Schlafen, damit sie nicht voneinander wegtreiben?|Sie halten Händchen;Händchen halten;Sie halten sich an den Pfoten|Sie beißen sich in den Schwanz|Sie graben sich in den Sand ein|Sie klemmen sich unter einen Felsen
+Welche Farbe hat die Haut eines Eisbären unter dem Fell?|Schwarz|Rosa|Hellblau|Grün
+Was schenkt ein Adeliepinguin seiner Angebeteten?|Einen Kieselstein;Kieselstein;Kieselsteine;Steine;Einen Stein|Einen Fisch|Eine Feder|Eine Muschel
+Womit können manche Schildkröten unter Wasser atmen?|Mit dem Hintern;Hintern;Po;Mit dem Po;After|Mit den Augen|Mit den Krallen|Mit dem Panzer
+Was verspritzen manche Krötenechsen, um Feinde zu vertreiben?|Blut aus den Augen;Blut|Heiße Säure|Klebrigen Speichel|Blaue Tinte
+Welches Tier ist das Nationaltier Schottlands?|Das Einhorn;Einhorn|Das Hochlandrind|Der Lachs|Das Moorhuhn
+Welche Farbe hat der „Schweiß“ von Flusspferden?|Rot|Blau|Neongelb|Schwarz
+Wonach riecht ein Binturong, auch Bärenmarder genannt?|Nach Popcorn;Popcorn|Nach Lakritz|Nach nassen Socken|Nach Zimt
+Womit verständigen sich Heringe laut Forschern nachts im Schwarm?|Mit Fürzen;Fürze;Pupsen;Furzen;Durch Pupsen|Mit Lichtblitzen|Mit Zähneklappern|Mit Kopfstößen
+Was wächst im Fell von Faultieren und lässt es grünlich schimmern?|Algen|Gras|Farn|Kresse
+Welchen Titel trägt der Pinguin Nils Olav, das Maskottchen der norwegischen Garde?|Generalmajor|Admiral|Bundeskanzler|Hofnarr
+Was verschlucken Krokodile und behalten es im Magen?|Steine|Baumrinde|Schneckenhäuser|Vogelnester
+Was machen Elefanten mit ihrem Rüssel, wenn sie noch klein sind?|Daran nuckeln;Nuckeln;Sie nuckeln daran|Ihn verknoten|Ihn im Maul verstecken|Darauf schlafen`,
+  'Seltsame Wörter':`Was ist das Philtrum?|Die Rinne zwischen Nase und Mund;Rinne zwischen Nase und Oberlippe|Ein Kaffeefilter aus Stoff|Ein Liebestrank|Der Rand einer Briefmarke
+Was ist die Lunula?|Der helle Halbmond am Fingernagel;Halbmond am Fingernagel|Eine kleine Mondfähre|Eine Nachtlampe für Kinder|Ein italienisches Gebäck
+Was ist ein Hagestolz?|Ein alter Junggeselle;Junggeselle|Ein prahlerischer Jäger|Ein Hirsch ohne Geweih|Ein Turm in einer Hecke
+Was ist ein Eidam?|Ein Schwiegersohn;Schwiegersohn|Ein Käse aus Eiern|Ein Damm am Fluss|Ein Schwur vor Gericht
+Was ist eine Muhme?|Eine Tante;Tante|Eine Kuh ohne Hörner|Eine schlechte Laune|Eine Milchkanne
+Was ist Petrichor?|Der Geruch von Regen auf trockener Erde;Geruch von Regen;Regengeruch|Ein Chor aus Männern namens Peter|Ein Reinigungsmittel für Orgeln|Die Angst vor Steinen
+Was ist ein Borborygmus?|Magenknurren|Ein ausgestorbener Vogel|Ein sibirischer Gletscher|Ein sehr langes Wort
+Was ist ein Interrobang?|Eine Mischung aus Frage- und Ausrufezeichen|Ein Streit beim Verhör|Ein Knall beim Öffnen von Sekt|Ein Tanz aus den 1920ern
+Was ist die Glabella?|Die Stelle zwischen den Augenbrauen;Zwischen den Augenbrauen|Eine glatte Kegelbahn|Eine Schwertlilie|Die Rückseite des Knies
+Was passiert bei einer Horripilation?|Man bekommt Gänsehaut;Gänsehaut|Man verliert die Orientierung|Ein Haus wird abgerissen|Man lacht im falschen Moment
+Was ist eine Sternutation?|Niesen;Ein Niesen;Ein Nieser|Die Geburt eines Sterns|Eine Kreuzung am Himmel|Ein Purzelbaum
+Was ist der Hallux?|Der große Zeh;Großer Zeh;Große Zehe|Der Kehlkopf|Eine Wasserorgel|Ein Zauberspruch gegen Warzen
+Was ist ein Fidibus?|Ein Papierstreifen zum Anzünden;Ein Span zum Anzünden;Anzünder;Pfeifenanzünder|Ein kleiner Reisebus|Ein Zirkusclown|Ein Hund mit kurzen Beinen
+Was ist eine Defenestration?|Ein Fenstersturz;Fenstersturz;Jemanden aus dem Fenster werfen;Aus dem Fenster werfen|Das Fällen eines Waldes|Der Entzug des Titels|Ein zugemauertes Fenster
+Was ist ein Oheim?|Ein Onkel;Onkel|Ein Haus ohne Dach|Ein Seufzer|Ein Seniorenstift
+Was ist ein Pömpel?|Eine Saugglocke für den Abfluss;Saugglocke;Abflussstampfer|Eine Troddel an der Mütze|Ein kleiner Prahlhans|Ein Rest Bier im Glas`,
+  'Ängste':`Wovor hat man bei Coulrophobie Angst?|Vor Clowns;Clowns|Vor Farben|Vor Schlangen|Vor Fluren
+Wovor hat man bei Triskaidekaphobie Angst?|Vor der Zahl 13;Zahl 13;Die 13;13|Vor Dreiecken|Vor griechischem Essen|Vor Treppen
+Wovor hat man bei Arachibutyrophobie Angst?|Dass Erdnussbutter am Gaumen klebt;Erdnussbutter;Vor Erdnussbutter|Dass Spinnen in der Butter sitzen|Dass der Toast anbrennt|Dass man im Schlaf Käfer isst
+Wovor hat man bei Pogonophobie Angst?|Vor Bärten;Bärte|Vor dem Hüpfen|Vor Pinguinen|Vor Ponys
+Wovor hat man bei Nomophobie Angst?|Ohne Handy zu sein;Kein Handy zu haben;Ohne Handy|Vor Regeln|Vor Zwergen|Den eigenen Namen zu hören
+Wovor hat man bei Ailurophobie Angst?|Vor Katzen;Katzen|Vor Flugzeugen|Vor Knoblauch|Vor Aufzügen
+Wovor hat man bei Trypophobie Angst?|Vor vielen kleinen Löchern;Vor Löchern;Löcher|Vor Reisen|Vor Tropfen|Vor Stolperfallen
+Wovor hat man bei Hippopotomonstrosesquippedaliophobie Angst?|Vor langen Wörtern;Lange Wörter|Vor Flusspferden|Vor dem Zoo|Vor Fabelwesen
+Wovor hat man bei Gephyrophobie Angst?|Vor Brücken;Brücken|Vor Giraffen|Vor Geschenken|Vor Schluckauf
+Wovor hat man bei Koumpounophobie Angst?|Vor Knöpfen;Knöpfe|Vor Kompost|Vor Mitbewohnern|Vor Zusammengesetztem
+Wovor hat man bei Omphalophobie Angst?|Vor Bauchnabeln;Bauchnabel|Vor Omas|Vor Elefanten|Vor Regenschirmen
+Wovor hat man bei Turophobie Angst?|Vor Käse;Käse|Vor Touristen|Vor Türmen|Vor Stieren
+Wovor hat man bei Globophobie Angst?|Vor Luftballons;Luftballons;Vor Ballons;Ballons|Vor Weltreisen|Vor Glühbirnen|Vor Konzernen
+Wovor hat man bei Chionophobie Angst?|Vor Schnee;Schnee|Vor kleinen Hunden|Vor Kinosälen|Vor Zwillingen
+Wovor hat man bei Ablutophobie Angst?|Vor dem Waschen;Waschen;Vor dem Baden;Baden;Duschen;Vor dem Duschen|Vor Blütenstaub|Vor dem Abschied|Vor Ebbe
+Wovor hat man bei Somniphobie Angst?|Vor dem Schlafen;Schlafen;Vor dem Einschlafen;Schlaf;Vor Schlaf|Vor dem Sommer|Vor Rechenaufgaben|Vor Weinkellnern`,
+  'Marken und Namen':`Wie hieß Google ganz am Anfang?|BackRub|FindFox|Looksy|PageHunter
+Wie hieß die Vorgängerband von Queen?|Smile|Crown|The Royals|Velvet
+Wie hieß Pepsi ursprünglich?|Brad’s Drink;Brads Drink|Fizz Cola|Carolina Tonic|Bubble Joe
+Wie sollte Micky Maus zuerst heißen?|Mortimer;Mortimer Maus|Milton|Mister Cheese|Moritz
+Wofür stehen die beiden M bei M&M’s?|Mars und Murrie|Milk und Magic|Mini und More|Max und Morris
+Was stellte Nintendo bei der Gründung 1889 her?|Spielkarten|Regenschirme|Porzellanpuppen|Taschenuhren
+Womit handelte Samsung in den ersten Jahren unter anderem?|Mit getrocknetem Fisch;Getrockneter Fisch;Trockenfisch;Fisch|Mit Fahrradklingeln|Mit Seidenschals|Mit Grabsteinen
+Was stellte Nokia als Erstes her?|Papier|Skier|Saunaöfen|Wollmützen
+Was baute Lamborghini vor den Sportwagen?|Traktoren;Trecker|Kühlschränke|Motorboote|Rasenmäher
+Was war der erste Artikel, der auf der Seite verkauft wurde, die später eBay hieß?|Ein kaputter Laserpointer;Laserpointer|Eine gebrauchte Zahnbürste|Ein Beatles-Poster|Ein Toaster
+Wie heißt Barbie mit Nachnamen?|Roberts|Miller|Sparkle|Hollywood
+Wie hieß der blaue Vogel im alten Twitter-Logo?|Larry|Tweety|Steve|Pip
+Wofür war die Knete Play-Doh ursprünglich gedacht?|Zum Reinigen von Tapeten;Tapetenreiniger;Tapeten reinigen|Als Zahnfüllung|Zum Abdichten von Fenstern|Als Fischköder
+Als was wurde Luftpolsterfolie ursprünglich entwickelt?|Als Tapete;Tapete|Als Schwimmhilfe|Als Bettdecke|Als Sitzkissen
+Wie wollte Jeff Bezos Amazon zuerst nennen?|Cadabra|Bookzilla|Everything Store|Nile
+Wie heißt das Michelin-Männchen eigentlich?|Bibendum|Gummibert|Pneumo|Monsieur Rond`,
+  'Geschichte':`Gegen wen verlor Australien 1932 einen „Krieg“?|Gegen Emus;Emus|Gegen Kaninchen|Gegen Kängurus|Gegen Tasmanien
+Womit reinigten die alten Römer unter anderem ihre Wäsche?|Mit Urin;Urin|Mit Wein|Mit Olivenkernen|Mit Eselsmilch
+Was überflutete 1814 Straßen in London?|Bier|Tee|Gin|Tinte
+Was überflutete 1919 einen Teil von Boston?|Melasse;Sirup|Tomatensoße|Milch|Flüssige Seife
+Welche seltsame Plage brach 1518 in Straßburg aus?|Die Tanzwut;Tanzwut;Tanzen;Tanzseuche|Die Lachkrankheit|Das große Niesen|Die Schlafsucht
+Womit wurde im 17. Jahrhundert in den Niederlanden wild spekuliert?|Mit Tulpenzwiebeln;Tulpenzwiebeln;Tulpen|Mit Käselaiben|Mit Holzschuhen|Mit Windmühlenflügeln
+Wie lange dauerte der Krieg zwischen Großbritannien und Sansibar 1896?|Weniger als eine Stunde;Unter einer Stunde;38 Minuten;Etwa 40 Minuten;45 Minuten|Genau eine Woche|Einen Nachmittag und eine Nacht|100 Tage
+Welche Frucht mieteten reiche Briten im 18. Jahrhundert, um damit anzugeben?|Ananas|Bananen|Wassermelonen|Granatäpfel
+Als was wurde Ketchup in den USA der 1830er verkauft?|Als Medizin;Medizin;Medikament;Arznei|Als Haarfarbe|Als Rostschutz|Als Babynahrung
+Welches Tier wurde 1386 in Frankreich nach einem Prozess hingerichtet?|Ein Schwein;Schwein;Eine Sau|Ein Hahn|Ein Esel|Ein Wolf
+Wen wollte Kaiser Caligula der Überlieferung nach zum Konsul machen?|Sein Pferd;Ein Pferd;Pferd|Seinen Friseur|Seinen Papagei|Seine Amme
+Womit radierte man, bevor es Radiergummis gab?|Mit Brot;Brot|Mit Käserinde|Mit Kerzenwachs|Mit Hasenfell
+Was war von 1900 bis 1920 eine olympische Disziplin?|Tauziehen|Sackhüpfen|Armdrücken|Schubkarrenrennen
+In welcher Sportart war Abraham Lincoln als junger Mann kaum zu schlagen?|Ringen|Bogenschießen|Hufeisenwerfen|Eislaufen
+Welches Getränk ließ Schwedens König Gustav III. angeblich an Häftlingen testen, weil er es für giftig hielt?|Kaffee|Limonade|Kakao|Buttermilch
+Womit weckten „Knocker-ups“ in England früher die Arbeiter?|Mit langen Stöcken am Fenster;Mit einem Stock;Mit Stöcken;Langer Stock|Mit einer Trompete|Mit kaltem Wasser|Mit abgerichteten Hähnen`,
+  'Essen und Trinken':`Woraus wird der rote Farbstoff Karmin gewonnen?|Aus Läusen;Läuse;Schildläuse;Aus Schildläusen|Aus Roter Bete|Aus Korallen|Aus Rost
+Was ist eine Banane botanisch gesehen?|Eine Beere;Beere|Ein Gemüse|Eine Nuss|Eine Wurzel
+Was lebt im sardischen Käse Casu Marzu?|Maden;Lebende Maden;Fliegenmaden;Fliegenlarven;Larven|Ameisen|Tausendfüßler|Kleine Schnecken
+Woraus werden die Bohnen für den Kaffee Kopi Luwak gesammelt?|Aus dem Kot von Schleichkatzen;Aus Katzenkot;Aus Kot;Kot|Aus Vogelnestern|Aus dem Meer|Aus Ameisenhaufen
+Aus welchem Land stammt die Pizza Hawaii?|Aus Kanada;Kanada|Aus Deutschland|Aus Australien|Aus den Philippinen
+In welchem Land wurde der Caesar Salad erfunden?|In Mexiko;Mexiko|In Italien|In Griechenland|In Monaco
+Was bedeutet „Tiramisu“ wörtlich?|Zieh mich hoch|Süße Sünde|Kalte Schwester|Noch ein Löffel
+Was bedeutet „Vermicelli“ wörtlich?|Würmchen;Kleine Würmer;Würmer|Fädchen|Engelshaar|Schnürsenkel
+Was ist Surströmming aus Schweden?|Vergorener Hering;Fermentierter Hering;Fermentierter Fisch;Hering|Saure Rentiermilch|Geräuchertes Moos|Ein Eis aus Birkensaft
+Worin wird Haggis traditionell gegart?|In einem Schafsmagen;Schafsmagen;Schafmagen|In einem Torfballen|In Kohlblättern|In einem Whiskyfass
+Welche Farbe hatten viele Möhren, bevor die orangen sich durchsetzten?|Violett;Lila|Blau|Schwarz-weiß|Pink
+Woraus wird das mongolische Getränk Airag gemacht?|Aus Stutenmilch;Stutenmilch;Pferdemilch;Aus Pferdemilch|Aus Baumrinde|Aus Kamelhöckern|Aus geschmolzenem Schnee und Salz
+Was ist Hákarl aus Island?|Fermentierter Hai;Vergorener Hai;Hai|Gegrillter Papageitaucher|Lavabrot|Schafskopfsuppe
+Was bekommt man in Köln, wenn man einen „Halven Hahn“ bestellt?|Ein Roggenbrötchen mit Käse;Brötchen mit Käse;Käsebrötchen;Käse|Eine halbe Portion Pommes|Ein kleines Bier|Eine Hühnersuppe
+Was ist ein „Falscher Hase“?|Ein Hackbraten;Hackbraten|Ein Hefezopf|Eine Gemüsesülze|Ein Kaninchen in Senf
+Was sind in den USA „Rocky Mountain Oysters“?|Stierhoden;Hoden;Bullenhoden|Frittierte Pilze|Gegrillte Kakteen|Austern mit Speck`,
+  'Rund um die Welt':`Was darf man in Singapur nicht einfach so verkaufen?|Kaugummi;Kaugummis|Kuckucksuhren|Sonnenbrillen|Luftballons
+Was ist auf der Flagge von Mosambik zu sehen?|Ein Sturmgewehr;Ein Gewehr;Gewehr;Eine AK-47;Kalaschnikow;Eine Kalaschnikow|Ein Faultier|Ein Fahrrad|Eine Kokosnuss
+Was bedeutet „Kuala Lumpur“ wörtlich?|Schlammige Flussmündung;Schlammiger Zusammenfluss|Stadt der Türme|Heimat der Affen|Goldener Hafen
+Was bedeutet das arabische Wort hinter „Sahara“?|Wüste|Endlos|Durst|Heißer Wind
+Was jagen Leute im englischen Gloucestershire einen steilen Hügel hinunter?|Einen Käselaib;Käse;Einen Käse|Ein Ferkel|Einen Fußball aus Leder|Den Bürgermeister
+Was tragen die Teilnehmer einer Weltmeisterschaft im finnischen Sonkajärvi?|Eine Frau;Ihre Frau;Ihre Frauen;Frauen;Ehefrauen|Einen Baumstamm|Einen Kasten Bier|Einen Saunaofen
+Womit bewerfen sich die Leute beim Karneval im italienischen Ivrea?|Mit Orangen;Orangen|Mit Mehl|Mit Spaghetti|Mit Fischen
+Wozu lädt man im thailändischen Lopburi die Affen der Stadt ein?|Zu einem Festessen;Zu einem Buffet;Buffet;Essen;Zum Essen|Zu einem Umzug|Zu einem Bad im Tempel|Zu einem Wettklettern
+Was essen viele Japaner zu Weihnachten?|Frittiertes Hähnchen;KFC;Hähnchen;Chicken;Brathähnchen|Pizza mit Thunfisch|Grünen Wackelpudding|Bratwurst
+Was isst man in Spanien an Silvester zu den Glockenschlägen?|Weintrauben;Trauben;Zwölf Trauben;12 Trauben|Oliven|Mandeln|Knoblauchzehen
+Was werfen Dänen an Silvester traditionell gegen die Türen ihrer Freunde?|Geschirr;Teller;Altes Geschirr|Schneebälle|Heringe|Alte Schuhe
+Was tragen viele Italiener an Silvester, weil es Glück bringt?|Rote Unterwäsche|Zwei verschiedene Socken|Einen Lorbeerkranz|Einen falschen Bart
+Warum schließen viele Leute im kanadischen Churchill ihre Autos nicht ab?|Als Zuflucht vor Eisbären;Wegen Eisbären;Eisbären|Weil die Schlösser einfrieren|Weil Autos dort allen gehören|Weil es dort nur zwei Autos gibt
+Was hat Saudi-Arabien nicht?|Einen dauerhaften Fluss;Flüsse;Fluss;Einen Fluss|Eine Autobahn|Einen Berg|Eine Eisbahn
+Wonach ist in Island das Telefonbuch sortiert?|Nach Vornamen;Vornamen;Vorname|Nach Schuhgröße|Nach Beruf|Nach Vulkanen
+Welches Tier darf man in der Schweiz nicht allein halten, weil es sonst einsam wird?|Meerschweinchen;Ein Meerschweinchen|Den Goldhamster|Den Igel|Die Landschildkröte`,
+  'Wissen und Technik':`Was regnet es vermutlich tief im Inneren des Neptun?|Diamanten|Flüssiges Gold|Glasscherben|Salz
+Welche Farbe hat der Sonnenuntergang auf dem Mars?|Blau|Grün|Tiefrot|Violett
+Was dauert auf der Venus länger als ein Jahr?|Ein Tag;Tag|Ein Gewitter|Eine Mondfinsternis|Ein Vulkanausbruch
+Was schlug Alan Shepard auf dem Mond?|Golfbälle;Golfball;Einen Golfball|Ein Zelt auf|Einen Purzelbaum|Einen Tennisball
+Wie lautete der Mädchenname der Mutter von Mondfahrer Buzz Aldrin?|Moon|Star|Rocket|Armstrong
+Was fand man 1947 in einem Computer und klebte es ins Logbuch?|Eine Motte;Motte|Einen Kaugummi|Eine Haarnadel|Einen Kassenzettel
+Was zeigte die erste Webcam der Welt?|Eine Kaffeemaschine;Kaffeemaschine;Kaffeekanne;Eine Kaffeekanne|Ein Aquarium|Einen Parkplatz|Eine schlafende Katze
+Was schmolz in der Tasche des Mannes, der daraufhin die Mikrowelle erfand?|Ein Schokoriegel;Schokoriegel;Schokolade|Ein Stück Butter|Eine Kerze|Ein Lippenstift
+Was entdeckte Hennig Brand 1669, als er literweise Urin einkochte?|Phosphor|Schießpulver|Backpulver|Neon
+Nach wem wurde das Klonschaf Dolly benannt?|Nach Dolly Parton;Dolly Parton|Nach der Tochter des Forschers|Nach einer Puppe im Labor|Nach dem Dalai Lama
+Was ist eines der größten Lebewesen der Erde und wächst in Oregon?|Ein Pilz;Pilz;Hallimasch|Ein Kürbis|Ein Kaktus|Ein Efeu
+Wonach riecht der Weltraum laut manchen Astronauten?|Nach angebranntem Steak;Verbranntes Steak;Steak;Verbranntes Fleisch|Nach Pfefferminz|Nach frischer Farbe|Nach altem Buch
+Wovon haben Babys mehr als Erwachsene?|Knochen|Wimpern|Rippenpaare|Augenmuskeln
+Welcher Teil des Körpers bekommt seinen Sauerstoff größtenteils direkt aus der Luft?|Die Hornhaut im Auge;Hornhaut;Augen;Das Auge|Die Zungenspitze|Die Fingernägel|Das Trommelfell
+Wie lange hatte der US-Amerikaner Charles Osborne Schluckauf?|68 Jahre|11 Monate|Genau 100 Tage|7 Jahre
+Wogegen sollte Viagra ursprünglich helfen?|Gegen Herzbeschwerden;Herzbeschwerden;Angina pectoris;Herzprobleme;Bluthochdruck|Gegen Haarausfall|Gegen Heuschnupfen|Gegen Seekrankheit`,
+  'Film, Musik und Promis':`Was nahm Hitchcock in „Psycho“ als Filmblut?|Schokoladensirup;Schokosirup;Schokoladensoße;Schokosoße|Traubensaft|Rote Tinte|Tomatensuppe
+Was verbirgt sich hinter dem grünen Code in „Matrix“?|Sushi-Rezepte;Rezepte;Sushi|Ein Liebesbrief|Fahrpläne der U-Bahn|Der Text eines Kinderlieds
+Welche Maske wurde für Michael Myers in „Halloween“ umgebaut?|Eine Maske von Captain Kirk;Captain Kirk;Kirk|Eine Maske von Elvis|Eine Schwimmmaske|Eine Maske von Richard Nixon
+Welche Tiere lieferten in „Jurassic Park“ Laute für die Velociraptoren, und zwar bei der Paarung?|Schildkröten|Pfauen|Kamele|Waschbären
+Wer war das Vorbild für Chewbacca?|Der Hund von George Lucas;George Lucas’ Hund;Ein Hund;Hund|Ein Türsteher aus San Francisco|Der Yeti aus einem Kinderbuch|Ein Schulfreund mit langen Haaren
+Wie hieß „Yesterday“ von den Beatles, bevor der Text fertig war?|Scrambled Eggs;Rührei;Rühreier|Lonely Monday|Apple Pie|Banana Bread
+Was verbot Van Halen im Vertrag hinter der Bühne?|Braune M&M’s;Braune M&Ms;M&Ms|Blaue Handtücher|Gurken|Digitaluhren
+Was musste Nicolas Cage der Mongolei zurückgeben?|Einen Dinosaurierschädel;Dinosaurierschädel;Dinoschädel;Einen Dinoschädel|Ein Kamel|Einen Goldhelm|Eine Jurte
+Welches Tier wurde Justin Bieber 2013 am Flughafen München abgenommen?|Ein Affe;Affe;Kapuzineraffe|Ein Papagei|Ein Leguan|Ein Tigerbaby
+Als was arbeitete Harrison Ford, bevor er berühmt wurde?|Als Tischler;Tischler;Schreiner;Zimmermann;Als Schreiner;Als Zimmermann|Als Pferdepfleger|Als Bademeister|Als Busfahrer
+Woraus war der Schnee im Film „Der Zauberer von Oz“?|Aus Asbest;Asbest|Aus Reis|Aus Gänsefedern|Aus Waschpulver
+Welche Wildkatze führte Salvador Dalí an der Leine spazieren?|Einen Ozelot;Ozelot|Einen Luchs|Einen Schneeleoparden|Einen Puma
+Mit welchem Geräusch begann das Summen der Lichtschwerter in „Star Wars“?|Mit einem alten Filmprojektor;Filmprojektor;Projektor|Mit einem Bienenstock|Mit einem Rasierapparat|Mit einem Staubsauger
+Was ist Brian May von Queen außer Gitarrist noch?|Astrophysiker;Physiker;Astronom|Tierarzt|Pilot|Zahnarzt
+Was hat Daniel Radcliffe beim Dreh der „Harry Potter“-Filme reihenweise verbraucht?|Brillen|Umhänge|Besen|Perücken
+Wie viel Text spricht Arnold Schwarzenegger im ersten „Terminator“ ungefähr?|Weniger als 100 Wörter;Unter 100 Wörter|Genau einen Satz|Über 3.000 Wörter|Gar keinen, er wurde ersetzt`
+};
+const LIE_CATS = Object.keys(LIE_QS), LIE_TRUTH = 2, LIE_FOOL = 1, LIE_LEN = 70;
+const lieList = cat => cat === OWN_QS ? ownOf('lie').map(x => ({ cat, q:x.q, a:splitAnswers(x.a), lies:[] })) : LIE_QS[cat].split('\n').map(l => { const [q, a, ...lies] = l.split('|'); return { cat, q, a:a.split(';'), lies }; });
+const lieSame = (a, b) => slfPlain(slfBare(a)) === slfPlain(slfBare(b));
+// Alle Antworten sehen gleich aus: großer Anfang, kein Punkt am Ende. Sonst verrät die Schreibweise die Lüge.
+const lieClean = w => { const s = String(w || '').replace(/\s+/g, ' ').trim().slice(0, LIE_LEN).replace(/[.\s]+$/, ''); return /[\p{L}\p{N}]/u.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : ''; };
+function lieStart(r){
+  I = { game:'lie', phase:'write', round:0, rounds:r.rounds, step:0, cats:pickedCats('lie', r), pl:{}, order:[] };
+  partyJoiners(); lieRound();
+}
+function lieRound(skip){
+  partyJoiners();
+  for (const p of Object.values(I.pl)) Object.assign(p, { lie:'', hit:0, vote:null, ready:false, plus:0 });
+  let pool = I.cats.flatMap(lieList);
+  if (!pool.length) pool = LIE_CATS.flatMap(lieList);
+  let used = store.get('lieUsed', []), free = pool.filter(x => !used.includes(x.q));
+  if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
+  const q = free[rnd(free.length)];
+  store.set('lieUsed', [...used, q.q]);
+  Object.assign(I, { q, phase:'write', step:I.step + 1, round:skip ? I.round : I.round + 1, order:[...onlineKeys()].filter(k => I.pl[k]), opts:[] });
+  partyPush();
+}
+// Gleiche Lügen werden zu einer Antwort zusammengelegt, beide bekommen dafür Punkte
+function lieOpen(){
+  const opts = [{ t:lieClean(I.q.a[0]), real:true, by:[] }];
+  for (const k of I.order) {
+    const p = I.pl[k];
+    if (!p || !p.lie) continue;
+    const o = opts.find(x => !x.real && lieSame(x.t, p.lie));
+    if (o) o.by.push({ k, n:p.name }); else opts.push({ t:p.lie, by:[{ k, n:p.name }] });
+  }
+  const want = Math.max(4, opts.length + 1);
+  for (const t of shuffle(I.q.lies)) if (opts.length < want && !opts.some(x => lieSame(x.t, t))) opts.push({ t, by:[] });
+  I.opts = shuffle(opts); I.phase = 'vote';
+}
+function lieReveal(){
+  for (const k of I.order) {
+    const p = I.pl[k], o = p && p.vote !== null && I.opts[p.vote];
+    if (!o) continue;
+    if (o.real) { p.score += LIE_TRUTH; p.plus += LIE_TRUTH; }
+    for (const b of o.by) if (I.pl[b.k]) { I.pl[b.k].score += LIE_FOOL; I.pl[b.k].plus += LIE_FOOL; }
+  }
+  I.phase = 'reveal';
+}
+function lieCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k) && I.pl[k]), all = f => act.length > 1 && act.every(k => f(I.pl[k]));
+  if (I.phase === 'write' && all(p => p.lie)) lieOpen();
+  else if (I.phase === 'vote' && all(p => p.vote !== null)) lieReveal();
+  else if (I.phase === 'reveal' && all(p => p.ready)) { lieNext(); return; }
+  partyPush();
+}
+function lieNext(){ if (I.round < I.rounds) lieRound(); else partyOver(); }
+function lieSync(){
+  partyJoiners();
+  const here = partyHere();
+  // Wer kommt, solange geschrieben wird, macht gleich mit
+  if (I.phase === 'write') for (const k of onlineKeys()) if (I.pl[k] && !I.order.includes(k)) { Object.assign(I.pl[k], { lie:'', hit:0 }); I.order.push(k); }
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) { delete I.pl[k]; I.order = I.order.filter(x => x !== k); }
+  lieCheck();
+}
+function lieAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || !I.order.includes(k)) return;
+  if (a.t === 'lie' && I.phase === 'write' && a.step === I.step && !p.lie) {
+    const w = lieClean(a.w);
+    if (!w) return;
+    // Die echte Antwort darf nicht zweimal auf dem Bildschirm stehen
+    if (I.q.a.some(x => lieSame(x, w)) || boardFits(w, I.q.a)) p.hit = (p.hit || 0) + 1; else p.lie = w;
+  }
+  else if (a.t === 'vote' && I.phase === 'vote' && p.vote === null) {
+    const i = Number(a.who), o = I.opts[i];
+    if (!o || o.by.some(b => b.k === k)) return;
+    p.vote = i;
+  }
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  lieCheck();
+}
+function lieForce(){
+  if (I.phase === 'reveal') { lieNext(); return; }
+  if (I.phase === 'write') lieOpen(); else lieReveal();
+  partyPush();
+}
+// Lösung und Verfasser gehen erst bei der Auflösung an die Handys
+function lieState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, on = onlineKeys();
+  for (const [k, p] of Object.entries(I.pl)) {
+    const own = I.phase === 'vote' ? I.opts.findIndex(o => o.by.some(b => b.k === k)) : -1;
+    pl[k] = { name:p.name, score:p.score, plus:open ? p.plus || 0 : 0, done:I.phase === 'write' ? !!p.lie : I.phase === 'vote' ? p.vote !== null : true, hit:p.hit || 0, own, vote:open && p.vote !== undefined ? p.vote : null, ready:!!p.ready, on:on.has(k) };
+  }
+  return { game:'lie', mode:'lie', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, cat:I.q.cat, q:I.q.q,
+    opts:I.phase === 'write' ? null : I.opts.map(o => open ? { t:o.t, real:!!o.real, by:o.by } : { t:o.t }), winners:I.winners || null, kicked:room.kicked };
+}
+const lieCount = st => { const a = (st.order || []).filter(k => st.pl[k] && st.pl[k].on); return a.filter(k => st.pl[k].done).length + ' von ' + a.length + (st.phase === 'write' ? ' haben gelogen' : ' haben getippt'); };
+function lieHtml(st, me){
+  if (st.phase === 'over') return partyOverHtml(st, me);
+  const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], opts = st.opts || [];
+  const ask = '<div class="gq"><small>' + esc(st.cat) + '</small><h2>' + esc(st.q) + '</h2></div>', count = '<p class="status" id="lCount">' + lieCount(st) + '</p>';
+  const watch = me && !inGame ? '<div class="result info">Ab der nächsten Frage bist du dabei.</div>' : '';
+  if (st.phase === 'write') return ask + watch + (!inGame ? '' : mine.done ? '<div class="result info">Deine Lüge ist abgegeben.</div>'
+    : (mine.hit ? '<div class="result no">Zu nah an der echten Antwort. Denk dir etwas anderes aus.</div>' : '') +
+      '<label class="gnum"><span>Deine Lüge</span><input class="field ltext" id="lText" data-q="' + st.step + '" data-h="' + (mine.hit || 0) + '" type="text" autocomplete="off" autocapitalize="sentences" maxlength="' + LIE_LEN + '" enterkeyhint="send"></label>' +
+      '<div class="actions"><button type="button" class="btn primary" data-act="lie">Lüge abgeben</button></div>') + count;
+  if (st.phase === 'vote') {
+    const can = inGame && !mine.done;
+    return ask + watch + '<div class="ivote lies">' + opts.map((o, i) => !can ? '<div>' + esc(o.t) + '</div>'
+      : i === mine.own ? '<div class="own">' + esc(o.t) + '<small>deine Lüge</small></div>'
+      : '<button type="button" class="' + (seat.pick === String(i) ? 'on' : '') + '" aria-pressed="' + (seat.pick === String(i)) + '" data-act="pick" data-v="' + i + '">' + esc(o.t) + '</button>').join('') + '</div>' +
+      (can ? '<div class="actions"><button type="button" class="btn primary" data-act="vote"' + (seat.pick ? '' : ' disabled') + '>' + (seat.pick ? 'Das ist die echte' : 'Welche ist echt?') + '</button></div>' : inGame ? '<div class="result info">Dein Tipp ist abgegeben.</div>' : '') + count;
+  }
+  const who = k => k === me ? 'du' : st.pl[k].name, votes = i => order.filter(k => st.pl[k].vote === i), up = s => s.charAt(0).toUpperCase() + s.slice(1), pts = n => n === 1 ? '1 Punkt' : n + ' Punkte';
+  const real = opts.findIndex(o => o.real), found = votes(real), hit = mine && opts[mine.vote], fooled = inGame && opts.some((o, i) => (o.by || []).some(b => b.k === me) && votes(i).length);
+  const names = up(listNames(found.map(who))), sum = !found.length ? 'Niemand hat die echte Antwort gefunden.' : names + (found.length > 1 ? ' haben' : found[0] === me ? ' hast' : ' hat') + ' die echte Antwort gefunden.';
+  const said = !inGame ? sum : (hit && hit.real ? 'Richtig erkannt!' : hit ? 'Reingefallen!' : 'Du hast nicht getippt.') + (fooled ? ' Deine Lüge hat funktioniert.' : '') + (mine.plus ? ' ' + pts(mine.plus) + ' für dich.' : '');
+  const from = o => (o.by || []).length ? 'Lüge von ' + listNames(o.by.map(b => b.k === me ? 'dir' : b.n)) : 'Lüge der App';
+  return ask + '<div class="iword"><small>Die echte Antwort</small><b>' + esc((opts[real] || {}).t || '') + '</b></div>' +
+    '<div class="result ' + (!inGame ? 'info' : mine.plus ? 'good' : 'no') + '">' + esc(said) + '</div>' +
+    (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">' + (st.round < st.rounds ? 'Nächste Frage' : 'Zum Endstand') + '</button>') + '</div>' : '') +
+    '<div class="box done llist">' + (inGame ? '<p class="muted">' + esc(sum) + '</p>' : '') + opts.map((o, i) => [o, votes(i)]).filter(([o]) => !o.real).sort((a, b) => b[1].length - a[1].length).map(([o, v]) =>
+      '<div class="lrow"><b>' + esc(o.t) + '</b><span>' + esc(from(o)) + '</span>' + (v.length ? '<span class="bad">Reingefallen: ' + esc(listNames(v.map(who))) + '</span>' : '') + '</div>').join('') + '</div>' + partyRank(st, me);
+}
+// Wer gerade tippt, behält sein Eingabefeld
+function lieKeep(st){
+  const f = $('#lText'), mine = st.pl[seat.key];
+  if (!f || st.phase !== 'write' || f.dataset.q !== String(st.step) || !mine || mine.done || f.dataset.h !== String(mine.hit || 0)) return false;
+  $('#lCount').textContent = lieCount(st);
+  return true;
+}
+function lieClick(act, v, st, b){
+  if (act !== 'lie') return false;
+  const f = $('#lText'), w = lieClean(f.value);
+  if (!w) { toast('Erfinde zuerst eine Antwort.'); f.focus(); return true; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  send({ t:'lie', w, step:Number(f.dataset.q) });
   return true;
 }
 /* ---------- Stadt, Land, Fluss ----------
@@ -6497,6 +6815,12 @@ const PARTY = {
     how:'Alle sehen dieselbe Frage und tippen verdeckt eine Zahl ein. Wer am nächsten dran ist, bekommt den Punkt.',
     rules:[['Fragen', 'rounds', [[5, '5'], [10, '10'], [15, '15'], [20, '20']]]],
     start:guessStart, state:guessState, html:guessHtml, sync:guessSync, action:guessAction, force:guessForce, keep:guessKeep, label:() => 'Jetzt auflösen', extra:() => I.phase === 'ask' ? ['Frage überspringen', () => { if (I && I.phase === 'ask') guessRound(true); }] : null },
+  lie:{ key:'lieMatch', store:'lie', min:2, defaults:{ rounds:8 }, cats:LIE_CATS, short:'Erfindet falsche Antworten und findet die echte. Ab 2 Spielern.', next:'Nächste Frage',
+    text:'Zu einer kuriosen Frage erfindet jeder eine glaubwürdige Lüge. Danach sucht ihr die echte Antwort. Du brauchst kein Spotify.',
+    foot:'Punkte: 2, wenn du die echte Antwort findest, und 1 für jeden, der auf deine Lüge hereinfällt. Die App mischt eigene Lügen unter, die bringen niemandem Punkte.',
+    how:'Zu einer kuriosen Frage erfindet jeder eine glaubwürdige Lüge. Danach tippt ihr, welche Antwort echt ist. Wer andere hereinlegt, bekommt Punkte.',
+    rules:[['Fragen', 'rounds', [[5, '5'], [8, '8'], [12, '12'], [16, '16']]]],
+    start:lieStart, state:lieState, html:lieHtml, sync:lieSync, action:lieAction, force:lieForce, keep:lieKeep, click:lieClick, label:() => I.phase === 'write' ? 'Weiter zur Auswahl' : 'Jetzt auflösen', extra:() => I.phase === 'write' ? ['Frage überspringen', () => { if (I && I.phase === 'write') lieRound(true); }] : null },
   slf:{ key:'slfMatch', store:'slf', min:2, defaults:{ rounds:5, off:SLF_CATS.slice(6) }, cats:SLF_CATS, leastCats:3, short:'Alle schreiben gleichzeitig, bis jemand stoppt. Ab 2 Spielern.', next:'Nächste Runde',
     text:'Ein Buchstabe wird ausgelost, alle schreiben gleichzeitig am eigenen Handy. Wer alle Felder voll hat, drückt Stopp. Du brauchst kein Spotify.',
     foot:'Punkte: 10 für ein Wort, das sonst niemand hat, 5 für ein gleiches Wort. 20, wenn sonst niemand in der Kategorie etwas Gültiges hat. Ein Wort wird gestrichen, wenn mehr als die Hälfte der anderen Einspruch erhebt. Q, X und Y kommen nicht vor.',
@@ -10643,7 +10967,7 @@ const HUB_ICONS = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.200v13.600c0 .8.9 1.3 1.6.8l10-6.800c.6-.4.6-1.2 0-1.600l-10-6.800C8.9 3.9 8 4.4 8 5.200z"/></svg>'
 };
 const GAMES = [
-  { name:'Musikquiz', desc:'Songs aus euren Playlists erraten', art:'<span class="record"><i></i></span>', open:() => renderHost() },
+  { name:'Musikquiz', desc:'Aus euren Playlists', art:'<span class="record"><i></i></span>', open:() => renderHost() },
   { name:'Imposter', desc:'Ab 3 Spielern', cls:'gimp', open:() => openParty('imposter'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => '<g transform="translate(' + (39 + i * 78) + ' 0)" fill="' + (i === 3 ? '#FFD23D' : '#8E7BFF') + '"><circle cx="0" cy="58" r="21"/><path d="M-34 230V150c0-40 14-62 34-62s34 22 34 62v80z"/>' + (i === 3 ? '<path d="M-31 45h62v7h-62zM-18 45c0-20 4-27 18-27s18 7 18 27z" fill="#15102E"/>' : '') + '</g>').join('') + '</svg>' },
   { name:'Schätzfragen', desc:'Ab 2 Spielern', cls:'ggue', open:() => openParty('guess'),
@@ -10651,7 +10975,9 @@ const GAMES = [
   { name:'Stadt, Land, Fluss', desc:'Ab 2 Spielern', cls:'gslf', open:() => openParty('slf'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['S', 95, 62, -9], ['L', 195, 56, 4], ['F', 295, 64, -4]].map(([l, x, y, r]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-39" y="-39" width="78" height="78" rx="18" fill="' + (l === 'L' ? '#FFD23D' : '#fff') + '"/><text y="19" text-anchor="middle" font-size="54" font-weight="700" fill="#7A2E00" font-family="-apple-system,system-ui,sans-serif">' + l + '</text></g>').join('') + '</svg>' },
   { name:'Quizboard', desc:'Solo oder im Team', cls:'gboard', open:() => openParty('board'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' },
+  { name:'Wer lügt?', desc:'Ab 2 Spielern', cls:'glie', open:() => openParty('lie'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
@@ -10883,6 +11209,7 @@ function wire(){
   $('#iBody').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && I && PARTY[I.game].host) PARTY[I.game].host(b.dataset.act, b.dataset.v); });
   $('#pMain').addEventListener('keydown', e => { if (e.target.id === 'bAns' && e.key === 'Enter') { e.preventDefault(); $('#pMain [data-act="ans"]').click(); } });
   $('#pMain').addEventListener('input', guessInput);
+  $('#pMain').addEventListener('keydown', e => { if (e.target.id === 'lText' && e.key === 'Enter') { e.preventDefault(); $('#pMain [data-act="lie"]').click(); } });
   $('#pMain').addEventListener('input', slfInput);
   $('#pMain').addEventListener('keydown', slfEnter);
   $('#pMain').addEventListener('keydown', e => { if (e.target.id === 'gNum' && e.key === 'Enter') { e.preventDefault(); $('#pMain [data-act="num"]').click(); } });
