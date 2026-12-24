@@ -274,8 +274,19 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .ownpic img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 .buzzer{display:block;width:min(56vw,210px);aspect-ratio:1;margin:1.4rem auto .4rem;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#F0394B,#B30F24 70%);color:#fff;font-family:var(--head);font-size:1.7rem;font-weight:700;box-shadow:0 8px 0 #6E0816,0 16px 28px rgba(0,0,0,.3)}
 .buzzer:active{transform:translateY(6px);box-shadow:0 2px 0 #6E0816,0 6px 12px rgba(0,0,0,.3)}
-.bteam{display:block;width:100%;margin-top:.6rem;padding:.9rem 1.1rem;border:0;border-radius:18px;color:#fff;text-align:left}
-.bteam b{display:block;font-size:1.15rem}
+.bteam{margin-top:.6rem;padding:.8rem .9rem .9rem 1.1rem;border-radius:18px;color:#fff;text-align:left}
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-height:44px}
+.thead b{flex:1 1 8rem;min-width:0;font-size:1.15rem;overflow-wrap:anywhere}
+.tbtn{min-height:44px;padding:0 1rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font:inherit;font-size:.9375rem;font-weight:600}
+.tbtn.join{background:#fff;color:#1c1c1e}
+.tchips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
+.tchip{display:inline-flex;align-items:center;min-height:32px;padding:0 .8rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:inherit;font:inherit;max-width:100%;overflow-wrap:anywhere}
+button.tchip{min-height:44px}
+.tnone{margin-top:.6rem}
+.tnone .tchip{background:var(--fill)}
+.btn.tpick{color:#fff}
+#peekBody .btn{margin-top:.6rem}
+#tvBody>.iplay:has(.bteam){max-width:60rem}
 .bteam span{overflow-wrap:anywhere}
 .tdot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.5rem}
 .sword i.ok{color:var(--ok)}
@@ -4517,6 +4528,8 @@ function ownSheet(g){
 }
 function partyRules(g){
   const p = PARTY[g], r = { off:[], ...p.defaults, ...store.get(p.store, {}) };
+  // Früher stand hier die Zahl der Teams
+  if ((g === 'board' || g === 'brand') && r.mode !== 'solo') r.mode = 'team';
   if (!Array.isArray(r.off) || !pickedCats(g, r).length) r.off = p.defaults.off || [];
   return r;
 }
@@ -6684,7 +6697,7 @@ function boardFits(said, answers){
 // „Island“ ist kein Tippfehler für „Irland“: Was genau zu einer anderen Frage der Kategorie passt, gilt nicht
 const boardOther = w => { const x = slfPlain(slfBare(String(w || '').trim())), is = a => slfPlain(slfBare(a)) === x, c = I.boards[I.round - 1][I.q.c]; return !!x && !I.q.a.some(is) && !I.q.song && boardLevels(c.c).flat().some(q => q.a.some(is)); };
 const boardRight = w => (boardFits(w, I.q.a) && !boardOther(w)) || (!!I.q.song && matchLevel(w, I.q.what === 'artist' ? artistTargets(I.q.song.artist) : titleTargets(I.q.song.title)) > 0);
-const TEAM_NAMES = ['Team Rot', 'Team Blau', 'Team Grün'], TEAM_COLORS = ['#C1272D', '#1F5FBF', '#1E7A3C', '#7A3DB8', '#A84F00', '#0B6E75', '#B0246E', '#5A6270'];
+const TEAM_COLORS = ['#C1272D', '#1F5FBF', '#1E7A3C', '#7A3DB8', '#A84F00', '#0B6E75', '#B0246E', '#5A6270'];
 let boardTimer = null, boardTick = null, boardEnd = null;
 const boardMod = () => I.judge === 'mod' && !selfActive();
 const boardTeam = i => Object.keys(I.pl).filter(k => I.pl[k].team === i);
@@ -6711,11 +6724,12 @@ function boardBuild(r){
   return boards;
 }
 function boardStart(r){
-  const boards = boardBuild(r), n = r.mode === 'solo' ? 0 : Math.min(Number(r.mode), onlineKeys().size);
-  I = { game:'board', phase:n ? 'teams' : 'pick', round:1, rounds:boards.length, step:1, judge:r.judge, time:r.time, solo:!n, boards, teams:TEAM_NAMES.slice(0, n).map((name, c) => ({ n:name, c, s:0 })), old:{}, pl:{}, order:[], turn:0, by:null, q:null, att:[] };
+  const boards = boardBuild(r), n = r.mode !== 'solo';
+  I = { game:'board', phase:n ? 'teams' : 'pick', round:1, rounds:boards.length, step:1, judge:r.judge, time:r.time, solo:!n, boards, teams:[], old:{}, pl:{}, order:[], turn:0, by:null, q:null, att:[] };
     const inUse = new Set(boards.flat().flatMap(c => c.qs.map(boardKey)));
   if (boards.some(b => b.some(c => c.c === BOARD_SONGS))) I.spare = boardDeck.filter(c => !inUse.has('song:' + c.uri)).slice(0, 4).map(({ uri, title, artist, duration }) => ({ uri, title, artist, duration }));
   boardDeck = []; boardUnlock();
+  if (n) teamStart();
   boardJoin();
   I.turn = rnd(I.teams.length);
   partyPush();
@@ -6725,16 +6739,16 @@ function boardJoin(){
   partyJoiners();
   for (const k of shuffle(Object.keys(I.pl))) {
     const p = I.pl[k];
-    if (p.team === undefined) {
+    if (p.team == null) {
       if (I.old[k] !== undefined) p.team = I.old[k];
       else if (I.solo) { p.team = I.teams.length; I.teams.push({ n:p.name, c:I.teams.length % TEAM_COLORS.length, s:0 }); }
+      else if (I.phase === 'teams') p.team = null;
       else p.team = I.teams.map((_, i) => i).sort((a, b) => boardTeam(a).length - boardTeam(b).length)[0];
     }
-    I.old[k] = p.team;
+    if (p.team != null) I.old[k] = p.team;
     if (I.solo) I.teams[p.team].n = p.name;
   }
 }
-function boardShuffle(){ Object.keys(I.pl).forEach(k => { delete I.pl[k].team; I.pl[k].ready = false; }); I.old = {}; boardJoin(); partyPush(); }
 function boardGo(phase){
   clearTimeout(boardTimer); boardTimer = null;
     I.phase = phase; I.step++;
@@ -6807,10 +6821,8 @@ function boardOver(){
   partyPush(); store.del(PARTY.board.key);
 }
 function boardReady(force){
-  if (I.teams.some((_, i) => !boardTeam(i).length)) { if (force) toast('Jedes Team braucht mindestens einen Spieler.'); return false; }
-  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
-  if (!force && !(act.length > 1 && act.every(k => I.pl[k].ready))) return false;
-  boardGo('pick'); return true;
+  if (!teamReady(force)) return false;
+  boardGo('pick'); boardJoin(); return true;
 }
 function boardSync(){
   const here = partyHere();
@@ -6825,11 +6837,7 @@ function boardSync(){
 function boardAction(k, a){
   const p = I.pl[k];
   if (!p || a.step !== I.step) return;
-  if (I.phase === 'teams') {
-    if (a.t === 'team' && I.teams[a.i]) { p.team = I.old[k] = a.i; p.ready = false; }
-    else if (a.t === 'ready') { p.ready = true; boardReady(false); }
-    else return;
-  }
+  if (I.phase === 'teams') { if (!teamAction(k, a)) return; if (a.t === 'ready') boardReady(false); }
   else if (I.phase === 'pick' && a.t === 'pick' && p.team === I.turn) { if (!boardPick(a.c, a.r)) return; }
   else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !boardMod()) boardJudge(boardRight(a.w), a.w);
     else if (a.t === 'again') { boardSound(); return; }
@@ -6856,6 +6864,7 @@ function boardForce(){
 // Tippen auf dem Haupthandy in der Mitte
 function boardHost(act, v){
   if (!partyRunning()) return;
+  if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
     if (act === 'again') { boardUnlock(); boardSound(); return; }
   if (act === 'field' && I.phase === 'pick') { if (boardPick(...v.split(',').map(Number))) partyPush(); }
   if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
@@ -6863,9 +6872,9 @@ function boardHost(act, v){
 // Lösungen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
 function boardState(){
   const on = onlineKeys(), marks = I.q ? boardMarks() : [], pl = {}, show = I.phase === 'result';
-  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
   return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(),
-    teams:JSON.stringify(I.teams.map((t, i) => ({ n:t.n, c:t.c, s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
     board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts, pic:I.q.pic, snd:I.q.song ? 'song' : I.q.tune ? 'tune' : null } : null, note:I.note || null,
     att:JSON.stringify(marks), sol:show ? (I.q.song ? I.q.song.artist + ' – ' + (stripExtras(I.q.song.title) || I.q.song.title) : I.q.a[0]) : null, winners:I.winners || null, kicked:room.kicked };
 }
@@ -6879,10 +6888,7 @@ function boardHtml(st, me){
     return (best.length ? winHtml(best.map(tn), st.solo && best.length === 1 && best[0] === my, tn(my), plainPts(teams[best[0]].s) + ' Punkte') : whoHtml(GAME_NAMES.board, 'Unentschieden', '')) +
       '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + rank.map(t => '<div class="rrow' + (best.includes(t.i) ? ' w' : '') + '"><span class="rk">' + (1 + rank.filter(x => x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + plainPts(t.s) + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
   }
-  if (st.phase === 'teams') return whoHtml('Quizboard', 'Teams wählen', me ? 'Tippe auf ein Team, um zu wechseln.' : 'Jeder wählt am eigenen Handy.') +
-    teams.map((t, i) => { const tag = me ? 'button' : 'div'; return '<' + tag + (me ? ' type="button" data-act="team" data-v="' + i + '" aria-pressed="' + (i === my) + '"' : '') + ' class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><b>' + esc(t.n) + (i === my ? ' ✓' : '') + '</b><span>' + esc(t.m.join(', ') || 'noch leer') + '</span></' + tag + '>'; }).join('') +
-    (me ? '<div class="actions">' + (st.pl[me] && st.pl[me].ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">Passt so</button>') + '</div>' : '') +
-    '<p class="status">' + Object.values(st.pl).filter(p => p.on && p.ready).length + ' von ' + Object.values(st.pl).filter(p => p.on).length + ' sind bereit</p>';
+  if (st.phase === 'teams') return teamsHtml(st, me, teams);
   const hot = st.phase === 'pick' ? st.turn : st.phase === 'answer' ? st.by : null;
   const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + plainPts(t.s) + '</b></div>').join('') + '</div>';
   if (st.phase === 'pick') {
@@ -6919,6 +6925,7 @@ function boardFlips(st){
 }
 function boardKeep(st){ const f = $('#bAns'); return !!(f && st.phase === 'answer' && !st.mod && f.dataset.q === String(st.step)); }
 function boardAfter(st, me){
+  teamSheetEnd(st);
   if (!st.left) { boardEnd = null; return; }
   const key = st.step + '|' + st.phase + '|' + (me || '');
   if (!boardEnd || boardEnd.key !== key) boardEnd = { key, at:Date.now() + st.left * 1000 };
@@ -6939,7 +6946,8 @@ function boardClick(act, v, st, b){
     const f = boardFlips(st), i = Number(v); seat.flips = f.includes(i) ? f.filter(x => x !== i) : [...f, i];
     send({ t:'flip', x:seat.flips.join(','), step:st.step }); drawParty(seat.room, st); return true;
   }
-  if (act === 'team') { send({ t:'team', i:Number(v), step:st.step }); return true; }
+  if (act === 'team') { send({ t:'team', i:v, step:st.step }); return true; }
+  if (st.phase === 'teams' && teamClick(act, v, st, seat.key)) return true;
   if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'again'].includes(act)) return false;
   if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
   b.disabled = true; setTimeout(() => { if (!b.classList.contains('gone')) b.disabled = false; }, 2500);
@@ -6948,6 +6956,108 @@ function boardClick(act, v, st, b){
   else send({ t:act, step:st.step });
   return true;
 }
+/* ---------- Teams bilden (Quizboard und Markenquiz) ----------
+   Jeder gründet am eigenen Handy ein Team oder tritt einem bei. Das Haupthandy kann alles ändern. */
+const TEAM_MAX = 6, TEAM_LEN = 18, TEAM_COLOR_NAMES = ['Rot', 'Blau', 'Grün', 'Lila', 'Orange', 'Türkis'];
+const teamById = id => I.teams.findIndex(t => t.id === id);
+const teamNone = () => { const on = onlineKeys(); return Object.keys(I.pl).filter(k => on.has(k) && I.pl[k].team == null); };
+const teamClean = (n, own) => { n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, TEAM_LEN); const has = x => I.teams.some(t => t !== own && nameKey(t.n) === nameKey(x)); if (!n || !has(n)) return n; let i = 2; while (has(n + ' ' + i)) i++; return n + ' ' + i; };
+function teamAdd(name, by, color){
+  if (I.teams.length >= TEAM_MAX) return -1;
+  const free = TEAM_COLOR_NAMES.map((_, i) => i).filter(i => !I.teams.some(t => t.c === i)), c = free.includes(color) ? color : free[0];
+  I.teams.push({ id:randStr(5), n:teamClean(name) || teamClean('Team ' + TEAM_COLOR_NAMES[c]), c, s:0, by:by || null });
+  return I.teams.length - 1;
+}
+function teamDrop(i){
+  I.teams.splice(i, 1);
+  for (const p of Object.values(I.pl)) { if (p.team === i) { p.team = null; p.ready = false; } else if (p.team > i) p.team--; }
+  for (const k of Object.keys(I.old)) { if (I.old[k] === i) delete I.old[k]; else if (I.old[k] > i) I.old[k]--; }
+}
+function teamPut(k, i){
+  const p = I.pl[k], was = p.team;
+  p.team = i; p.ready = false;
+  if (i == null) delete I.old[k]; else I.old[k] = i;
+  // Ein selbst gegründetes Team verschwindet, sobald der Letzte gegangen ist
+  if (was != null && was !== i && I.teams[was].by && !boardTeam(was).length) teamDrop(was);
+}
+// Im selben Raum gelten die Teams vom letzten Teamspiel erst einmal weiter
+function teamStart(){
+  const last = store.get('teams', null), here = onlineKeys();
+  if (!last || last.room !== room.code || !Array.isArray(last.list)) return;
+  for (const t of last.list) {
+    const m = t.m.filter(k => here.has(k) && I.old[k] === undefined); if (!m.length) continue;
+    const i = teamAdd(t.n, 'last', t.c); if (i >= 0) m.forEach(k => { I.old[k] = i; });
+  }
+}
+function teamReady(force){
+  const full = I.teams.filter((_, i) => boardTeam(i).length).length, none = teamNone(), on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (full < 2 || none.length) {
+    if (force) toast(none.length ? none.map(k => I.pl[k].name).join(', ') + (none.length === 1 ? ' hat' : ' haben') + ' noch kein Team.' : 'Ihr braucht mindestens zwei Teams mit Spielern.');
+    return false;
+  }
+  if (!force && !act.every(k => I.pl[k].ready)) return false;
+  for (let i = I.teams.length - 1; i >= 0; i--) if (!boardTeam(i).length) teamDrop(i);
+  store.set('teams', { room:room.code, list:I.teams.map((t, i) => ({ n:t.n, c:t.c, m:boardTeam(i) })) });
+  I.turn = rnd(I.teams.length);
+  return true;
+}
+function teamShuffle(){
+  while (I.teams.length < 2) teamAdd('');
+  const n = I.teams.length, off = rnd(n);
+  I.old = {}; shuffle(Object.keys(I.pl)).forEach((k, j) => { I.pl[k].team = I.old[k] = (j + off) % n; I.pl[k].ready = false; });
+  partyPush();
+}
+function teamAction(k, a){
+  const p = I.pl[k], i = teamById(a.i);
+  if (a.t === 'team' && i >= 0) { if (p.team !== i) teamPut(k, i); }
+  // Nach dem Neuladen des Haupthandys kommt die letzte Aktion noch einmal an, sie darf kein zweites Team gründen
+  else if (a.t === 'found') { const did = I.founds = I.founds || {}; if (did[k] === a.id) return false; did[k] = a.id; const n = teamAdd(a.w, k); if (n < 0) return false; teamPut(k, n); }
+  else if (a.t === 'name' && i >= 0 && p.team === i) I.teams[i].n = teamClean(a.w, I.teams[i]) || I.teams[i].n;
+  else if (a.t === 'ready' && p.team != null) p.ready = true;
+  else return false;
+  return true;
+}
+function teamsHtml(st, me, teams){
+  const my = me && st.pl[me] ? st.pl[me].team : null, boss = !tv.code && !!I, on = Object.entries(st.pl).filter(([, p]) => p.on), none = Object.entries(st.pl).filter(([, p]) => p.on && p.team == null);
+  const who = ([k, p]) => boss ? '<button type="button" class="tchip" data-act="who" data-v="' + esc(k) + '" aria-label="' + esc(p.name) + ' zuordnen">' + esc(p.name) + (p.ready ? ' ✓' : '') + '</button>' : '<span class="tchip">' + esc(p.name) + (p.ready ? ' ✓' : '') + '</span>';
+  return whoHtml(GAME_NAMES[st.game], 'Teams bilden', me ? (my == null ? 'Gründe ein Team oder tritt einem bei.' : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : 'Gründet Teams am eigenen Handy.') +
+    teams.map((t, i) => { const m = Object.entries(st.pl).filter(([, p]) => p.team === i), mine = my === i;
+      return '<section class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><div class="thead"><b>' + esc(t.n) + '</b>' + (mine || boss ? '<button type="button" class="tbtn" data-act="tedit" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' bearbeiten">' + (boss ? 'Bearbeiten' : 'Umbenennen') + '</button>' : '') + (me && !mine ? '<button type="button" class="tbtn join" data-act="team" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' beitreten">Beitreten</button>' : '') + '</div>' +
+        '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + '</div></section>'; }).join('') +
+    (none.length ? '<div class="box tnone"><b>Noch ohne Team</b><div class="tchips">' + none.map(who).join('') + '</div></div>' : '') +
+    (tv.code ? '' : '<div class="actions">' + (teams.length < TEAM_MAX ? '<button type="button" class="btn secondary" data-act="tnew">' + (me ? 'Eigenes Team gründen' : 'Team hinzufügen') + '</button>' : '') +
+      (me && my != null && !st.pl[me].ready ? '<button type="button" class="btn primary" data-act="ready">Passt so</button>' : '') + '</div>') +
+    '<p class="status">' + (me && st.pl[me] && st.pl[me].ready ? 'Warte auf die anderen. ' : '') + on.filter(([, p]) => p.ready).length + ' von ' + on.length + ' sind bereit</p>';
+}
+function teamSheet(title, fill){
+  const body = $('#peekBody'); $('#peekTitle').textContent = title; body.innerHTML = '';
+  const close = () => { $('#peek').hidden = true; }, btn = (label, cls, fn) => { const b = txt('button', 'btn ' + cls, label); b.type = 'button'; b.onclick = fn; body.append(b); return b; };
+  const name = (val, ph, label, go) => {
+    const l = el('label', 'ownf'), f = el('input', 'field'); f.id = 'teamName'; f.type = 'text'; f.maxLength = TEAM_LEN; f.autocomplete = 'off'; f.enterKeyHint = 'done'; f.value = val; f.placeholder = ph;
+    l.append(txt('span', '', 'Teamname'), f); body.append(l);
+    const ok = () => { close(); go(f.value.trim()); }; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }; btn(label, 'primary', ok);
+    setTimeout(() => f.focus(), 60);
+  };
+  fill({ btn, name, close }); $('#peek').dataset.team = '1'; $('#peek').hidden = false;
+}
+// Das Haupthandy ändert direkt, Mitspieler schicken ihre Wahl
+function teamClick(act, v, st, me){
+  const teams = JSON.parse(st.teams || '[]'), boss = !!I, live = () => partyRunning() && I.phase === 'teams', t = teams.find(x => x.id === v);
+  if (act === 'tnew') teamSheet(me ? 'Eigenes Team' : 'Neues Team', s => s.name('', 'Zum Beispiel Quizkönige', me ? 'Team gründen' : 'Team hinzufügen', w => { if (me) send({ t:'found', w, step:st.step }); else if (live()) { teamAdd(w); partyPush(); } }));
+  else if (act === 'tedit' && t) teamSheet(boss ? 'Team bearbeiten' : 'Team umbenennen', s => {
+    s.name(t.n, '', 'Name speichern', w => { if (!w) return; if (!boss) send({ t:'name', i:v, w, step:st.step }); else if (live() && teamById(v) >= 0) { const x = I.teams[teamById(v)]; x.n = teamClean(w, x); partyPush(); } });
+    if (boss) s.btn('Team auflösen', 'secondary', () => { s.close(); if (live() && teamById(v) >= 0) { teamDrop(teamById(v)); partyPush(); } });
+  });
+  else if (act === 'who' && boss && st.pl[v]) teamSheet(st.pl[v].name + ' zuordnen', s => {
+    if (!teams.length) $('#peekBody').append(txt('p', 'muted', 'Es gibt noch kein Team. Füge zuerst eins hinzu.'));
+    teams.forEach((x, i) => { if (st.pl[v].team === i) return; const b = s.btn(x.n, 'tpick', () => { s.close(); if (live() && I.pl[v] && teamById(x.id) >= 0) { teamPut(v, teamById(x.id)); partyPush(); } }); b.style.background = TEAM_COLORS[x.c]; });
+    if (st.pl[v].team != null) s.btn('Aus dem Team nehmen', 'secondary', () => { s.close(); if (live() && I.pl[v]) { teamPut(v, null); partyPush(); } });
+  });
+  else return false;
+  return true;
+}
+const teamSheetEnd = st => { const p = $('#peek'); if (p.dataset.team && st.phase !== 'teams') { p.hidden = true; delete p.dataset.team; } };
+
 /* ---------- Markenquiz ----------
    Brettspiel mit Fragekarten: vier Fragen von Violett bis Rot, richtige Antworten ziehen auf das nächste Feld der Farbe.
    Kartenformat: „#L“ Logo (Nummer in BOARD_PICS), „#T Thema|A,B,C,D“ Themenkarte, „#P“ Potpourri. „@1996“ fragt nach dem Jahrzehnt. */
@@ -7420,20 +7530,20 @@ const brandMove = (pos, c) => { const i = BRAND_PATH.indexOf(String(c), pos); re
 const brandLive = () => I.teams.map((_, i) => i).filter(boardOnline);
 const brandRing = from => { const n = I.teams.length; return Array.from({ length:n }, (_, i) => (from + 1 + i) % n); };
 const brandOnlineIn = i => { const on = onlineKeys(); return boardTeam(i).filter(k => on.has(k)); };
+// Zwei Teams spielen gegeneinander, sonst geht eine falsche Antwort reihum
+const brandRound = () => I.solo || I.teams.length > 2;
 const brandQm = () => (I.qm && I.pl[I.qm] ? I.qm : null), brandMod = () => !!brandQm() || (I.judge === 'mod' && !selfActive());
 function brandStart(r){
-  const n = r.mode === 'solo' ? 0 : 2;
+  const n = r.mode !== 'solo';
   I = { game:'brand', phase:n ? 'teams' : 'card', round:1, rounds:0, step:1, judge:r.judge, time:r.time, solo:!n, start:r.len === 'half' ? BRAND_HALF : 0, cats:pickedCats('brand', r).map(c => BRAND_CATS.indexOf(c)),
-    teams:TEAM_NAMES.slice(0, n).map((name, c) => ({ n:name, c, s:0 })), old:{}, pl:{}, order:[], turn:0, by:0, first:0, run:{}, qmAt:{}, qm:null, card:null, qi:0, att:[] };
+    teams:[], old:{}, pl:{}, order:[], turn:0, by:0, first:0, run:{}, qmAt:{}, qm:null, card:null, qi:0, att:[] };
+  if (n) teamStart();
   brandJoin(); I.turn = rnd(I.teams.length); partyPush();
 }
 function brandJoin(){ boardJoin(); for (const t of I.teams) t.s = Math.max(t.s, I.start); }
-function brandShuffle(){ boardShuffle(); }
 function brandReady(force){
-  if (I.teams.some((_, i) => !boardTeam(i).length)) { if (force) toast('Jedes Team braucht mindestens einen Spieler.'); return false; }
-  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
-  if (!force && !(act.length > 1 && act.every(k => I.pl[k].ready))) return false;
-  brandGo('card'); return true;
+  if (!teamReady(force)) return false;
+  brandGo('card'); brandJoin(); return true;
 }
 function brandGo(phase){
   clearTimeout(brandTimer); brandTimer = null;
@@ -7454,7 +7564,12 @@ function brandWait(){
 function brandPickQm(){
   I.qm = null;
   if (I.judge !== 'qm') return;
-  if (I.solo) { const l = brandLive(); if (l.length < 3) return; const t = brandRing(I.turn).reverse().slice(1).find(i => l.includes(i)); I.qm = brandOnlineIn(t)[0]; return; }
+  if (brandRound()) {
+    const l = brandLive(), c = brandRing(I.turn).reverse().slice(1).filter(i => l.includes(i));
+    let t = c.find(i => brandOnlineIn(i).length > 1); if (t === undefined && l.length > 2) t = c[0];
+    if (t === undefined) return;
+    const m = brandOnlineIn(t).sort(); I.qmAt[t] = (I.qmAt[t] ?? -1) + 1; I.qm = m[I.qmAt[t] % m.length]; return;
+  }
   const t = 1 - I.turn, l = brandOnlineIn(t).sort(); if (l.length < 2) return;
   I.qmAt[t] = (I.qmAt[t] ?? -1) + 1; I.qm = l[I.qmAt[t] % l.length];
 }
@@ -7466,12 +7581,12 @@ function brandDraw(){
   I.card = l[rnd(l.length)]; store.set('brandUsed', [...used, I.card.id].slice(-1500));
   I.qi = 0; I.att = []; I.run = {}; I.by = I.first = I.turn; brandPickQm(); brandGo('answer');
 }
-// Wer nach einer falschen Antwort dran ist: im Teamspiel nur die Gegenseite, sonst der Reihe nach alle
+// Wer nach einer falschen Antwort dran ist: bei zwei Teams nur die Gegenseite, sonst der Reihe nach alle
 function brandPass(){
-  const live = brandLive(), qt = brandQm() && I.solo ? I.pl[I.qm].team : -1, ok = i => live.includes(i) && i !== qt && !I.att.some(a => a.t === i);
-  if (I.solo) return brandRing(I.by).find(ok);
+  const live = brandLive(), qm = brandQm(), ok = i => live.includes(i) && brandOnlineIn(i).some(k => k !== qm) && !I.att.some(a => a.t === i);
+  if (brandRound()) return brandRing(I.by).find(ok);
   const t = 1 - I.turn;
-  return I.first === I.turn && I.by === I.turn && ok(t) && brandOnlineIn(t).some(k => k !== I.qm) ? t : undefined;
+  return I.first === I.turn && I.by === I.turn && ok(t) ? t : undefined;
 }
 function brandJudge(ok, w){
   I.att.push({ t:I.by, w:String(w || '').slice(0, 60), ok, no:[] });
@@ -7495,8 +7610,8 @@ function brandPlan(){
     else pos[h] = brandMove(pos[h], I.qi);
   }
   const live = brandLive(), last = I.qi === 3, near = f => (live.includes(f) ? f : brandRing(f).find(i => live.includes(i)) ?? f);
-  const both = !I.solo && I.teams.every(t => t.s >= BRAND_GOAL);
-  const next = last ? brandRing(I.turn).find(i => live.includes(i)) ?? I.turn : I.solo ? near(h ?? I.first) : near(both && h !== null ? h : I.turn);
+  const both = !brandRound() && I.teams.every(t => t.s >= BRAND_GOAL);
+  const next = last ? brandRing(I.turn).find(i => live.includes(i)) ?? I.turn : brandRound() ? near(h ?? I.first) : near(both && h !== null ? h : I.turn);
   return { h, run, pos, win, last, next };
 }
 function brandNext(){
@@ -7526,11 +7641,7 @@ function brandSync(){
 function brandAction(k, a){
   const p = I.pl[k], qm = k === brandQm();
   if (!p || a.step !== I.step) return;
-  if (I.phase === 'teams') {
-    if (a.t === 'team' && I.teams[a.i]) { p.team = I.old[k] = a.i; p.ready = false; }
-    else if (a.t === 'ready') { p.ready = true; brandReady(false); }
-    else return;
-  }
+  if (I.phase === 'teams') { if (!teamAction(k, a)) return; if (a.t === 'ready') brandReady(false); }
   else if (I.phase === 'card' && a.t === 'draw' && p.team === I.turn) brandDraw();
   else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !brandMod()) brandJudge(boardFits(a.w, I.card.qs[I.qi].a), a.w);
   else if (I.phase === 'answer' && (a.t === 'yes' || a.t === 'no') && qm) brandJudge(a.t === 'yes', '');
@@ -7549,14 +7660,15 @@ function brandForce(){
 }
 function brandHost(act, v){
   if (!partyRunning()) return;
+  if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
   if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
 }
 // Die Lösung geht vor der Auflösung nur mit, wenn ein Quizmaster sie braucht. Angezeigt wird sie dann nur bei ihm.
 function brandState(){
   const on = onlineKeys(), pl = {}, show = I.phase === 'result', plan = show ? brandPlan() : null, qm = brandQm(), c = I.card, q = c && c.qs[I.qi], live = c && ['answer', 'result'].includes(I.phase);
-  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
   return { game:'brand', mode:'brand', phase:I.phase, round:I.round, rounds:0, step:I.step, solo:I.solo, mod:brandMod(), qm, pl, turn:I.turn, by:I.by, left:brandLeft(),
-    teams:JSON.stringify(I.teams.map((t, i) => ({ n:t.n, c:t.c, s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
     card:live ? { k:c.k, t:c.t, pic:c.pic, four:c.four ? c.four.join(',') : null } : null, qi:I.qi, q:live ? q.q : null, sol:live && (show || qm) ? (show ? q.a[0] : q.a.join(', ')) : null,
     att:JSON.stringify(live ? brandMarks() : []), plan:plan ? { h:plan.h, win:plan.win, last:plan.last, next:plan.next, was:plan.h !== null ? I.teams[plan.h].s : null } : null, one:live && I.run[I.by] ? 1 : 0,
     winners:I.winners || null, kicked:room.kicked };
@@ -7584,10 +7696,7 @@ function brandHtml(st, me){
     return (w === undefined ? '' : winHtml([tn(w)], st.solo && w === my, tn(my), 'Nach ' + st.round + (st.round === 1 ? ' Karte' : ' Karten'))) +
       '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + row.map(t => '<div class="rrow' + (t.i === w ? ' w' : '') + '"><span class="rk">' + (t.i === w ? 1 : 1 + row.filter(x => x.i === w || x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + brandWhere(t.s) + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
   }
-  if (st.phase === 'teams') return whoHtml(GAME_NAMES.brand, 'Teams wählen', me ? 'Tippe auf ein Team, um zu wechseln.' : 'Jeder wählt am eigenen Handy.') +
-    teams.map((t, i) => { const tag = me ? 'button' : 'div'; return '<' + tag + (me ? ' type="button" data-act="team" data-v="' + i + '" aria-pressed="' + (i === my) + '"' : '') + ' class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><b>' + esc(t.n) + (i === my ? ' ✓' : '') + '</b><span>' + esc(t.m.join(', ') || 'noch leer') + '</span></' + tag + '>'; }).join('') +
-    (me ? '<div class="actions">' + (st.pl[me] && st.pl[me].ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">Passt so</button>') + '</div>' : '') +
-    '<p class="status">' + Object.values(st.pl).filter(p => p.on && p.ready).length + ' von ' + Object.values(st.pl).filter(p => p.on).length + ' sind bereit</p>';
+  if (st.phase === 'teams') return teamsHtml(st, me, teams);
   const hot = st.phase === 'card' ? st.turn : st.phase === 'answer' ? st.by : plan ? plan.h : null;
   const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + brandWhere(t.s) + '</b></div>').join('') + '</div>';
   const board = (aim, moved) => '<div class="brside">' + brandBoard(live, aim, moved) + bar + '</div>';
@@ -7619,7 +7728,7 @@ function brandHtml(st, me){
     (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(plan.next)) + ' macht weiter …</p>' : '') + '</div>' + board(null, h) + '</div>';
 }
 function brandClick(act, v, st, b){
-  if (act === 'flip' || act === 'team' || act === 'ready' || act === 'ans' || act === 'skip' || act === 'next') return boardClick(act, v, st, b);
+  if (st.phase === 'teams' || act === 'flip' || act === 'ans' || act === 'skip' || act === 'next') return boardClick(act, v, st, b);
   if (!['draw', 'yes', 'no', 'fix'].includes(act)) return false;
   b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
   send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
@@ -7657,18 +7766,18 @@ const PARTY = {
     text:'Wählt reihum ein Feld vom Board: je mehr Punkte, desto schwerer. Liegt jemand falsch, dürfen die anderen buzzern. Du brauchst kein Spotify.',
     foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung und spielt nicht mit. Töne kommen vom Haupthandy. „Songs erkennen“ gibt es, wenn Spotify verbunden ist, und nutzt die Playlists aus dem Musikquiz.',
     how:'Wählt reihum ein Feld vom Board. Richtig bringt die Punkte, falsch kostet die Hälfte. Danach dürfen die anderen buzzern und die Hälfte abstauben.',
-    rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Bild- und Tonkategorien', 'media', [['two', 'Mindestens 2 pro Board'], ['mix', 'Zufällig']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
+    rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], ['team', 'In Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Bild- und Tonkategorien', 'media', [['two', 'Mindestens 2 pro Board'], ['mix', 'Zufällig']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
     prep:boardPrep, stop:() => boardHush(true), start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
     main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', pick:'Team überspringen', answer:boardMod() ? 'Falsch' : 'Als falsch werten', buzz:'Niemand buzzert' })[I.phase] || 'Weiter',
-    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null },
+    extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null },
   brand:{ key:'brandMatch', store:'brand', min:2, unit:'Karte', defaults:{ mode:'solo', len:'full', judge:'qm', time:45 }, cats:BRAND_CATS, short:'Brettspiel rund um Marken und Logos. Ab 2 Spielern, auch in Teams.', next:'Weiter',
     text:'Zieht eine Karte mit vier Fragen zu Marken und Logos. Jede richtige Antwort bringt euch auf das nächste Feld in der Farbe der Frage. Du brauchst kein Spotify.',
-    foot:'Die Fragen werden von Violett über Grün und Gelb bis Rot schwerer. Bei einer falschen Antwort ist im Teamspiel das andere Team dran, sonst der nächste Spieler. Der behält dann die Karte, wenn er richtig liegt. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage richtig beantwortet. Der Quizmaster wechselt mit jeder Karte, sieht die Lösung und rät nicht mit. Das geht ab 3 Spielern oder mit 2 Leuten pro Team, sonst tippt ihr die Antworten ein.',
+    foot:'Die Fragen werden von Violett über Grün und Gelb bis Rot schwerer. Bei einer falschen Antwort sind die Nächsten dran. Außer bei zwei Teams behält die Karte, wer sie richtig beantwortet. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage richtig beantwortet. Der Quizmaster wechselt mit jeder Karte, sieht die Lösung und rät nicht mit. Das geht ab 3 Spielern oder Teams, bei zwei Teams mit je 2 Leuten, sonst tippt ihr die Antworten ein.',
     how:'Zu jeder Karte gibt es vier Fragen, von leicht bis schwer. Richtig heißt: vor auf das nächste Feld in der Farbe der Frage. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage schafft.',
-    rules:[['Wer spielt', 'mode', [['solo', 'Jeder gegen jeden'], [2, '2 Teams']]], ['Spielbrett', 'len', [['full', 'Ganzer Weg'], ['half', 'Nur innen, kürzer']]], ['Wer wertet', 'judge', [['qm', 'Quizmaster'], ['auto', 'Die App'], ['mod', 'Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[30, '30 s'], [45, '45 s'], [90, '90 s'], [0, 'Ohne']]]],
+    rules:[['Wer spielt', 'mode', [['solo', 'Jeder gegen jeden'], ['team', 'In Teams']]], ['Spielbrett', 'len', [['full', 'Ganzer Weg'], ['half', 'Nur innen, kürzer']]], ['Wer wertet', 'judge', [['qm', 'Quizmaster'], ['auto', 'Die App'], ['mod', 'Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[30, '30 s'], [45, '45 s'], [90, '90 s'], [0, 'Ohne']]]],
     start:brandStart, state:brandState, html:brandHtml, sync:brandSync, action:brandAction, force:brandForce, keep:boardKeep, after:boardAfter, click:brandClick, host:brandHost,
     main:() => I.phase !== 'answer', label:() => ({ teams:'Los geht’s', card:'Karte ziehen', answer:brandMod() && !brandQm() ? 'Falsch' : 'Als falsch werten' })[I.phase] || 'Weiter',
-    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null }
+    extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -11853,7 +11962,7 @@ function backupApply(d){
   for (const p of Object.values(PARTY)) {
     const g = games[p.store]; if (!isObj(g)) continue;
     const r = Array.isArray(g.off) ? { off:backStrs(g.off) } : {};
-    for (const [, k, vals] of p.rules) if (vals.some(([v]) => v === g[k])) r[k] = g[k];
+    for (const [, k, vals] of p.rules) { const x = k === 'mode' && (g[k] === 2 || g[k] === 3) ? 'team' : g[k]; if (vals.some(([v]) => v === x)) r[k] = x; }
     store.set(p.store, { ...store.get(p.store, {}), ...r });
   }
   for (const [k, max] of Object.entries(BACKUP_USED)) { const l = backStrs(used[k]); if (l.length) store.set(k, [...new Set([...l, ...store.get(k, [])])].slice(-max)); }
