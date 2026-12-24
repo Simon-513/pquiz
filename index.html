@@ -127,6 +127,7 @@ textarea.field{min-height:5rem;resize:vertical}
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 @media(min-width:700px){main:has(#hub:not([hidden])){max-width:46rem}.ggrid{grid-template-columns:repeat(3,1fr)}}
 .gcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:148px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;transition:transform .2s var(--ease)}
+@media(max-width:699px){.ggrid{gap:.6rem}.ggrid .gcard{min-height:124px}.ggrid .gcard:last-child{min-height:112px}.gcard .gfoot{min-height:58px;padding:.45rem .85rem .55rem}}
 .gcard:active{transform:scale(.98)}
 .gcard .gfoot{position:relative;min-height:64px;padding:.6rem .85rem .7rem}
 .gcard .gfoot b{display:block;font-size:1.0625rem;font-weight:700;letter-spacing:-.012em;line-height:1.25}
@@ -144,6 +145,10 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.ggue .gfoot{background:rgba(2,38,40,.8)}
 .gcard.gslf{background:linear-gradient(160deg,#F58A1F,#B84A06 55%,#6B2600)}
 .gcard.gslf .gfoot{background:rgba(66,22,0,.84)}
+.gcard.gbrand{background:linear-gradient(160deg,#3A4663,#1F2740 55%,#10152A)}
+.gcard.gbrand .gfoot{background:rgba(8,11,26,.86)}
+.gcard.gbrand .gart{height:150px;overflow:visible}
+.ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
 .gcard .gart{position:absolute;left:50%;top:0;height:140px;width:auto;transform:translateX(-50%)}
@@ -309,6 +314,38 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .sword.bad b{text-decoration:line-through;color:var(--muted)}
 .sword.on small{color:var(--bad)}
 #lobbyGames .plchip,#pmRules .plchip{text-decoration:none;color:var(--text)}
+/* Markenquiz */
+.brcard{padding:1rem;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.brback{display:flex;justify-content:space-between;gap:1rem;font-weight:700}
+.brback span+span{color:var(--muted);font-weight:500;white-space:nowrap}
+.brcard .bpic{box-shadow:0 0 0 1px var(--line)}
+.brq{margin-top:.9rem;padding:.75rem 1rem .95rem;border-radius:18px}
+.brq small{font-weight:600;font-size:.875rem}
+.brq h2{margin:.15rem 0 0;font-size:clamp(1.2rem,5.2vw,1.5rem);line-height:1.25;text-wrap:balance}
+.brcard p{margin:.9rem 0 0;color:var(--muted);text-align:center}
+.brcard p b{display:block;color:var(--text);font-size:1.35rem}
+.brdots{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin-top:.9rem}
+.brdots i{height:7px;border-radius:9px}
+.brfour{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.9rem}
+.brfour>div{position:relative;display:grid;place-items:center;min-height:74px;border-radius:14px;background:var(--fill);font-size:1.9rem;letter-spacing:.04em}
+.brfour.t>div{font-weight:800;font-size:clamp(1rem,5vw,1.35rem);padding-top:.7rem}
+.brfour i{position:absolute;left:.5rem;top:.35rem;font-style:normal;font-weight:700;font-size:.875rem;letter-spacing:0;color:var(--muted)}
+.brboard{margin-top:1.2rem;padding:.6rem;border-radius:24px;background:linear-gradient(160deg,#3A4663,#171D33)}
+.brboard svg{display:block;width:100%;height:auto}
+.braim{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round;animation:braim 1.3s ease-in-out infinite alternate}
+@keyframes braim{from{opacity:.35}to{opacity:1}}
+.bhop{animation:bhop .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bhop{from{transform:scale(2.4);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.braim,.bhop{animation:none}}
+.actions.two{grid-template-columns:1fr 1fr}
+@media(min-width:820px){main:has(.brgrid){max-width:66rem}.brgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.6rem;align-items:start}.brgrid .brboard{margin-top:0}}
+#tvBody>.iplay:has(.brgrid){max-width:none}
+#tvBody .brgrid{align-items:center;gap:2.5rem}
+#tvBody .brboard svg{max-height:62vh}
+#tvBody .brq h2{font-size:1.9rem}
+#tvBody .brcard .bpic svg{height:9rem}
+#tvBody .brgrid .sword{min-height:0}
+.brcard~.who{margin-top:1rem}
 /* Turnier */
 .trow{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.6rem 0;border-top:1px solid var(--line)}
 .boxhead+.trow{border-top:0}
@@ -4335,7 +4372,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4526,8 +4563,8 @@ function renderPartyMenu(){
     chips.append(b);
   }
     fold.append(sum, chips); box.append(fold);
-  const own = ownOf(g).length, ob = txt('button', 'btn secondary', OWN_UI[g].title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
-  ob.onclick = () => ownSheet(g); box.append(ob);
+  const own = OWN_UI[g] ? ownOf(g).length : 0, ob = txt('button', 'btn secondary', (OWN_UI[g] || {}).title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
+  ob.onclick = () => ownSheet(g); if (OWN_UI[g]) box.append(ob);
   const s = savedParty(g), n = room.code ? onlineKeys().size : 0;
   $('#pmResume').hidden = $('#pmDrop').hidden = !s;
   if (s) $('#pmResume').textContent = 'Weiterspielen: ' + roundText({ ...s, game:g });
@@ -4651,7 +4688,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 6, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4878,7 +4915,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + ' von ' + s.rounds;
+const roundText = s => (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -6911,6 +6948,683 @@ function boardClick(act, v, st, b){
   else send({ t:act, step:st.step });
   return true;
 }
+/* ---------- Markenquiz ----------
+   Brettspiel mit Fragekarten: vier Fragen von Violett bis Rot, richtige Antworten ziehen auf das nächste Feld der Farbe.
+   Kartenformat: „#L“ Logo (Nummer in BOARD_PICS), „#T Thema|A,B,C,D“ Themenkarte, „#P“ Potpourri. „@1996“ fragt nach dem Jahrzehnt. */
+const BRAND_CARDS = `#L0
+Wie heißt dieses Unternehmen?|Apple
+Wie heißt die Sprachassistentin des Unternehmens?|Siri
+In welchem Jahr kam das erste iPhone auf den Markt?|2007
+Steve Jobs gründete Apple mit einem zweiten Steve. Wie heißt der mit Nachnamen?|Wozniak;Steve Wozniak
+#L1
+Zu welcher Sportmarke gehört dieses Zeichen?|Nike
+Wie lautet der bekannteste Slogan der Marke?|Just do it
+Wie nennt man das geschwungene Häkchen im Logo?|Swoosh
+Unter welchem Namen wurde das Unternehmen 1964 gegründet?|Blue Ribbon Sports
+#L2
+Welche Fast-Food-Kette erkennt man an diesem Buchstaben?|McDonald’s;McDonalds;Mc Donalds;Mäcces
+Wie heißt dort das Menü für Kinder, bei dem ein Spielzeug dabei ist?|Happy Meal
+Wie heißt der Clown, der lange das Maskottchen war?|Ronald McDonald;Ronald
+In welcher deutschen Stadt eröffnete 1971 die erste Filiale?|München
+#L3
+Welche Sportmarke hat dieses Logo?|Adidas
+Wie viele Streifen gehören zur Marke?|3;drei
+In welcher fränkischen Stadt sitzt das Unternehmen?|Herzogenaurach
+Wie hieß der Gründer?|Adi Dassler;Adolf Dassler;Dassler
+#L4
+Wie heißt dieser Messenger?|WhatsApp;Whats App
+Welche Farbe haben die Häkchen, wenn eine Nachricht gelesen wurde?|Blau
+Welcher Konzern kaufte die App im Jahr 2014?|Facebook;Meta
+Rund wie viele Milliarden US-Dollar kostete die Übernahme?|19 Milliarden;19
+#L56
+Wie heißt dieser Streamingdienst?|Spotify
+Wie heißt der Jahresrückblick, den viele im Dezember teilen?|Wrapped;Spotify Wrapped
+Aus welchem Land kommt das Unternehmen?|Schweden
+Wie heißt der Mitgründer und langjährige Chef?|Daniel Ek;Ek
+#L57
+Zu welcher Videoplattform gehört dieses Logo?|YouTube;You Tube
+Wie heißen dort die kurzen Videos im Hochformat?|Shorts
+Welcher Konzern kaufte die Plattform im Jahr 2006?|Google;Alphabet
+Wie heißt das erste Video, das dort 2005 hochgeladen wurde?|Me at the zoo
+#L58
+Welche App erkennt man an dieser Kamera?|Instagram;Insta
+Wie heißen die Beiträge, die nach 24 Stunden verschwinden?|Storys;Stories;Story
+Wie heißen dort die kurzen Videos?|Reels;Reel
+In welchem Jahr ging die App an den Start?|2010
+#L59
+Wie heißt diese App?|TikTok;Tik Tok
+Aus welchem Land kommt das Mutterunternehmen?|China
+Wie heißt das Mutterunternehmen?|ByteDance;Byte Dance
+Mit welcher Playback-App wurde TikTok 2018 zusammengelegt?|Musical.ly;Musically;Musical ly
+#L60
+Welcher Streamingdienst hat dieses Logo?|Netflix
+Welche südkoreanische Serie mit grünen Trainingsanzügen wurde dort 2021 zum Welterfolg?|Squid Game
+Was verschickte Netflix in den Anfangsjahren per Post?|DVDs;DVD;Filme
+In welchem Jahr wurde das Unternehmen gegründet?|1997
+#L5
+Welche Automarke trägt vier Ringe?|Audi
+Vervollständige den Slogan: „Vorsprung durch …“|Technik
+In welcher bayerischen Stadt sitzt das Unternehmen?|Ingolstadt
+Audi ist die lateinische Übersetzung vom Nachnamen des Gründers. Wie hieß er?|Horch;August Horch
+#L6
+Zu welcher Automarke gehört dieser Stern?|Mercedes-Benz;Mercedes;Daimler
+In welcher Stadt sitzt das Unternehmen?|Stuttgart
+Unter welcher Marke brachte der Konzern den kleinen Zweisitzer Fortwo heraus?|Smart
+Mercedes war die Tochter eines Geschäftsmanns. Wie hieß er mit Nachnamen?|Jellinek;Emil Jellinek
+#L7
+Wie heißt diese Livestream-Plattform?|Twitch
+Welche Farbe ist typisch für die Plattform?|Lila;Violett
+Zu welchem Konzern gehört sie?|Amazon
+Aus welcher Streaming-Seite ging sie 2011 hervor?|Justin.tv;Justin tv;Justin
+#L8
+Für welche Spielkonsole steht dieses Logo?|PlayStation;Play Station
+Welcher Konzern stellt sie her?|Sony
+Wie heißt der Controller der fünften Generation?|DualSense;Dual Sense
+In welchem Jahr erschien die erste Konsole in Japan?|1994
+#L9
+Wie heißt diese App?|Snapchat;Snap
+Welches Wesen zeigt das Logo?|Geist;Gespenst
+Wie heißt die Serie, wenn sich zwei Freunde jeden Tag Bilder schicken?|Snapstreak;Streak;Streaks;Flammen;Flamme
+Wie heißt der Mitgründer und Chef?|Evan Spiegel;Spiegel
+#L61
+Welche Automarke hat dieses Logo?|Volkswagen;VW
+Welches Modell war jahrzehntelang das meistverkaufte Auto in Deutschland?|Golf;VW Golf
+In welcher Stadt sitzt das Unternehmen?|Wolfsburg
+Welches Gericht stellt das Werk seit 1973 selbst her, sogar mit eigener Teilenummer?|Currywurst;Wurst
+#L62
+Wie heißt diese Kaffeehaus-Kette?|Starbucks
+Welche Fabelfigur zeigt das Logo?|Meerjungfrau;Sirene;Nixe
+In welcher US-Stadt wurde die Kette gegründet?|Seattle
+Aus welchem Roman stammt der Name?|Moby Dick;Moby-Dick
+#L63
+Welche Automarke hat dieses Logo?|Tesla
+Wer ist der bekannte Chef des Unternehmens?|Elon Musk;Musk
+In welchem Bundesland steht das deutsche Werk?|Brandenburg
+Wie hieß das erste Modell, das 2008 auf den Markt kam?|Roadster;Tesla Roadster
+#L64
+Für welches Betriebssystem steht diese Figur?|Android
+Welcher Konzern entwickelt es?|Google;Alphabet
+Wonach waren die Versionen bis 2018 benannt?|Süßigkeiten;Süßes;Süßspeisen;Desserts;Nachspeisen;Süßkram;Naschereien
+Wie heißt der Mitgründer Andy mit Nachnamen?|Rubin;Andy Rubin
+#L65
+Welcher Kartenanbieter hat dieses Logo?|Mastercard;Master Card
+Wie heißt der größte Konkurrent, ebenfalls aus den USA?|Visa
+Welche Karte desselben Unternehmens wird seit Juli 2023 nicht mehr neu ausgegeben?|Maestro;Maestro-Karte;Maestrokarte
+In welchem Jahrzehnt entstand das Unternehmen?|@1966
+#L10
+Welche Sportmarke zeigt dieses Tier?|Puma
+Welcher große Konkurrent sitzt in derselben Stadt?|Adidas
+Welcher jamaikanische Sprinter lief in goldenen Schuhen der Marke zu Weltrekorden?|Usain Bolt;Bolt
+Wie hieß der Gründer, der Bruder von Adi Dassler, mit Vornamen?|Rudolf;Rudi;Rudolf Dassler;Rudi Dassler
+#L11
+Welche Plattform für Unterkünfte hat dieses Logo?|Airbnb;Air BnB
+Wofür steht das „bnb“ im Namen?|Bed and Breakfast;Bed & Breakfast;Bed n Breakfast;Bett und Frühstück
+Worauf schliefen die ersten Gäste, daher das „Air“ im Namen?|Luftmatratze;Luftmatratzen;Luftbett;Luftbetten
+In welcher Stadt wurde das Unternehmen gegründet?|San Francisco
+#L12
+Welche Automarke hat dieses Logo?|Mitsubishi
+Aus welchem Land kommt sie?|Japan
+Wie heißt der Geländewagen, der die Rallye Dakar zwölfmal gewann?|Pajero
+Was bedeutet der Name übersetzt? „Drei …“|Diamanten;Rauten;Drei Diamanten;Drei Rauten
+#L13
+Welche Automarke hat dieses Logo?|Toyota
+Wie heißt das bekannte Hybridauto der Marke?|Prius
+Wie heißt die Luxusmarke des Konzerns?|Lexus
+Was baute die Gründerfamilie vor den Autos?|Webstühle;Webmaschinen;Webstuhl;Automatische Webstühle
+#L14
+Welcher Tankstellenkonzern hat dieses Logo?|Shell
+Welche Farbe gehört neben Gelb zum Logo?|Rot
+Vervollständige den Namen des teuren Kraftstoffs: „V-…“|Power;V-Power;V Power
+In welcher Stadt sitzt die Zentrale seit 2022?|London
+#L66
+Welche Automarke hat diese Raute?|Renault
+Aus welchem Land kommt sie?|Frankreich
+Welche rumänische Automarke gehört zum Konzern?|Dacia
+Welcher Kleinwagen heißt wie die Muse der Geschichtsschreibung?|Clio
+#L67
+Welche Automarke hat diesen Blitz?|Opel
+Welches Kompaktmodell löste 1991 den Kadett ab?|Astra
+In welcher hessischen Stadt sitzt das Unternehmen?|Rüsselsheim;Rüsselsheim am Main
+Was stellte Adam Opel als Erstes her?|Nähmaschinen;Nähmaschine
+#L68
+Für welche Funktechnik steht dieses Zeichen?|Bluetooth;Blue tooth
+Welcher Körperteil steckt übersetzt im Namen?|Zahn;Zähne
+Der Namensgeber Harald Blauzahn war König welches Landes?|Dänemark
+Welcher schwedische Konzern entwickelte die Technik?|Ericsson
+#L69
+Welcher Mobilfunkanbieter hat dieses Logo?|Vodafone
+Welche Farbe ist typisch für das Unternehmen?|Rot
+Welchen deutschen Konzern übernahm es im Jahr 2000?|Mannesmann
+Wofür steht das „Vo“ im Namen?|Voice;Stimme;Sprache
+#L70
+Welche Dating-App hat diese Flamme?|Tinder
+In welche Richtung wischt man, wenn einem jemand gefällt?|Rechts;Nach rechts
+Bei welcher anderen Dating-App sollten Frauen den ersten Schritt machen?|Bumble
+Was heißt „tinder“ auf Deutsch?|Zunder
+#L15
+Welche Sportmarke hat dieses Logo?|Under Armour;Under Armor
+Der Name heißt übersetzt „Unter der …“|Rüstung
+Welcher Basketballstar der Golden State Warriors hatte dort lange seine eigene Schuhlinie?|Stephen Curry;Steph Curry;Curry
+In welchem Jahrzehnt wurde die Marke gegründet?|@1996
+#L16
+Welcher Handyhersteller hat dieses Logo?|Huawei
+Aus welchem Land kommt er?|China
+Auf die Dienste welches US-Konzerns mussten neue Handys seit 2019 verzichten?|Google
+Wie heißt das eigene Betriebssystem?|HarmonyOS;Harmony OS;Harmony
+#L17
+Welche Automarke hat diesen geflügelten Pfeil?|Škoda;Skoda
+Aus welchem Land kommt sie?|Tschechien;Tschechische Republik
+Zu welchem Konzern gehört sie?|Volkswagen;VW;VW-Konzern
+In welcher Stadt sitzt das Unternehmen?|Mladá Boleslav;Mlada Boleslav;Jungbunzlau
+#L18
+Welche Sportmarke hat dieses Logo?|Reebok
+Welchem deutschen Konkurrenten gehörte sie bis 2022?|Adidas
+Nach welcher Art von Tier ist sie benannt?|Antilope;Rehantilope;Rehbock;Bock;Gazelle
+In welchem Land wurde sie gegründet?|England;Großbritannien;Vereinigtes Königreich;UK
+#L19
+Welche Fluggesellschaft hat dieses Logo?|Lufthansa
+Welcher Vogel ist darauf zu sehen?|Kranich
+Wie heißt die Billigfluglinie des Konzerns?|Eurowings
+Zu welchem Luftfahrtbündnis gehört das Unternehmen?|Star Alliance
+#L71
+Welche Automarke trägt diesen Dreizack?|Maserati
+Aus welchem Land kommt sie?|Italien
+Welchem römischen Gott gehört der Dreizack?|Neptun;Neptunus;Poseidon
+In welcher Stadt sitzt das Unternehmen?|Modena
+#L72
+Welche Automarke hat diesen Doppelwinkel?|Citroën;Citroen
+Welchen Tiernamen bekam der 2CV in Deutschland?|Ente
+Welches Modell mit zwei Buchstaben klingt auf Französisch wie „Göttin“?|DS
+An welchem Bauwerk leuchtete von 1925 an der Name der Marke?|Eiffelturm;Eifelturm
+#L73
+Welches Bewertungsportal hat dieses Logo?|Tripadvisor;Trip Advisor
+Welches Tier schaut einen da an?|Eule;Uhu
+Wie viele Punkte gibt es dort höchstens?|5;fünf
+In welchem Jahr wurde das Portal gegründet?|2000
+#L74
+Welcher Spielehersteller hat dieses Logo?|Ubisoft
+Welche Spielreihe handelt von Attentätern mit Kapuze?|Assassin’s Creed;Assassins Creed
+Aus welchem Land kommt das Unternehmen?|Frankreich
+Welche durchgeknallten Hasen wurden durch die Rayman-Spiele bekannt?|Rabbids;Raving Rabbids
+#L75
+Welche Automarke hat dieses Logo?|Mazda
+Aus welchem Land kommt sie?|Japan
+Wie heißt der beliebte offene Zweisitzer?|MX-5;MX5;MX 5;Miata
+In welcher Stadt sitzt das Unternehmen?|Hiroshima
+#T Ohne Vokale|NTFLX,HRB,SWTCH,BRKNSTCK
+Welcher Streamingdienst steckt in A?|Netflix
+Welcher Süßwarenhersteller steckt in B?|Haribo
+Welche Uhrenmarke steckt in C?|Swatch
+Welche Schuhmarke steckt in D?|Birkenstock
+#T Tierische Zeichen|🦊,🦉,🦁,🦢
+Welcher Browser trägt Tier A im Logo?|Firefox;Mozilla Firefox;Mozilla
+Welche Sprachlern-App hat Tier B als Maskottchen?|Duolingo
+Welche französische Automarke hat Tier C im Logo?|Peugeot
+Welche Kristallmarke hat Tier D im Logo?|Swarovski
+#T Emoji-Marken|👑🍔,🔴🐂,😀📖,🦌🍸
+Welche Fast-Food-Kette zeigt A?|Burger King
+Welchen Energydrink zeigt B?|Red Bull
+Welches soziale Netzwerk zeigt C?|Facebook
+Welchen Kräuterlikör zeigt D?|Jägermeister
+#T Mehr Emoji-Marken|🎮📦,🪟💻,🐦➡️❌,🟢🤖
+Welcher Konsolenname steckt in A? Erst das X, dann die Kiste.|Xbox;X Box
+Welches Betriebssystem zeigt B?|Windows;Microsoft Windows
+Wie heißt das Netzwerk aus C heute?|X
+Welches Handy-Betriebssystem zeigt D?|Android
+#T Slogans zum Anbeißen
+Wer „macht Kinder froh und Erwachsene ebenso“?|Haribo
+„Have a break, have a …“|KitKat;Kit Kat
+Welche Schokolade ist „quadratisch, praktisch, gut“?|Ritter Sport
+Welches Bier nennt sich „Das einzig Wahre“?|Warsteiner
+#T Slogans aus dem Handel
+Wer wirbt mit „Wir lieben Lebensmittel“?|Edeka
+Welcher Elektronikmarkt fand Geiz geil?|Saturn
+„Ich bin doch nicht blöd.“ Wer warb damit?|MediaMarkt;Media Markt
+„Hier bin ich Mensch, hier kauf ich ein.“ Zu welcher Drogerie gehört das?|dm;dm-drogerie markt;dm Drogerie;dm Drogeriemarkt
+#T Autowelt
+Welche bayerische Marke hat ein blau-weißes Logo?|BMW
+Welche Sportwagenmarke trägt einen Stier im Wappen?|Lamborghini
+Zu welchem Konzern gehört Seat?|Volkswagen;VW;VW-Konzern
+Welcher chinesische Hersteller steht für „Build Your Dreams“?|BYD
+#T Süß und knusprig
+Welche Schokolade wirbt mit einer lila Kuh?|Milka
+Von welchem Hersteller kommen Nutella, Duplo und Hanuta?|Ferrero
+Wie hieß Twix in Deutschland bis 1991?|Raider
+In welcher Stadt wird Ritter Sport hergestellt?|Waldenbuch
+#T Eiskalt
+Welche Eismarke hat in Deutschland ein rotes Herz als Logo?|Langnese
+Welches Stieleis gibt es als Classic, Mandel und White?|Magnum
+Welche US-Marke ist für Cookie Dough im Becher bekannt?|Ben & Jerry’s;Ben and Jerrys;Ben & Jerrys;Ben and Jerry’s;Ben und Jerrys;Ben Jerrys
+Welches Langnese-Eis ist wie eine Spirale gedreht?|Twister
+#T Prost!
+Welche Limo wurde 1940 in Deutschland als Cola-Ersatz erfunden?|Fanta
+Welcher Energydrink hat drei grüne Krallenspuren auf der Dose?|Monster;Monster Energy
+Welche Cola aus Hamburg zeigt zwei Männergesichter?|Fritz-Kola;Fritz Kola;Fritz Cola;Fritz
+Welche Biolimonade kommt aus Ostheim vor der Rhön?|Bionade
+#T Im Supermarkt
+Welchen Discounter gibt es als Nord und Süd?|Aldi
+Welche günstige Eigenmarke von Rewe besteht aus einem Wort mit Ausrufezeichen?|ja!;ja
+Welcher Discounter gehört zu Edeka?|Netto;Netto Marken-Discount
+Zu welcher Unternehmensgruppe gehören Lidl und Kaufland?|Schwarz-Gruppe;Schwarz Gruppe;Schwarz
+#T Schnell was essen
+Wo bestellt man einen Whopper?|Burger King
+Welche Kette verkauft lange belegte Sandwiches nach Wunsch?|Subway
+Welche Pizzakette hat einen Spielstein im Logo?|Domino’s;Dominos;Domino;Domino’s Pizza
+Wie heißt der bärtige Mann im Logo von KFC? „Colonel …“|Sanders;Colonel Sanders
+#T Kleiderschrank
+Welche schwedische Modekette kürzt sich mit zwei Buchstaben ab?|H&M;H und M;HM;Hennes & Mauritz
+Welche Marke stellt die Jeans 501 her?|Levi’s;Levis;Levi Strauss
+Aus welchem Land kommt Zara?|Spanien
+Welche kanadische Outdoor-Marke zeigt das Skelett eines Urvogels?|Arc’teryx;Arcteryx
+#T Luxus pur
+Welche Nummer trägt das berühmteste Parfüm von Chanel?|5;fünf;No 5;Nummer 5
+Welche Uhrenmarke hat eine Krone als Logo?|Rolex
+Welcher Designer ist für Schuhe mit roten Sohlen bekannt?|Christian Louboutin;Louboutin
+Welches französische Haus fertigt die Birkin Bag?|Hermès;Hermes
+#T Neue Apps
+Welcher Messenger zeigt einen Papierflieger?|Telegram
+In welcher App verkauft man gebrauchte Kleidung? Früher hieß sie Kleiderkreisel.|Vinted
+Welche App ruft einmal am Tag zu einem ungeschönten Foto auf?|BeReal;Be Real
+Welcher Onlinehändler wirbt mit „Shoppen wie ein Milliardär“?|Temu
+#T Künstliche Intelligenz
+Welche Firma steckt hinter ChatGPT?|OpenAI;Open AI
+Wie heißt der KI-Assistent von Google?|Gemini;Google Gemini
+Wie heißt der KI-Assistent von Microsoft?|Copilot;Microsoft Copilot;Co-Pilot
+Welche Firma entwickelt den Assistenten Claude?|Anthropic
+#T Serienabend
+Bei welchem Anbieter läuft „Stranger Things“?|Netflix
+Bei welchem Anbieter läuft „Die Ringe der Macht“?|Prime Video;Amazon Prime Video;Amazon Prime;Amazon;Prime
+Welcher Technikkonzern zeigt „Ted Lasso“?|Apple;Apple TV;Apple TV+
+Welcher deutsche Anbieter hieß früher TVNOW?|RTL+;RTL plus;RTL
+#T Gaming
+Zu welchem Hersteller gehört der Klempner Mario?|Nintendo
+Wie heißt die Spielkonsole von Microsoft?|Xbox;X Box
+Wer entwickelt „Fortnite“?|Epic Games;Epic
+Wie heißt die tragbare Konsole von Valve?|Steam Deck;Steamdeck
+#T Auf leisen Sohlen
+Welche Sneaker-Marke trägt ein großes N an der Seite?|New Balance
+Welche Marke stellt die Chucks her?|Converse;Converse All Star
+An welcher Schweizer Laufschuhmarke ist Roger Federer beteiligt?|On;On Running
+Welche Laufschuhmarke mit dicken Sohlen hat ihren Namen aus der Sprache der Māori?|Hoka;Hoka One One
+#T Kinderzimmer
+Welche Klemmbausteine kommen aus Dänemark?|Lego
+Welche Figuren sind 7,5 Zentimeter groß und kommen aus Franken?|Playmobil
+Welche Figuren stellt man auf eine weiche Box, damit sie Geschichten erzählt?|Tonies;Tonie;Toniebox
+Welcher Konzern stellt Barbie her?|Mattel
+#T Trautes Heim
+Welches Möbelhaus hat ein blau-gelbes Logo?|IKEA
+Wie heißt dessen berühmtestes Bücherregal?|Billy
+Welche britische Marke wurde mit beutellosen Staubsaugern bekannt?|Dyson
+Welches Unternehmen stellt den Thermomix her?|Vorwerk
+#T Alles sauber
+Welche Marke steht in Deutschland für Papiertaschentücher aller Art?|Tempo
+Welcher Glatzkopf mit Ohrring putzt so sauber, dass man sich drin spiegeln kann?|Meister Proper;Mister Proper;Mr Proper
+Für welches Waschmittel warb Klementine?|Ariel
+Zu welchem Konzern gehört Persil?|Henkel
+#T Sagt doch jeder so
+Welche Marke sagen viele, wenn sie durchsichtigen Klebestreifen meinen?|Tesa;Tesafilm
+Welche Marke steht oft für jeden Lippenpflegestift?|Labello
+Welche Marke steht für gelbe Haftnotizen?|Post-it;Post it;Postit
+Welche Marke steht für das Sprudelbad?|Jacuzzi
+#T Unterwegs
+Welche App aus San Francisco vermittelt weltweit Fahrten?|Uber
+Welche Fernbusse sind leuchtend grün?|Flixbus;Flix
+Welche irische Billigfluglinie trägt eine Harfe?|Ryanair
+Welche Autovermietung aus Pullach ist für freche Werbung bekannt?|Sixt
+#T Technik
+Welche Marke baut die Galaxy-Handys?|Samsung
+Welche Kopfhörermarke gründete Dr. Dre mit?|Beats;Beats by Dre;Beats by Dr Dre
+Aus welchem Land kommt Nokia?|Finnland
+Wofür stand LG ursprünglich? „Lucky …“|Goldstar;Lucky Goldstar
+#T Drei Buchstaben
+Wofür steht das B in BMW?|Bayerische;Bayern;Bayrische;Bayerisch
+Welcher Paketdienst fährt braune Autos?|UPS
+Welcher Konzern heißt ausgeschrieben International Business Machines?|IBM
+Wofür steht das erste A in ADAC?|Allgemeiner;Allgemein
+#T Farbenfroh
+Welche Farbe hat eine Tafel Milka?|Lila;Violett
+Welche Farbe hat die klassische Dose von Nivea?|Blau;Dunkelblau
+Welche Farbe haben die Lieferwagen von UPS?|Braun
+Welche Farbe haben die Schachteln von Tiffany?|Türkis;Türkisblau;Hellblau;Tiffanyblau;Blau;Mintgrün
+#T Im Badezimmer
+Welche Creme kommt in einer runden blauen Dose?|Nivea
+Wer wirbt mit „Weil ich es mir wert bin“?|L’Oréal;Loreal;L’Oreal;L’Oréal Paris
+Welche Kosmetikmarke gründete Rihanna?|Fenty Beauty;Fenty
+Zu welchem Hamburger Konzern gehört Nivea?|Beiersdorf
+#T Stars und ihre Marken
+Für welchen Kapselkaffee wirbt George Clooney?|Nespresso
+Wie heißt der Eistee von Shirin David?|DirTea;Dirtea;Dir Tea
+Welcher Rapper brachte die Pizza „Gangstarella“ heraus?|Capital Bra;Capital;Capi
+Welcher YouTuber gründete das Getränk Prime zusammen mit KSI?|Logan Paul
+#T Deutsche Klassiker
+Welche Firma aus Bielefeld wurde mit Backpulver groß?|Dr. Oetker;Dr Oetker;Oetker;Doktor Oetker
+Wessen Teddys haben einen Knopf im Ohr?|Steiff
+Wofür steht das „BO“ in Haribo?|Bonn
+Welche Stiftemarke trägt zwei Namen und sitzt in Stein bei Nürnberg?|Faber-Castell;Faber Castell
+#T Ärmel hochkrempeln
+Welcher Baumarkt hat einen Biber als Maskottchen?|OBI
+„Es gibt immer was zu tun.“ Welcher Baumarkt sagt das?|Hornbach
+Welche gelben Hochdruckreiniger wurden zum Verb?|Kärcher;Karcher
+Welche Motorsägen kommen aus Waiblingen?|Stihl
+#P
+Wie heißt die Suchmaschine von Microsoft?|Bing;Microsoft Bing
+Wie heißt der Browser von Google?|Chrome;Google Chrome
+Welcher Konzern besitzt Instagram und WhatsApp?|Meta;Facebook
+Wofür stehen die ersten beiden Buchstaben von IKEA?|Ingvar Kamprad
+#P
+Red Bull verleiht … was?|Flügel
+Welcher Onlinehändler startete als Buchladen?|Amazon
+Aus welchem Land kommt Lego?|Dänemark
+Wie hieß die Suchmaschine Google in der Studienzeit der Gründer?|BackRub;Back Rub
+#P
+Welches Tier ziert das Polohemd von Lacoste?|Krokodil;Alligator
+Welcher Bezahldienst gehörte bis 2015 zu eBay?|PayPal;Pay Pal
+Welcher Konzern baut die 737?|Boeing
+In welchem Jahrzehnt wurde Coca-Cola erfunden?|@1886
+#P
+Welche Schokolade hat die Form von Bergzacken?|Toblerone
+Aus welchem Land kommt Red Bull?|Österreich
+Welche Schweizer Marke mit Kreuz im Logo macht rote Taschenmesser?|Victorinox;Wenger
+Welches Tier versteckte sich lange im Berg auf der Toblerone-Packung?|Bär
+#P
+Welche Puppe wohnt mit Ken im Traumhaus?|Barbie
+Welches Unternehmen erfand den Walkman?|Sony
+Bei welchem Paketdienst versteckt sich ein Pfeil zwischen zwei Buchstaben?|FedEx;Fed Ex
+Wie viele Sterne zeigt das Logo von Subaru?|6;sechs
+#P
+Welche Chips kommen in der Röhre?|Pringles
+Welche Kaugummimarke heißt wie eine Umlaufbahn?|Orbit
+Wer stellte den Game Boy her?|Nintendo
+Welcher US-Konzern verkauft Gillette, Pampers und Ariel?|Procter & Gamble;Procter and Gamble;Procter und Gamble;P&G
+#P
+Welcher Onlineshop wurde mit dem Slogan „Schrei vor Glück“ bekannt?|Zalando
+Welcher Lieferdienst fährt in Orange?|Lieferando
+In welcher Stadt sitzt Zalando?|Berlin
+Welcher Lieferdienst mit blauen Taschen kommt aus Finnland?|Wolt
+#P
+Wie hieß das Netzwerk X bis 2023?|Twitter
+Welches Tier zeigte das alte Logo?|Vogel
+Welche Alternative brachte Meta 2023 heraus?|Threads
+Welchen Vornamen hatte das Tier im alten Logo?|Larry
+#P
+Welche Marke ist für löchrige Kunststoff-Clogs bekannt?|Crocs
+Welche Outdoor-Marke hat einen Pfotenabdruck als Logo?|Jack Wolfskin
+Welche Marke macht gelbe Schnürstiefel und trägt einen Baum im Logo?|Timberland
+Welche deutsche Modemarke sitzt in Metzingen?|Hugo Boss;Boss
+#P
+Welches Tier ist zugleich eine Marke für umweltfreundliche Putzmittel?|Frosch
+In welches Haushaltsgerät gehören die Tabs von Somat?|Spülmaschine;Geschirrspüler;Geschirrspülmaschine
+Welche Plastikdosen wurden auf Verkaufspartys im Wohnzimmer berühmt?|Tupperware;Tupper
+Aus welcher Stadt kommt die Marke Frosch?|Mainz
+#P
+Wie heißt die Sprachassistentin von Amazon?|Alexa
+Wie heißt das Lesegerät von Amazon?|Kindle
+Welcher Hörbuchdienst gehört zu Amazon?|Audible
+Wer gründete Amazon?|Jeff Bezos;Bezos
+#P
+Welche Tankstellenkette hat ein blaues Logo und vier Buchstaben?|Aral
+Welcher Reifenhersteller vergibt Sterne an Restaurants?|Michelin
+Welches Tier mit sechs Beinen speit im Logo von Agip Feuer?|Hund
+Wie heißt das weiße Reifenmännchen von Michelin?|Bibendum;Bib
+#P
+Welcher Discounter hat ein schräges rotes i im Logo?|Lidl
+Welche Drogeriekette hat einen halben Menschen und ein halbes Pferd im Logo?|Rossmann
+Welche Drogeriekette ging 2012 pleite?|Schlecker
+Wie heißt das Fabelwesen, halb Mensch, halb Pferd?|Zentaur;Kentaur
+#P
+Welcher Videodienst wurde in der Pandemie zum Synonym für Videoanrufe?|Zoom
+Wie heißt der Konkurrent von Microsoft fürs Büro?|Teams;Microsoft Teams
+Welchen Videodienst stellte Microsoft 2025 ein?|Skype
+In welchem baltischen Land wurde Skype entwickelt?|Estland
+#P
+Welche Limo von Coca-Cola ist klar, zitronig und in grüner Verpackung bekannt?|Sprite
+Welche Farbe hat die Dose von Pepsi?|Blau
+Welches Mischgetränk aus Cola und Orange ist eine Marke aus Augsburg?|Spezi
+Nach welcher Heilpflanze ist Coca-Cola neben der Kolanuss benannt?|Coca;Kokastrauch;Koka;Coca-Strauch;Kokapflanze;Kokablatt;Kokablätter
+#P
+Welche Firma steckt hinter Windows?|Microsoft
+Welcher Chiphersteller klebte „… Inside“ auf Millionen Laptops?|Intel
+Welcher Hersteller von Grafikkarten wurde durch den KI-Boom extrem wertvoll?|Nvidia
+Welches Tier ist das Maskottchen von Linux?|Pinguin
+#P
+Welche Marke stattete die deutsche Fußball-Nationalmannschaft bis 2026 aus?|Adidas
+Welche Marke wurde mit gefütterten Stiefeln aus Schaffell bekannt?|UGG;Uggs
+Welche Schuhmarke hat ein kleines Reißverschlussfach an der Seite?|KangaROOS;Kangaroos;Roos
+Welche Bademodenmarke hat einen Bumerang als Logo?|Speedo
+#P
+Welche Kaffeemarke verkauft jede Woche auch Kleidung und Haushaltswaren?|Tchibo
+Welche Marke steht für löslichen Kaffee und gehört zu Nestlé?|Nescafé;Nescafe
+Zu welcher Kaffeemarke gehört die Sorte Krönung?|Jacobs
+In welcher Stadt sitzt Tchibo?|Hamburg
+#P
+Welche Marke macht den Spinat mit dem Blubb?|Iglo
+Für welches Essen wirbt der Käpt’n mit weißem Bart?|Fischstäbchen;Fisch
+Welche Suppenmarke malte Andy Warhol?|Campbell’s;Campbells;Campbell
+Welche Zahl steht auf den Flaschen von Heinz Ketchup?|57
+#P
+Welcher schwarz-weiße Doppelkeks wird gedreht, geleckt und getunkt?|Oreo
+Welche Frucht steckt in Mon Chéri?|Kirsche;Kirschen;Piemont-Kirsche
+Welche Kugeln in Goldpapier kommen von Ferrero?|Rocher;Ferrero Rocher
+Welche Firma aus Hannover backt die Leibniz-Kekse?|Bahlsen`;
+const BRAND_CATS = ['Logokarten', 'Themenkarten', 'Potpourri'], BRAND_KEYS = { L:0, T:1, P:2 };
+const BRAND_COL = [['Violett', '#5B2D9E', '#fff'], ['Grün', '#8CC63F', '#14250A'], ['Gelb', '#FFD400', '#241D00'], ['Rot', '#CF1F36', '#fff']];
+// Farben der 57 Felder, von außen nach innen. Feld 0 ist der Start, 58 das Ziel.
+const BRAND_PATH = '012302102310123021323103202101320310312013201031023120123', BRAND_GOAL = BRAND_PATH.length + 1, BRAND_HALF = 28;
+const brandAnswers = a => { if (a[0] !== '@') return splitAnswers(a); const y = a.slice(1), d = y.slice(0, 3) + '0er', s = y.slice(2, 3) + '0er'; return [d + ' (' + y + ')', d, d + ' Jahre', y, ...(y >= '1920' ? [s, s + ' Jahre'] : [])]; };
+const brandAll = () => BRAND_CARDS.split('#').slice(1).map(b => {
+  const [head, ...l] = b.trim().split('\n'), k = head[0], [name, four] = head.slice(1).trim().split('|');
+  return { id:head.trim() + (k === 'P' ? l[0].slice(0, 40) : ''), k:BRAND_KEYS[k], t:k === 'T' ? name : '', pic:k === 'L' ? Number(name) : null, four:four ? four.split(',') : null, qs:l.map(x => { const [q, a] = x.split('|'); return { q, a:brandAnswers(a) }; }) };
+});
+let brandTimer = null;
+const brandMove = (pos, c) => { const i = BRAND_PATH.indexOf(String(c), pos); return pos >= BRAND_GOAL || i < 0 ? BRAND_GOAL : i + 1; };
+const brandLive = () => I.teams.map((_, i) => i).filter(boardOnline);
+const brandRing = from => { const n = I.teams.length; return Array.from({ length:n }, (_, i) => (from + 1 + i) % n); };
+const brandOnlineIn = i => { const on = onlineKeys(); return boardTeam(i).filter(k => on.has(k)); };
+const brandQm = () => (I.qm && I.pl[I.qm] ? I.qm : null), brandMod = () => !!brandQm() || (I.judge === 'mod' && !selfActive());
+function brandStart(r){
+  const n = r.mode === 'solo' ? 0 : 2;
+  I = { game:'brand', phase:n ? 'teams' : 'card', round:1, rounds:0, step:1, judge:r.judge, time:r.time, solo:!n, start:r.len === 'half' ? BRAND_HALF : 0, cats:pickedCats('brand', r).map(c => BRAND_CATS.indexOf(c)),
+    teams:TEAM_NAMES.slice(0, n).map((name, c) => ({ n:name, c, s:0 })), old:{}, pl:{}, order:[], turn:0, by:0, first:0, run:{}, qmAt:{}, qm:null, card:null, qi:0, att:[] };
+  brandJoin(); I.turn = rnd(I.teams.length); partyPush();
+}
+function brandJoin(){ boardJoin(); for (const t of I.teams) t.s = Math.max(t.s, I.start); }
+function brandShuffle(){ boardShuffle(); }
+function brandReady(force){
+  if (I.teams.some((_, i) => !boardTeam(i).length)) { if (force) toast('Jedes Team braucht mindestens einen Spieler.'); return false; }
+  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (!force && !(act.length > 1 && act.every(k => I.pl[k].ready))) return false;
+  brandGo('card'); return true;
+}
+function brandGo(phase){
+  clearTimeout(brandTimer); brandTimer = null;
+  I.phase = phase; I.step++; brandWait();
+}
+const brandLeft = () => I.phase === 'answer' && !brandMod() && I.time ? I.time : 0;
+function brandWait(){
+  const left = brandLeft(), step = I.step;
+  if (!left) { clearTimeout(brandTimer); brandTimer = null; return; }
+  if (brandTimer) return;
+  brandTimer = setTimeout(() => {
+    brandTimer = null;
+    if (!I || I.game !== 'brand' || I.step !== step || !brandLeft()) return;
+    brandJudge(false, ''); partyPush();
+  }, left * 1000 + 1500);
+}
+// Den Quizmaster stellt die Gegenseite, reihum. Er rät nicht mit, deshalb müssen danach noch genug Spieler übrig sein, sonst wertet die App.
+function brandPickQm(){
+  I.qm = null;
+  if (I.judge !== 'qm') return;
+  if (I.solo) { const l = brandLive(); if (l.length < 3) return; const t = brandRing(I.turn).reverse().slice(1).find(i => l.includes(i)); I.qm = brandOnlineIn(t)[0]; return; }
+  const t = 1 - I.turn, l = brandOnlineIn(t).sort(); if (l.length < 2) return;
+  I.qmAt[t] = (I.qmAt[t] ?? -1) + 1; I.qm = l[I.qmAt[t] % l.length];
+}
+function brandDraw(){
+  const pool = brandAll().filter(c => I.cats.includes(c.k)); let used = store.get('brandUsed', []), free = pool.filter(c => !used.includes(c.id));
+  if (!free.length) { const ids = new Set(pool.map(c => c.id)); used = used.filter(x => !ids.has(x)); free = pool; }
+  // Erst die Kartenart auslosen, damit kleine Stapel nicht untergehen
+  const kinds = [...new Set(free.map(c => c.k))], k = kinds[rnd(kinds.length)], l = free.filter(c => c.k === k);
+  I.card = l[rnd(l.length)]; store.set('brandUsed', [...used, I.card.id].slice(-1500));
+  I.qi = 0; I.att = []; I.run = {}; I.by = I.first = I.turn; brandPickQm(); brandGo('answer');
+}
+// Wer nach einer falschen Antwort dran ist: im Teamspiel nur die Gegenseite, sonst der Reihe nach alle
+function brandPass(){
+  const live = brandLive(), qt = brandQm() && I.solo ? I.pl[I.qm].team : -1, ok = i => live.includes(i) && i !== qt && !I.att.some(a => a.t === i);
+  if (I.solo) return brandRing(I.by).find(ok);
+  const t = 1 - I.turn;
+  return I.first === I.turn && I.by === I.turn && ok(t) && brandOnlineIn(t).some(k => k !== I.qm) ? t : undefined;
+}
+function brandJudge(ok, w){
+  I.att.push({ t:I.by, w:String(w || '').slice(0, 60), ok, no:[] });
+  const next = ok ? undefined : brandPass();
+  if (next === undefined) brandGo('result'); else { I.by = next; brandGo('answer'); }
+}
+function brandMarks(){
+  const on = onlineKeys(); let won = false;
+  return I.att.map(a => {
+    const others = Object.keys(I.pl).filter(k => on.has(k) && I.pl[k].team !== a.t), no = others.filter(k => a.no.includes(k)).length, need = Math.floor(others.length / 2) + 1;
+    const ok = others.length && no >= need ? !a.ok : a.ok, hit = ok && !won; if (ok) won = true;
+    return { t:a.t, w:a.w, ok, no, need, hit };
+  });
+}
+// Was nach der Auflösung passiert. Rechnet nur, damit alle Handys den Zug schon vorher sehen.
+function brandPlan(){
+  const m = brandMarks().find(x => x.hit), h = m ? m.t : null, run = {}, pos = I.teams.map(t => t.s);
+  let win = null;
+  if (h !== null) {
+    if (pos[h] >= BRAND_GOAL) { run[h] = (I.run[h] || 0) + 1; if (I.qi === 3 || run[h] >= 2) win = h; }
+    else pos[h] = brandMove(pos[h], I.qi);
+  }
+  const live = brandLive(), last = I.qi === 3, near = f => (live.includes(f) ? f : brandRing(f).find(i => live.includes(i)) ?? f);
+  const both = !I.solo && I.teams.every(t => t.s >= BRAND_GOAL);
+  const next = last ? brandRing(I.turn).find(i => live.includes(i)) ?? I.turn : I.solo ? near(h ?? I.first) : near(both && h !== null ? h : I.turn);
+  return { h, run, pos, win, last, next };
+}
+function brandNext(){
+  const p = brandPlan();
+  I.teams.forEach((t, i) => { t.s = p.pos[i]; }); I.run = p.run; I.att = [];
+  if (p.win !== null) { brandOver(p.win); return; }
+  if (p.last) { I.turn = I.by = p.next; I.round++; I.card = null; I.qm = null; brandGo('card'); }
+  else { I.qi++; I.by = I.first = p.next; brandGo('answer'); }
+  partyPush();
+}
+function brandOver(win){
+  clearTimeout(brandTimer); brandTimer = null;
+  for (const p of Object.values(I.pl)) { p.score = I.teams[p.team].s; p.plus = 0; }
+  I.winners = Object.keys(I.pl).filter(k => I.pl[k].team === win); I.phase = 'over'; I.step++; I.qm = null;
+  eveAdd(GAME_NAMES.brand, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:p.team === win, group:p.team })));
+  partyPush(); store.del(PARTY.brand.key);
+}
+function brandSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  brandJoin();
+  if (I.qm && !onlineKeys().has(I.qm)) { I.qm = null; if (I.phase === 'answer') I.step++; }
+  if (I.phase === 'answer' && !boardTeam(I.by).length) brandJudge(false, '');
+  if (I.phase === 'card' && !boardTeam(I.turn).length) { I.turn = brandRing(I.turn).find(i => boardTeam(i).length) ?? I.turn; I.step++; }
+  brandWait(); partyPush();
+}
+function brandAction(k, a){
+  const p = I.pl[k], qm = k === brandQm();
+  if (!p || a.step !== I.step) return;
+  if (I.phase === 'teams') {
+    if (a.t === 'team' && I.teams[a.i]) { p.team = I.old[k] = a.i; p.ready = false; }
+    else if (a.t === 'ready') { p.ready = true; brandReady(false); }
+    else return;
+  }
+  else if (I.phase === 'card' && a.t === 'draw' && p.team === I.turn) brandDraw();
+  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !brandMod()) brandJudge(boardFits(a.w, I.card.qs[I.qi].a), a.w);
+  else if (I.phase === 'answer' && (a.t === 'yes' || a.t === 'no') && qm) brandJudge(a.t === 'yes', '');
+  else if (I.phase === 'result' && a.t === 'fix' && qm && I.att[a.i]) { I.att[a.i].ok = !I.att[a.i].ok; I.att[a.i].no = []; }
+  else if (I.phase === 'result' && a.t === 'flip' && !brandMod()) { const x = String(a.x || '').split(','); I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); }); }
+  else if (I.phase === 'result' && a.t === 'next' && (qm || p.team === brandPlan().next)) { brandNext(); return; }
+  else return;
+  partyPush();
+}
+function brandForce(){
+  if (I.phase === 'teams') { if (!brandReady(true)) return; }
+  else if (I.phase === 'card') brandDraw();
+  else if (I.phase === 'answer') brandJudge(false, '');
+  else { brandNext(); return; }
+  partyPush();
+}
+function brandHost(act, v){
+  if (!partyRunning()) return;
+  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
+}
+// Die Lösung geht vor der Auflösung nur mit, wenn ein Quizmaster sie braucht. Angezeigt wird sie dann nur bei ihm.
+function brandState(){
+  const on = onlineKeys(), pl = {}, show = I.phase === 'result', plan = show ? brandPlan() : null, qm = brandQm(), c = I.card, q = c && c.qs[I.qi], live = c && ['answer', 'result'].includes(I.phase);
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
+  return { game:'brand', mode:'brand', phase:I.phase, round:I.round, rounds:0, step:I.step, solo:I.solo, mod:brandMod(), qm, pl, turn:I.turn, by:I.by, left:brandLeft(),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ n:t.n, c:t.c, s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
+    card:live ? { k:c.k, t:c.t, pic:c.pic, four:c.four ? c.four.join(',') : null } : null, qi:I.qi, q:live ? q.q : null, sol:live && (show || qm) ? (show ? q.a[0] : q.a.join(', ')) : null,
+    att:JSON.stringify(live ? brandMarks() : []), plan:plan ? { h:plan.h, win:plan.win, last:plan.last, next:plan.next, was:plan.h !== null ? I.teams[plan.h].s : null } : null, one:live && I.run[I.by] ? 1 : 0,
+    winners:I.winners || null, kicked:room.kicked };
+}
+/* Spielbrett als Sechseck-Spirale: 28 Felder außen, 29 innen, in der Mitte das Ziel */
+const brandHex = (t, r) => { const a = ((t % 1) + 1) % 1 * 6, k = Math.floor(a), f = a - k, c = j => [r * Math.cos(Math.PI * (1 + j / 3)), r * Math.sin(Math.PI * (1 + j / 3))], [x, y] = c(k), [u, v] = c(k + 1); return [x + (u - x) * f, y + (v - y) * f]; };
+const brandCell = i => { const w = i <= 28 ? 1 / 29 : 1 / 30, a = i <= 28 ? i * w : 28 / 29 + (i - 29) * w; return [a, a + w, i <= 28 ? 194 : 122, i < 28 ? 136 : i === 28 ? 124 : 66]; };
+const brandShape = i => { const [a, b, o, n] = brandCell(i), t = [a]; for (let k = Math.ceil(a * 6 + 1e-6); k / 6 < b - 1e-6; k++) t.push(k / 6); t.push(b); return [...t.map(x => brandHex(x, o)), ...t.reverse().map(x => brandHex(x, n))].map(p => p.map(z => z.toFixed(1)).join(',')).join(' '); };
+const brandSpot = i => { if (i >= BRAND_GOAL) return [0, 0]; const [a, b, o, n] = brandCell(i); return brandHex((a + b) / 2, (o + (i === 28 ? 136 : n)) / 2); };
+const brandFields = Array.from({ length:BRAND_GOAL }, (_, i) => '<polygon points="' + brandShape(i) + '" fill="' + (i ? BRAND_COL[BRAND_PATH[i - 1]][1] : '#E8EBF0') + '"/>').join('');
+function brandBoard(teams, aim, moved){
+  const at = {}; teams.forEach(t => { (at[t.s] = at[t.s] || []).push(t); });
+  const [sx, sy] = brandSpot(0), pieces = Object.entries(at).map(([s, l]) => { const [x, y] = brandSpot(Number(s)), r = l.length < 2 ? 0 : Number(s) >= BRAND_GOAL ? 24 : 6 + l.length * 1.5;
+    return l.map((t, j) => { const w = j / l.length * 2 * Math.PI - Math.PI / 2; return '<g transform="translate(' + (x + r * Math.cos(w)).toFixed(1) + ' ' + (y + r * Math.sin(w)).toFixed(1) + ')"><g' + (t.i === moved ? ' class="bhop"' : '') + '><circle r="12.500" fill="' + TEAM_COLORS[t.c] + '" stroke="#fff" stroke-width="3"/><text y="4.500" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + esc([...t.n.replace(/^Team /, '')][0].toUpperCase()) + '</text></g></g>'; }).join(''); }).join('');
+  return '<div class="brboard" role="img" aria-label="Spielbrett. ' + esc(teams.map(t => t.n + ' ' + brandWhere(t.s)).join(', ')) + '"><svg viewBox="-202 -176 404 352"><g stroke="#fff" stroke-width="2.500" stroke-linejoin="round">' + brandFields + '</g>' +
+    '<path d="M-6 -7L7 0L-6 7z" transform="translate(' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ') rotate(-60)" fill="#5A6270"/><polygon points="' + [0, 1, 2, 3, 4, 5].map(k => brandHex(k / 6, 54).map(z => z.toFixed(1)).join(',')).join(' ') + '" fill="#E8EBF0" stroke="#A9B1BF" stroke-width="3"/><text y="6" text-anchor="middle" font-size="19" font-weight="800" fill="#3A4150">ZIEL</text>' +
+    (aim ? aim >= BRAND_GOAL ? '<circle r="44" class="braim"/>' : '<polygon points="' + brandShape(aim) + '" class="braim"/>' : '') + pieces + '</svg></div>';
+}
+const brandWhere = s => s >= BRAND_GOAL ? 'im Ziel' : s ? 'Feld ' + s : 'am Start';
+function brandHtml(st, me){
+  const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '', host = !me && !tv.code, qm = !!me && st.qm === me, plan = st.plan;
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length), rank = [...live].sort((a, b) => b.s - a.s), col = BRAND_COL[st.qi || 0];
+  if (st.phase === 'over') {
+    const w = (st.winners || []).map(k => st.pl[k] && st.pl[k].team).find(x => x !== undefined), row = [...rank].sort((a, b) => (b.i === w) - (a.i === w));
+    return (w === undefined ? '' : winHtml([tn(w)], st.solo && w === my, tn(my), 'Nach ' + st.round + (st.round === 1 ? ' Karte' : ' Karten'))) +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + row.map(t => '<div class="rrow' + (t.i === w ? ' w' : '') + '"><span class="rk">' + (t.i === w ? 1 : 1 + row.filter(x => x.i === w || x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + brandWhere(t.s) + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  if (st.phase === 'teams') return whoHtml(GAME_NAMES.brand, 'Teams wählen', me ? 'Tippe auf ein Team, um zu wechseln.' : 'Jeder wählt am eigenen Handy.') +
+    teams.map((t, i) => { const tag = me ? 'button' : 'div'; return '<' + tag + (me ? ' type="button" data-act="team" data-v="' + i + '" aria-pressed="' + (i === my) + '"' : '') + ' class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><b>' + esc(t.n) + (i === my ? ' ✓' : '') + '</b><span>' + esc(t.m.join(', ') || 'noch leer') + '</span></' + tag + '>'; }).join('') +
+    (me ? '<div class="actions">' + (st.pl[me] && st.pl[me].ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">Passt so</button>') + '</div>' : '') +
+    '<p class="status">' + Object.values(st.pl).filter(p => p.on && p.ready).length + ' von ' + Object.values(st.pl).filter(p => p.on).length + ' sind bereit</p>';
+  const hot = st.phase === 'card' ? st.turn : st.phase === 'answer' ? st.by : plan ? plan.h : null;
+  const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + brandWhere(t.s) + '</b></div>').join('') + '</div>';
+  const board = (aim, moved) => '<div class="brside">' + brandBoard(live, aim, moved) + bar + '</div>';
+  if (st.phase === 'card') return '<div class="brgrid"><div>' + whoHtml('Karte ' + st.round, my === st.turn && st.solo ? 'Du bist dran' : tn(st.turn), 'Vier Fragen, von leicht bis schwer') +
+    (my === st.turn && my !== null ? '<div class="actions"><button type="button" class="btn primary" data-act="draw">Karte ziehen</button></div>' : me ? '<p class="status">' + esc(tn(st.turn)) + ' zieht eine Karte …</p>' : '') + '</div>' + board() + '</div>';
+  const cd = st.card, four = cd.four ? cd.four.split(',') : null, res = st.phase === 'result', txtFour = four && /[A-Z]/.test(four[0]);
+  const card = '<div class="brcard"><div class="brback"><span>' + esc(cd.t || (cd.k ? 'Potpourri' : 'Logokarte')) + '</span><span>Frage ' + (st.qi + 1) + ' von 4</span></div>' + (cd.pic === null || cd.pic === undefined ? '' : boardPicHtml(cd.pic)) +
+    (four ? '<div class="brfour' + (txtFour ? ' t' : '') + '">' + four.map((x, i) => '<div><i>' + 'ABCD'[i] + '</i>' + esc(x) + '</div>').join('') + '</div>' : '') +
+    '<div class="brq" style="background:' + col[1] + ';color:' + col[2] + '"><small>' + col[0] + '</small><h2>' + esc(st.q) + '</h2></div>' +
+    (res || qm || (host && st.mod && !st.qm && I) ? '<p>' + (res ? 'Lösung' : 'Lösung, nur für dich') + '<b>' + esc(st.sol || I.card.qs[I.qi].a.join(', ')) + '</b></p>' : '') +
+    '<div class="brdots" aria-hidden="true">' + BRAND_COL.map((c, i) => '<i style="background:' + c[1] + (i > st.qi ? ';opacity:.28' : '') + '"></i>').join('') + '</div></div>';
+  const tries = marks.length > (tv.code && res && marks[0].hit ? 1 : 0) ? '<div class="box done">' + marks.map((m, i) => {
+    const flip = res && (host || (me && !st.mod && my !== m.t)), can = flip || (res && qm), on = flip && me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
+    const sub = (m.ok ? m.hit ? 'richtig' : 'zählt nicht mehr' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
+    return '<' + tag + (can ? ' type="button" data-act="' + (qm ? 'fix' : 'flip') + '" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b><i class="tdot" style="background:' + TEAM_COLORS[teams[m.t].c] + '"></i>' + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.hit ? 'ok' : 'bad') + '">' + (m.hit ? '✓' : '✗') + '</i></' + tag + '>';
+  }).join('') + '</div>' : '';
+  if (!res) {
+    const mine = my === st.by, zone = teams[st.by].s >= BRAND_GOAL, aim = brandMove(teams[st.by].s, st.qi), name = st.qm && st.pl[st.qm] ? st.pl[st.qm].name : '';
+    const sub = zone ? (st.qi === 3 || st.one ? 'Richtig heißt gewonnen!' : 'Im Ziel: zwei richtige in Folge gewinnen') : aim >= BRAND_GOAL ? 'Richtig heißt: ab ins Ziel' : 'Richtig: vor auf Feld ' + aim;
+    const line = whoHtml(marks.length ? 'Weitergegeben' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), sub);
+    const act = qm ? '<div class="result info">Du bist Quizmaster. Lies die Frage laut vor.</div><div class="actions two"><button type="button" class="btn primary" data-act="yes">Richtig</button><button type="button" class="btn secondary" data-act="no">Falsch</button></div>'
+      : mine && !st.mod ? '<label class="gnum"><span>' + (st.solo ? 'Deine Antwort' : 'Eure Antwort, die erste zählt') + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>'
+      : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. ' + (name ? esc(name) + ' wertet.' : 'Das Haupthandy wertet.') + '</div>' : name && !me ? '<p class="status">Quizmaster: ' + esc(name) + '</p>' : '';
+    return '<div class="brgrid"><div>' + card + line + act + (st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '') + tries + '</div>' + board(zone ? null : aim) + '</div>';
+  }
+  const h = plan.h ?? null, go = me && (qm || my === plan.next), inZone = h !== null && teams[h].s >= BRAND_GOAL;
+  const what = plan.win !== undefined && plan.win !== null ? 'gewinnt!' : h === null ? 'Niemand zieht' : plan.was >= BRAND_GOAL ? 'braucht noch eine richtige Antwort' : inZone ? 'zieht ins Ziel ein' : 'zieht auf Feld ' + teams[h].s;
+  return '<div class="brgrid"><div>' + card + (h === null ? whoHtml('Auflösung', 'Leider falsch', what) : whoHtml('Richtig', tn(h), what)) + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (host || qm ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+    (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(plan.next)) + ' macht weiter …</p>' : '') + '</div>' + board(null, h) + '</div>';
+}
+function brandClick(act, v, st, b){
+  if (act === 'flip' || act === 'team' || act === 'ready' || act === 'ans' || act === 'skip' || act === 'next') return boardClick(act, v, st, b);
+  if (!['draw', 'yes', 'no', 'fix'].includes(act)) return false;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
+  return true;
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 const PARTY = {
@@ -6946,7 +7660,15 @@ const PARTY = {
     rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Bild- und Tonkategorien', 'media', [['two', 'Mindestens 2 pro Board'], ['mix', 'Zufällig']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
     prep:boardPrep, stop:() => boardHush(true), start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
     main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', pick:'Team überspringen', answer:boardMod() ? 'Falsch' : 'Als falsch werten', buzz:'Niemand buzzert' })[I.phase] || 'Weiter',
-    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null }
+    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null },
+  brand:{ key:'brandMatch', store:'brand', min:2, unit:'Karte', defaults:{ mode:'solo', len:'full', judge:'qm', time:45 }, cats:BRAND_CATS, short:'Brettspiel rund um Marken und Logos. Ab 2 Spielern, auch in Teams.', next:'Weiter',
+    text:'Zieht eine Karte mit vier Fragen zu Marken und Logos. Jede richtige Antwort bringt euch auf das nächste Feld in der Farbe der Frage. Du brauchst kein Spotify.',
+    foot:'Die Fragen werden von Violett über Grün und Gelb bis Rot schwerer. Bei einer falschen Antwort ist im Teamspiel das andere Team dran, sonst der nächste Spieler. Der behält dann die Karte, wenn er richtig liegt. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage richtig beantwortet. Der Quizmaster wechselt mit jeder Karte, sieht die Lösung und rät nicht mit. Das geht ab 3 Spielern oder mit 2 Leuten pro Team, sonst tippt ihr die Antworten ein.',
+    how:'Zu jeder Karte gibt es vier Fragen, von leicht bis schwer. Richtig heißt: vor auf das nächste Feld in der Farbe der Frage. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage schafft.',
+    rules:[['Wer spielt', 'mode', [['solo', 'Jeder gegen jeden'], [2, '2 Teams']]], ['Spielbrett', 'len', [['full', 'Ganzer Weg'], ['half', 'Nur innen, kürzer']]], ['Wer wertet', 'judge', [['qm', 'Quizmaster'], ['auto', 'Die App'], ['mod', 'Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[30, '30 s'], [45, '45 s'], [90, '90 s'], [0, 'Ohne']]]],
+    start:brandStart, state:brandState, html:brandHtml, sync:brandSync, action:brandAction, force:brandForce, keep:boardKeep, after:boardAfter, click:brandClick, host:brandHost,
+    main:() => I.phase !== 'answer', label:() => ({ teams:'Los geht’s', card:'Karte ziehen', answer:brandMod() && !brandQm() ? 'Falsch' : 'Als falsch werten' })[I.phase] || 'Weiter',
+    extra:() => I.phase === 'teams' ? ['Neu mischen', boardShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -11085,7 +11807,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, brandUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -11212,7 +11934,9 @@ const GAMES = [
   { name:'Quizboard', desc:'Solo oder im Team', cls:'gboard', open:() => openParty('board'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' },
   { name:'Wer lügt?', desc:'Ab 2 Spielern', cls:'glie', open:() => openParty('lie'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' },
+  { name:'Markenquiz', desc:'Brettspiel mit Logos und Marken', cls:'gbrand', open:() => openParty('brand'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
