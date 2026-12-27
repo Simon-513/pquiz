@@ -78,7 +78,9 @@ button{cursor:pointer;touch-action:manipulation}
 
 .btn.secondary{background:var(--fill);color:var(--accent)}
 
-.btn:active:not(:disabled){transform:scale(.98);opacity:.8}
+.btn:active:not(:disabled){transform:scale(.97);opacity:.85;transition-duration:.06s}
+button,a,summary{-webkit-tap-highlight-color:transparent}
+.actions:empty{display:none}
 .btn:disabled{opacity:.45;cursor:default}
 
 .link{background:none;border:0;min-height:44px;padding:.4rem 0;color:var(--accent);font-size:1rem}
@@ -279,6 +281,7 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .thead b{flex:1 1 8rem;min-width:0;font-size:1.15rem;overflow-wrap:anywhere}
 .tbtn{min-height:44px;padding:0 1rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font:inherit;font-size:.9375rem;font-weight:600}
 .tbtn.join{background:#fff;color:#1c1c1e}
+.tchip small{margin-left:.4rem;padding-left:.45rem;border-left:1px solid currentColor;font-size:.8125rem;line-height:1.1}
 .tchips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
 .tchip{display:inline-flex;align-items:center;min-height:32px;padding:0 .8rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:inherit;font:inherit;max-width:100%;overflow-wrap:anywhere}
 button.tchip{min-height:44px}
@@ -325,38 +328,75 @@ button.tchip{min-height:44px}
 .sword.bad b{text-decoration:line-through;color:var(--muted)}
 .sword.on small{color:var(--bad)}
 #lobbyGames .plchip,#pmRules .plchip{text-decoration:none;color:var(--text)}
-/* Markenquiz */
-.brcard{padding:1rem;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
-.brback{display:flex;justify-content:space-between;gap:1rem;font-weight:700}
-.brback span+span{color:var(--muted);font-weight:500;white-space:nowrap}
-.brcard .bpic{box-shadow:0 0 0 1px var(--line)}
-.brq{margin-top:.9rem;padding:.75rem 1rem .95rem;border-radius:18px}
-.brq small{font-weight:600;font-size:.875rem}
-.brq h2{margin:.15rem 0 0;font-size:clamp(1.2rem,5.2vw,1.5rem);line-height:1.25;text-wrap:balance}
-.brcard p{margin:.9rem 0 0;color:var(--muted);text-align:center}
-.brcard p b{display:block;color:var(--text);font-size:1.35rem}
-.brdots{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin-top:.9rem}
-.brdots i{height:7px;border-radius:9px}
-.brfour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.9rem}
-.brfour>div{position:relative;display:grid;place-items:center;min-height:74px;border-radius:14px;background:var(--fill);font-size:1.9rem;letter-spacing:.04em}
+/* Markenquiz: eine Zeile für „wer ist dran“, darunter die Karte, zuletzt das Spielbrett mit dem Stand */
+.brturn{display:flex;align-items:center;gap:.75rem;min-height:52px;margin:0 .15rem .8rem}
+.brturn>div{flex:1;min-width:0}
+.brturn b{display:block;font-size:1.375rem;font-weight:700;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.brturn span{display:block;color:var(--muted);font-size:.9375rem;line-height:1.3;margin-top:.1rem}
+.brturn em{flex:none;min-width:3rem;font-style:normal;font-weight:700;font-size:1.75rem;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.brturn.good b{color:var(--ok)}
+.brturn.no b{color:var(--bad)}
+.brpin{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:.8125rem}
+.brturn .brpin{width:2.75rem;height:2.75rem;font-size:1.125rem}
+.brpin.none{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.brcard{padding:1rem;border-radius:26px;background:var(--surface)}
+.brtop{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:600}
+.brdots{display:flex;gap:.3rem;flex:none}
+.brdots i{width:.55rem;height:.55rem;border-radius:9px}
+.brdots i.now{width:1.5rem}
+.brcard .bpic{margin-top:.8rem;box-shadow:0 0 0 1px var(--line)}
+.brcard .bpic svg{height:clamp(96px,18vh,160px)}
+.brq{margin-top:.8rem;padding:.85rem 1rem 1.05rem;border-radius:16px}
+.brq small{font-weight:600;font-size:.8125rem;letter-spacing:.005em}
+.brq h2{margin:.2rem 0 0;font-size:clamp(1.25rem,5.4vw,1.5rem);line-height:1.22;letter-spacing:-.018em;text-wrap:balance}
+.brsol{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.1rem 1rem;margin-top:.9rem;padding:0 .15rem}
+.brsol span{color:var(--muted);font-size:.9375rem}
+.brsol b{font-size:1.25rem;letter-spacing:-.015em;overflow-wrap:anywhere}
+.brhint{margin:.9rem .15rem 0;text-align:center;color:var(--muted)}
+.result.capinfo{display:flex;align-items:center;justify-content:space-between;gap:.8rem;text-align:left;font-weight:500;padding:.75rem 1rem;margin-top:1rem}
+.btn.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.btn.no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.brtries{margin-top:.7rem;padding:.2rem 1rem}
+.brtry{display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.45rem 0}
+.brtry+.brtry{border-top:1px solid var(--line)}
+.brtry>span{flex:1;min-width:0}
+.brtry b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.brtry small{display:block;color:var(--muted);font-size:.875rem;line-height:1.3}
+.brtry .mk{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.875rem}
+.mk.ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.mk.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.nav.sm.on{background:var(--accent-fill);color:var(--on-accent)}
+.brback{display:flex;width:max-content;margin:.9rem auto 0}
+.brfour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.8rem}
+.brfour>div{position:relative;display:grid;place-items:center;min-height:70px;border-radius:14px;background:var(--fill);font-size:1.9rem;letter-spacing:.04em}
 .brfour.t>div{font-weight:800;font-size:clamp(.95rem,4.4vw,1.35rem);letter-spacing:0;padding-top:.7rem}
 .brfour i{position:absolute;left:.5rem;top:.35rem;font-style:normal;font-weight:700;font-size:.875rem;letter-spacing:0;color:var(--muted)}
-.brboard{margin-top:1.2rem;padding:.6rem;border-radius:24px;background:linear-gradient(160deg,#3A4663,#171D33)}
-.brboard svg{display:block;width:100%;height:auto}
-.braim{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round;animation:braim 1.3s ease-in-out infinite alternate}
-@keyframes braim{from{opacity:.35}to{opacity:1}}
-.bhop{animation:bhop .7s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes bhop{from{transform:scale(2.4);opacity:.2}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.braim,.bhop{animation:none}}
+.brside{margin-top:1rem;padding:.8rem 1rem .3rem;border-radius:26px;background:var(--surface)}
+.brboard svg{display:block;width:100%;height:auto;max-height:46vh}
+.brlines{stroke:var(--surface)}
+.brteams{margin-top:.5rem}
+.brteams>div{display:flex;align-items:center;gap:.7rem;min-height:46px}
+.brteams>div+div{border-top:1px solid var(--line)}
+.brteams b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brteams span{color:var(--muted);font-variant-numeric:tabular-nums}
+.brteams .hot b{font-weight:700}
+.brteams .hot span{color:var(--text);font-weight:600}
+.braim{fill:none;stroke:var(--text);stroke-width:5;stroke-linejoin:round}
+.bhop{animation:bhop .45s var(--ease) both}
+@keyframes bhop{from{transform:scale(1.9);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.bhop{animation:none}}
 .actions.two{grid-template-columns:1fr 1fr}
-@media(min-width:820px){main:has(.brgrid){max-width:66rem}.brgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.6rem;align-items:start}.brgrid .brboard{margin-top:0}}
+@media(min-width:820px){main:has(.brgrid){max-width:66rem}.brgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.6rem;align-items:start}.brgrid .brside{margin-top:0}}
 #tvBody>.iplay:has(.brgrid){max-width:none}
 #tvBody .brgrid{align-items:center;gap:2.5rem}
 #tvBody .brboard svg{max-height:62vh}
 #tvBody .brq h2{font-size:1.9rem}
 #tvBody .brcard .bpic svg{height:9rem}
-#tvBody .brgrid .sword{min-height:0}
-.brcard~.who{margin-top:1rem}
+#tvBody .brturn b{font-size:2.4rem}
+#tvBody .brturn span{font-size:1.2rem}
+#tvBody .brturn em{font-size:2.8rem}
+#tvBody .brturn .brpin{width:4rem;height:4rem;font-size:1.7rem}
+#tvBody .brsol b{font-size:1.9rem}
 /* Turnier */
 .trow{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.6rem 0;border-top:1px solid var(--line)}
 .boxhead+.trow{border-top:0}
@@ -637,9 +677,12 @@ button.tchip{min-height:44px}
 
 .banner.plain .bc{font-size:1.1rem}
 
-.board{display:grid;gap:.4rem;margin-top:.8rem}
+.board{display:grid;margin-top:.8rem;border-radius:22px;overflow:hidden;background:var(--surface)}
+.board:empty{display:none}
+.board>h2{margin:.9rem 1rem .3rem!important}
+.board>.prow+.prow{border-top:1px solid var(--line)}
 
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.25rem .6rem;background:var(--surface);border-radius:12px;padding:.6rem .9rem}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.15rem .6rem;padding:.7rem 1rem}
 
 .prow .pn{grid-row:1;grid-column:1;font-weight:700;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -661,7 +704,7 @@ button.tchip{min-height:44px}
 
 .hist .dot.now{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
 
-.prow.turn{box-shadow:inset 0 0 0 2px var(--accent)}
+.prow.turn{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 
 .prow.off{opacity:.55}
 
@@ -681,26 +724,20 @@ button.tchip{min-height:44px}
 
 /* Zeitstrahl */
 
-.tl{display:grid;gap:6px;margin-top:.6rem}
-
-.tlc{border-radius:12px;padding:.5rem .8rem;color:var(--card-text);display:flex;align-items:center;gap:.8rem}
-
-.tlc .ty{font-family:var(--head);font-weight:800;font-size:1.15rem;flex:none}
-
-.tlc .tt{font-size:.82rem;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
-
-.tlc .tt span{font-weight:400}
-
-.tlc.new{box-shadow:0 0 0 3px var(--text)}
-
-.gap{border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);background:none;border-radius:12px;min-height:44px;color:var(--muted);font-size:.875rem;font-weight:500}
-
-.gap.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);min-height:44px}
-
-.gap:disabled{cursor:default;min-height:12px;border-color:transparent}
-
-.gap.end:disabled{min-height:22px;border-color:var(--line)}
-
+.tl{display:grid;margin-top:.6rem;padding:.25rem 1rem;border-radius:22px;background:var(--surface)}
+.tlc{display:grid;grid-template-columns:3.4rem minmax(0,1fr);align-items:center;gap:.85rem;min-height:52px;padding:.4rem 0;color:var(--text)}
+.tl:not(.pick) .tlc+.tlc{border-top:1px solid var(--line)}
+.tlc .ty{justify-self:start;padding:.12rem .4rem;border-radius:8px;background:var(--c);color:var(--card-text);font-weight:700;font-size:1.0625rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tlc .tt{font-size:.9375rem;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.tlc .tt span{font-weight:400;font-size:.875rem;color:var(--muted)}
+.tlc.new{margin:0 -.7rem;padding:.4rem .7rem;border-radius:14px;background:color-mix(in srgb,var(--ok) 16%,transparent);border-top-color:transparent!important}
+.tl>.muted{margin:.6rem 0}
+/* Felder zum Einordnen: Plus auf einer Linie, das gewählte ist gefüllt */
+.gap{display:grid;grid-template-columns:3.4rem minmax(0,1fr);align-items:center;gap:.85rem;width:100%;min-height:44px;padding:0;border:0;border-radius:14px;background:none;color:var(--muted);font-size:.9375rem;font-weight:500;text-align:left}
+.gap .gi{justify-self:center;width:1.625rem;height:1.625rem;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--accent);font-size:1.0625rem;font-weight:600;line-height:1}
+.gap:active{background:var(--fill)}
+.gap.on{background:var(--accent-fill);color:var(--on-accent);font-weight:600}
+.gap.on .gi{background:rgba(255,255,255,.24);color:inherit;font-size:.875rem}
 .tlhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;margin-top:1rem}
 
 
@@ -809,7 +846,7 @@ button.tchip{min-height:44px}
 
 .wait{text-align:center;color:var(--muted);max-width:22rem;margin:1rem auto}
 
-.mini-status{display:flex;align-items:center;gap:.8rem;background:var(--surface);border-radius:14px;padding:.6rem .8rem;margin-top:.4rem}
+.mini-status{display:flex;align-items:center;gap:.8rem;background:var(--surface);border-radius:22px;padding:.6rem .8rem;margin-top:.4rem}
 
 .mini-status .st{flex:1;font-weight:600}
 
@@ -821,7 +858,7 @@ ol.steps li{margin:.25rem 0}
 
 .mini-status .stsub{color:var(--accent);font-weight:700;font-size:.9rem;margin-top:.15rem}
 
-.mini-status.mine{box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.mini-status.mine{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 
 .who{text-align:center;margin:.1rem 0 0}
 
@@ -921,7 +958,7 @@ ol.steps li{margin:.25rem 0}
 
 .rank .rrow.w .rk,.rank .rrow.w .rn{color:var(--gold)}
 
-.prow.champ{box-shadow:inset 0 0 0 2px #FFD23D;background:color-mix(in srgb,#FFD23D 12%,var(--surface))}
+.prow.champ{background:color-mix(in srgb,#FFD23D 12%,var(--surface))}
 
 .prow .rk{font-family:var(--head);color:var(--muted);margin-right:.35rem}
 
@@ -929,10 +966,13 @@ ol.steps li{margin:.25rem 0}
 
 /* Meldungen */
 
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;padding:.6rem;z-index:20;animation:ifade .2s ease both}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;padding:.6rem;z-index:20;transition:opacity .25s ease,display .35s allow-discrete}
+.overlay[hidden]{opacity:0;pointer-events:none}
 
-@keyframes sheetup{from{transform:translateY(60%)}}
-.sheet{background:var(--surface);border-radius:28px;padding:1.3rem;width:100%;max-width:28rem;margin-bottom:env(safe-area-inset-bottom,0);max-height:85dvh;overflow-y:auto;animation:sheetup .35s var(--ease) both}
+.sheet{background:var(--surface);border-radius:28px;padding:1.3rem;width:100%;max-width:28rem;margin-bottom:env(safe-area-inset-bottom,0);max-height:85dvh;overflow-y:auto;transition:transform .35s var(--ease)}
+.overlay[hidden] .sheet{transform:translateY(calc(100% + 1rem))}
+@starting-style{.overlay:not([hidden]){opacity:0}.overlay:not([hidden]) .sheet{transform:translateY(calc(100% + 1rem))}}
+@media (prefers-reduced-motion:reduce){.overlay,.overlay[hidden]{transition:opacity .2s ease,display .2s allow-discrete}.sheet,.overlay[hidden] .sheet{transition:none;transform:none!important}}
 
 .toast{position:fixed;pointer-events:none;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;
   background:rgba(44,44,46,.94);color:#fff;padding:.75rem 1.1rem;border-radius:18px;max-width:calc(100% - 2rem);z-index:30;font-size:.95rem;box-shadow:0 8px 28px rgba(0,0,0,.22)}
@@ -961,9 +1001,9 @@ ol.steps li{margin:.25rem 0}
 
 .veilbtn span{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:.7rem 1rem;max-width:16rem}
 
-.prow.right{background:color-mix(in srgb,var(--ok) 20%,var(--surface));box-shadow:inset 5px 0 0 var(--ok)}
+.prow.right{background:color-mix(in srgb,var(--ok) 14%,transparent)}
 
-.prow.wrong{background:color-mix(in srgb,var(--bad) 16%,var(--surface));box-shadow:inset 5px 0 0 var(--bad)}
+.prow.wrong{background:color-mix(in srgb,var(--bad) 12%,transparent)}
 
 .prow.right .pn{color:var(--ok)}
 
@@ -995,10 +1035,8 @@ ol.steps li{margin:.25rem 0}
 
 /* Mitspielendes Haupthandy */
 
-.adminbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .5rem;padding:.6rem .7rem;background:var(--surface);border-radius:16px}
-
-.adminbar .lbl{width:100%;font-size:.8125rem;color:var(--muted)}
-
+.adminbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.3rem 0 .8rem;padding:.5rem .5rem .5rem .9rem;background:var(--surface);border-radius:22px}
+.adminbar .lbl{margin-right:auto;font-size:.875rem;color:var(--muted)}
 .adminbar .nav{padding:.42rem .8rem;font-size:.86rem}
 
 .nexthint{text-align:center;margin:.1rem 0 0}
@@ -1170,7 +1208,7 @@ ol.steps li{margin:.25rem 0}
 
 @media (prefers-reduced-motion:reduce){.record.spin,.card,.winner,.winner .crown{animation:none}.hurry,.count.hurry{animation:none!important}
 
-  .ivinyl .record,.ivinyl .glow,.ieq i,.ipp,.intro,.overlay,.sheet{animation:none}.imsg span{animation:none}.imsg span:nth-child(3){opacity:1}}
+  .ivinyl .record,.ivinyl .glow,.ieq i,.ipp,.intro{animation:none}.imsg span{animation:none}.imsg span:nth-child(3){opacity:1}}
 
 @media (prefers-reduced-transparency:reduce){.topbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){:root{--muted:#48484C;--line:#8E8E93}}
@@ -1497,9 +1535,9 @@ ol.steps li{margin:.25rem 0}
 </section>
 <!-- Imposter, Schätzfragen: Haupthandy in der Mitte -->
 <section class="screen" id="igame" hidden>
-  <div class="gamebar"><button class="nav" id="iEnd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiel beenden</button><button class="nav" id="iRoom" type="button"></button><button class="nav" id="iSelf" type="button">Mitspielen</button><span id="iInfo" style="margin-left:auto;font-weight:600"></span></div>
+  <div class="gamebar"><button class="nav" id="iEnd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Beenden</button><button class="nav" id="iRoom" type="button"></button><button class="nav" id="iSelf" type="button">Mitspielen</button><span id="iInfo" style="margin-left:auto;font-weight:600"></span></div>
   <div class="iplay" id="iBody" aria-live="polite"></div>
-  <div class="actions" id="iActions"></div>
+  <div class="actions dock" id="iActions"></div>
 </section>
 <!-- Warteraum (Haupthandy) -->
 
@@ -1552,7 +1590,7 @@ ol.steps li{margin:.25rem 0}
 
 <section class="screen" id="mgame" hidden>
 
-  <div class="gamebar"><button class="nav" id="mMenu" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Spiel beenden</button><button class="nav" id="toLobby" type="button" hidden></button><button class="nav" id="mSelf" type="button" hidden>Mitspielen</button><span id="mInfo"></span></div>
+  <div class="gamebar"><button class="nav" id="mMenu" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Beenden</button><button class="nav" id="toLobby" type="button" hidden></button><button class="nav" id="mSelf" type="button" hidden>Mitspielen</button><span id="mInfo"></span></div>
 
   <div id="mBanner"></div>
 
@@ -4948,7 +4986,7 @@ function impVoteNow(){ if (I && I.phase === 'clues') { I.phase = 'vote'; partyPu
 function renderPartyAdmin(bar, end, nb){
   nb('Raum ' + room.code + ' (' + onlineKeys().size + ')', openLobby);
   if (I.phase !== 'over') {
-    if (I.phase === 'reveal') nb(I.round < I.rounds ? PARTY[I.game].next : 'Zum Endstand', partyForce); else nb(PARTY[I.game].label(), partyForce);
+    if (I.phase === 'reveal') nb(I.round < I.rounds ? PARTY[I.game].next : 'Zum Endstand', partyForce); else if (PARTY[I.game].label()) nb(PARTY[I.game].label(), partyForce);
     const x = PARTY[I.game].extra(); if (x) nb(...x);
   }
   if (playerList(room.players).some(([uid]) => uid !== FB.uid)) nb('Spieler entfernen', kickSheet);
@@ -6896,7 +6934,8 @@ function boardAction(k, a){
   if (!p || a.step !== I.step) return;
   if (I.phase === 'teams') { if (!teamAction(k, a)) return; if (a.t === 'ready') boardReady(false); }
   else if (I.phase === 'pick' && a.t === 'pick' && p.team === I.turn) { if (!boardPick(a.c, a.r)) return; }
-  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !boardMod()) boardJudge(boardRight(a.w), a.w);
+  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && k === teamCap(I.by) && !boardMod()) boardJudge(boardRight(a.w), a.w);
+  else if (I.phase === 'answer' && a.t === 'lead' && p.team === I.by) { if (!teamLead(I.by, k)) return; }
     else if (a.t === 'again') { boardSound(); return; }
   else if (I.phase === 'buzz' && a.t === 'buzz' && boardOpen().includes(p.team)) { I.by = p.team; boardGo('answer'); }
   else if (I.phase === 'buzz' && a.t === 'pass') {
@@ -6924,14 +6963,14 @@ function boardHost(act, v){
   if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
     if (act === 'again') { boardUnlock(); boardSound(); return; }
   if (act === 'field' && I.phase === 'pick') { if (boardPick(...v.split(',').map(Number))) partyPush(); }
-  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
+  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !boardMarks()[v].ok; I.att[v].no = []; partyPush(); }
 }
 // Lösungen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
 function boardState(){
   const on = onlineKeys(), marks = I.q ? boardMarks() : [], pl = {}, show = I.phase === 'result';
   for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
   return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(),
-    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? null : teamCap(i), s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
     board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts, pic:I.q.pic, snd:I.q.song ? 'song' : I.q.tune ? 'tune' : null } : null, note:I.note || null,
     att:JSON.stringify(marks), sol:show ? (I.q.song ? I.q.song.artist + ' – ' + (stripExtras(I.q.song.title) || I.q.song.title) : I.q.a[0]) : null, winners:I.winners || null, kicked:room.kicked };
 }
@@ -6956,14 +6995,16 @@ function boardHtml(st, me){
   const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' && !tv.code ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : host && st.mod && I ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
   const clock = st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '';
   const tries = marks.length ? '<div class="box done">' + marks.map((m, i) => {
-    const can = st.phase === 'result' && (me ? !st.mod && my !== m.t : host), on = me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
+    const boss = !tv.code && !!I, can = st.phase === 'result' && (boss || (me && !st.mod && my !== m.t)), on = me && !boss && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
     const sub = (m.void ? 'zählt nicht mehr' : m.ok ? 'richtig' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
     return '<' + tag + (can ? ' type="button" data-act="flip" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b>' + dot(teams[m.t]) + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.pts > 0 ? 'ok' : m.pts < 0 ? 'bad' : '') + '">' + signed(m.pts) + '</i></' + tag + '>';
   }).join('') + '</div>' : '';
     if (st.phase === 'answer') {
     const mine = my === st.by, half = marks.length ? st.q.pts / 2 : st.q.pts;
     const line = whoHtml(marks.length ? 'Gebuzzert' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), 'Richtig ' + signed(half) + ', falsch ' + signed(-st.q.pts / 2));
-    return card + line + (mine && !st.mod ? '<label class="gnum"><span>' + (st.solo ? 'Deine Antwort' : 'Eure Antwort, die erste zählt') + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>'
+    const cap = teams[st.by].cap, lead = st.solo || cap === me, capName = cap && st.pl[cap] ? st.pl[cap].name : '';
+    return card + line + (mine && !lead ? capWait(capName, st.mod ? 'sagt eure Antwort laut. Das Haupthandy wertet.' : 'antwortet für euer Team. Sprecht euch ab.')
+      : mine && !st.mod ? answerForm(st, st.solo ? 'Deine Antwort' : 'Eure Antwort')
       : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. Das Haupthandy wertet.</div>' : '') + clock + tries + bar;
   }
   if (st.phase === 'buzz') {
@@ -6972,7 +7013,7 @@ function boardHtml(st, me){
       : whoHtml('Falsch', 'Wer buzzert?', me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.')) + clock + tries + bar;
   }
   const go = my !== null && my === st.next;
-  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (host ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (!tv.code && I ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
     (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(st.next)) + ' macht weiter …</p>' : '') + bar;
 }
 function boardFlips(st){
@@ -6980,7 +7021,7 @@ function boardFlips(st){
   if (seat.flipKey !== key) { seat.flipKey = key; seat.flips = []; }
   return seat.flips;
 }
-function boardKeep(st){ const f = $('#bAns'); return !!(f && st.phase === 'answer' && !st.mod && f.dataset.q === String(st.step)); }
+function boardKeep(st){ const f = $('#bAns'); return !!(f && st.phase === 'answer' && !st.mod && f.dataset.q === String(st.step) && (st.solo || capKey(st, st.by) === seat.key)); }
 function boardAfter(st, me){
   teamSheetEnd(st);
   if (!st.left) { boardEnd = null; return; }
@@ -6999,13 +7040,15 @@ function boardCount(){
   const f = $('#bAns'); if (f && f.value.trim()) send({ t:'ans', w:f.value.trim(), step:Number(f.dataset.q) });
 }
 function boardClick(act, v, st, b){
+  // Spielt das Haupthandy mit, entscheidet es hier direkt, alle anderen erheben Einspruch
+  if (act === 'flip' && I) { PARTY[I.game].host('flip', v); return true; }
   if (act === 'flip') {
     const f = boardFlips(st), i = Number(v); seat.flips = f.includes(i) ? f.filter(x => x !== i) : [...f, i];
     send({ t:'flip', x:seat.flips.join(','), step:st.step }); drawParty(seat.room, st); return true;
   }
   if (act === 'team') { send({ t:'team', i:v, step:st.step }); return true; }
   if (st.phase === 'teams' && teamClick(act, v, st, seat.key)) return true;
-  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'again'].includes(act)) return false;
+  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'again', 'lead'].includes(act)) return false;
   if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
   b.disabled = true; setTimeout(() => { if (!b.classList.contains('gone')) b.disabled = false; }, 2500);
   if (act === 'field') { const [c, r] = v.split(',').map(Number); send({ t:'pick', c, r, step:st.step }); }
@@ -7025,6 +7068,12 @@ function teamAdd(name, by, color){
   I.teams.push({ id:randStr(5), n:teamClean(name) || teamClean('Team ' + TEAM_COLOR_NAMES[c]), c, s:0, by:by || null });
   return I.teams.length - 1;
 }
+// Pro Team antwortet nur ein Handy: das vom Teamleiter. Ist es nicht verbunden oder sitzt dort der Quizmaster, springt der Nächste ein.
+function teamCap(i, skip){
+  const t = I.teams[i], on = onlineKeys(), m = t ? boardTeam(i).filter(k => k !== skip) : [], l = [t && t.cap, t && t.by, ...m].filter(k => m.includes(k));
+  return l.find(k => on.has(k)) ?? l[0] ?? null;
+}
+function teamLead(i, k){ if (!I.teams[i] || !I.pl[k] || I.pl[k].team !== i) return false; I.teams[i].cap = k; return true; }
 function teamDrop(i){
   I.teams.splice(i, 1);
   for (const p of Object.values(I.pl)) { if (p.team === i) { p.team = null; p.ready = false; } else if (p.team > i) p.team--; }
@@ -7033,6 +7082,7 @@ function teamDrop(i){
 function teamPut(k, i){
   const p = I.pl[k], was = p.team;
   p.team = i; p.ready = false;
+  if (was != null && was !== i && I.teams[was].cap === k) I.teams[was].cap = null;
   if (i == null) delete I.old[k]; else I.old[k] = i;
   // Ein selbst gegründetes Team verschwindet, sobald der Letzte gegangen ist
   if (was != null && was !== i && I.teams[was].by && !boardTeam(was).length) teamDrop(was);
@@ -7043,7 +7093,7 @@ function teamStart(){
   if (!last || last.room !== room.code || !Array.isArray(last.list)) return;
   for (const t of last.list) {
     const m = t.m.filter(k => here.has(k) && I.old[k] === undefined); if (!m.length) continue;
-    const i = teamAdd(t.n, 'last', t.c); if (i >= 0) m.forEach(k => { I.old[k] = i; });
+    const i = teamAdd(t.n, 'last', t.c); if (i >= 0) { m.forEach(k => { I.old[k] = i; }); I.teams[i].cap = t.cap || null; }
   }
 }
 function teamReady(force){
@@ -7054,7 +7104,7 @@ function teamReady(force){
   }
   if (!force && !act.every(k => I.pl[k].ready)) return false;
   for (let i = I.teams.length - 1; i >= 0; i--) if (!boardTeam(i).length) teamDrop(i);
-  store.set('teams', { room:room.code, list:I.teams.map((t, i) => ({ n:t.n, c:t.c, m:boardTeam(i) })) });
+  store.set('teams', { room:room.code, list:I.teams.map((t, i) => ({ n:t.n, c:t.c, cap:t.cap || null, m:boardTeam(i) })) });
   I.turn = rnd(I.teams.length);
   return true;
 }
@@ -7070,17 +7120,19 @@ function teamAction(k, a){
   // Nach dem Neuladen des Haupthandys kommt die letzte Aktion noch einmal an, sie darf kein zweites Team gründen
   else if (a.t === 'found') { const did = I.founds = I.founds || {}; if (did[k] === a.id) return false; did[k] = a.id; const n = teamAdd(a.w, k); if (n < 0) return false; teamPut(k, n); }
   else if (a.t === 'name' && i >= 0 && p.team === i) I.teams[i].n = teamClean(a.w, I.teams[i]) || I.teams[i].n;
+  else if (a.t === 'cap' && i >= 0 && p.team === i) return teamLead(i, a.w);
   else if (a.t === 'ready' && p.team != null) p.ready = true;
   else return false;
   return true;
 }
 function teamsHtml(st, me, teams){
   const my = me && st.pl[me] ? st.pl[me].team : null, boss = !tv.code && !!I, on = Object.entries(st.pl).filter(([, p]) => p.on), none = Object.entries(st.pl).filter(([, p]) => p.on && p.team == null);
-  const who = ([k, p]) => boss ? '<button type="button" class="tchip" data-act="who" data-v="' + esc(k) + '" aria-label="' + esc(p.name) + ' zuordnen">' + esc(p.name) + (p.ready ? ' ✓' : '') + '</button>' : '<span class="tchip">' + esc(p.name) + (p.ready ? ' ✓' : '') + '</span>';
+  const lead = k => (teams.some(t => t.cap === k) ? '<small>Teamleiter</small>' : '');
+  const who = ([k, p]) => boss ? '<button type="button" class="tchip" data-act="who" data-v="' + esc(k) + '" aria-label="' + esc(p.name) + ' zuordnen">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</button>' : '<span class="tchip">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</span>';
   return whoHtml(GAME_NAMES[st.game], 'Teams bilden', me ? (my == null ? 'Gründe ein Team oder tritt einem bei.' : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : 'Gründet Teams am eigenen Handy.') +
     teams.map((t, i) => { const m = Object.entries(st.pl).filter(([, p]) => p.team === i), mine = my === i;
       return '<section class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><div class="thead"><b>' + esc(t.n) + '</b>' + (mine || boss ? '<button type="button" class="tbtn" data-act="tedit" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' bearbeiten">' + (boss ? 'Bearbeiten' : 'Umbenennen') + '</button>' : '') + (me && !mine ? '<button type="button" class="tbtn join" data-act="team" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' beitreten">Beitreten</button>' : '') + '</div>' +
-        '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + '</div></section>'; }).join('') +
+        '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + ((mine || boss) && m.length > 1 ? '<button type="button" class="tchip" data-act="tcap" data-v="' + esc(t.id) + '" aria-label="Teamleiter von ' + esc(t.n) + ' wählen">Teamleiter ändern</button>' : '') + '</div></section>'; }).join('') +
     (none.length ? '<div class="box tnone"><b>Noch ohne Team</b><div class="tchips">' + none.map(who).join('') + '</div></div>' : '') +
     (tv.code ? '' : '<div class="actions">' + (teams.length < TEAM_MAX ? '<button type="button" class="btn secondary" data-act="tnew">' + (me ? 'Eigenes Team gründen' : 'Team hinzufügen') + '</button>' : '') +
       (me && my != null && !st.pl[me].ready ? '<button type="button" class="btn primary" data-act="ready">Passt so</button>' : '') + '</div>') +
@@ -7105,6 +7157,12 @@ function teamClick(act, v, st, me){
     s.name(t.n, '', 'Name speichern', w => { if (!w) return; if (!boss) send({ t:'name', i:v, w, step:st.step }); else if (live() && teamById(v) >= 0) { const x = I.teams[teamById(v)]; x.n = teamClean(w, x); partyPush(); } });
     if (boss) s.btn('Team auflösen', 'secondary', () => { s.close(); if (live() && teamById(v) >= 0) { teamDrop(teamById(v)); partyPush(); } });
   });
+  else if (act === 'tcap' && t) teamSheet('Teamleiter von ' + t.n, s => {
+    $('#peekBody').append(txt('p', 'muted', 'Nur dieses Handy gibt die Antwort für das Team ab.'));
+    Object.entries(st.pl).filter(([, p]) => teams[p.team] === t).forEach(([k, p]) => s.btn(p.name + (t.cap === k ? ' ✓' : ''), t.cap === k ? 'primary' : 'secondary', () => {
+      s.close(); if (!boss) send({ t:'cap', i:v, w:k, step:st.step }); else if (live() && teamLead(teamById(v), k)) partyPush();
+    }));
+  });
   else if (act === 'who' && boss && st.pl[v]) teamSheet(st.pl[v].name + ' zuordnen', s => {
     if (!teams.length) $('#peekBody').append(txt('p', 'muted', 'Es gibt noch kein Team. Füge zuerst eins hinzu.'));
     teams.forEach((x, i) => { if (st.pl[v].team === i) return; const b = s.btn(x.n, 'tpick', () => { s.close(); if (live() && I.pl[v] && teamById(x.id) >= 0) { teamPut(v, teamById(x.id)); partyPush(); } }); b.style.background = TEAM_COLORS[x.c]; });
@@ -7113,6 +7171,10 @@ function teamClick(act, v, st, me){
   else return false;
   return true;
 }
+// Antwortfeld fürs Teamleiter-Handy, die anderen im Team sehen, wer antwortet, und können übernehmen
+const capKey = (st, i) => { const t = JSON.parse(st.teams || '[]')[i]; return t ? t.cap : null; };
+const answerForm = (st, label) => '<label class="gnum"><span>' + label + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>';
+const capWait = (name, what) => '<div class="result info capinfo"><span>' + esc(name) + ' ' + what + '</span><button type="button" class="nav sm" data-act="lead">Ich übernehme</button></div>';
 const teamSheetEnd = st => { const p = $('#peek'); if (p.dataset.team && st.phase !== 'teams') { p.hidden = true; delete p.dataset.team; } };
 
 /* ---------- Markenquiz ----------
@@ -8155,6 +8217,8 @@ function brandWait(){
 // Den Quizmaster stellt die Gegenseite, reihum. Er rät nicht mit, deshalb müssen danach noch genug Spieler übrig sein, sonst wertet die App.
 function brandPickQm(){
   I.qm = null;
+  // Spielt das Haupthandy mit und soll werten, ist es bei allen Karten der anderen der Quizmaster. Eigene Karten wertet die App, sonst sähe es die Lösung.
+  if (I.judge === 'mod' && selfActive()) { const k = nameKey(selfPlay().name); if (I.pl[k] && I.pl[k].team !== I.turn) I.qm = k; return; }
   if (I.judge !== 'qm') return;
   if (brandRound()) {
     const l = brandLive(), c = brandRing(I.turn).reverse().slice(1).filter(i => l.includes(i));
@@ -8171,7 +8235,7 @@ function brandDraw(){
   // Erst die Kartenart auslosen, damit kleine Stapel nicht untergehen
   const kinds = [...new Set(free.map(c => c.k))], k = kinds[rnd(kinds.length)], l = free.filter(c => c.k === k);
   I.card = l[rnd(l.length)]; store.set('brandUsed', [...used, I.card.id].slice(-1500));
-  I.qi = 0; I.att = []; I.run = {}; I.by = I.first = I.turn; brandPickQm(); brandGo('answer');
+  I.prev = null; I.qi = 0; I.att = []; I.run = {}; I.by = I.first = I.turn; brandPickQm(); brandGo('answer');
 }
 // Wer nach einer falschen Antwort dran ist: bei zwei Teams nur die Gegenseite, sonst der Reihe nach alle
 function brandPass(){
@@ -8184,6 +8248,22 @@ function brandJudge(ok, w){
   I.att.push({ t:I.by, w:String(w || '').slice(0, 60), ok, no:[] });
   const next = ok ? undefined : brandPass();
   if (next === undefined) brandGo('result'); else { I.by = next; brandGo('answer'); }
+}
+// Spielleiter und Quizmaster drehen eine Wertung um, auch wenn die Frage gerade schon weitergegeben ist
+function brandFix(i){
+  const a = I.att[i];
+  if (!a || !['answer', 'result'].includes(I.phase)) return false;
+  a.ok = !brandMarks()[i].ok; a.no = [];
+  if (I.phase === 'answer' && a.ok) brandGo('result');
+  return true;
+}
+// Zu schnell auf „Weiter“ getippt: zurück zur letzten Auflösung, solange noch nichts Neues passiert ist
+const brandCanBack = () => !!(I && I.prev && (I.phase === 'card' || (I.phase === 'answer' && !I.att.length)));
+function brandBack(){
+  if (!brandCanBack()) return;
+  const { s, ...old } = I.prev; I.prev = null;
+  Object.assign(I, old); I.teams.forEach((t, i) => { if (s[i] !== undefined) t.s = s[i]; });
+  brandGo('result'); partyPush();
 }
 function brandMarks(){
   const on = onlineKeys(); let won = false;
@@ -8208,6 +8288,7 @@ function brandPlan(){
 }
 function brandNext(){
   const p = brandPlan();
+  I.prev = JSON.parse(JSON.stringify({ s:I.teams.map(t => t.s), run:I.run, att:I.att, by:I.by, first:I.first, turn:I.turn, qi:I.qi, card:I.card, qm:I.qm, round:I.round }));
   I.teams.forEach((t, i) => { t.s = p.pos[i]; }); I.run = p.run; I.att = [];
   if (p.win !== null) { brandOver(p.win); return; }
   if (p.last) { I.turn = I.by = p.next; I.round++; I.card = null; I.qm = null; brandGo('card'); }
@@ -8235,11 +8316,12 @@ function brandAction(k, a){
   if (!p || a.step !== I.step) return;
   if (I.phase === 'teams') { if (!teamAction(k, a)) return; if (a.t === 'ready') brandReady(false); }
   else if (I.phase === 'card' && a.t === 'draw' && p.team === I.turn) brandDraw();
-  else if (I.phase === 'answer' && a.t === 'ans' && p.team === I.by && !brandMod()) brandJudge(boardFits(a.w, I.card.qs[I.qi].a), a.w);
+  else if (I.phase === 'answer' && a.t === 'ans' && k === teamCap(I.by, brandQm()) && !brandMod()) brandJudge(boardFits(a.w, I.card.qs[I.qi].a), a.w);
   else if (I.phase === 'answer' && (a.t === 'yes' || a.t === 'no') && qm) brandJudge(a.t === 'yes', '');
-  else if (I.phase === 'result' && a.t === 'fix' && qm && I.att[a.i]) { I.att[a.i].ok = !I.att[a.i].ok; I.att[a.i].no = []; }
+  else if (I.phase === 'answer' && a.t === 'lead' && p.team === I.by && !qm) { if (!teamLead(I.by, k)) return; }
+  else if (a.t === 'fix' && qm) { if (!brandFix(a.i)) return; }
   else if (I.phase === 'result' && a.t === 'flip' && !brandMod()) { const x = String(a.x || '').split(','); I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); }); }
-  else if (I.phase === 'result' && a.t === 'next' && (qm || p.team === brandPlan().next)) { brandNext(); return; }
+  else if (I.phase === 'result' && a.t === 'next' && (qm || (selfActive() && k === nameKey(selfPlay().name)) || p.team === brandPlan().next)) { brandNext(); return; }
   else return;
   partyPush();
 }
@@ -8253,14 +8335,15 @@ function brandForce(){
 function brandHost(act, v){
   if (!partyRunning()) return;
   if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
-  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !I.att[v].ok; I.att[v].no = []; partyPush(); }
+  if (act === 'flip' && brandFix(v)) partyPush();
+  if (act === 'back') brandBack();
 }
 // Die Lösung geht vor der Auflösung nur mit, wenn ein Quizmaster sie braucht. Angezeigt wird sie dann nur bei ihm.
 function brandState(){
   const on = onlineKeys(), pl = {}, show = I.phase === 'result', plan = show ? brandPlan() : null, qm = brandQm(), c = I.card, q = c && c.qs[I.qi], live = c && ['answer', 'result'].includes(I.phase);
   for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
   return { game:'brand', mode:'brand', phase:I.phase, round:I.round, rounds:0, step:I.step, solo:I.solo, mod:brandMod(), qm, pl, turn:I.turn, by:I.by, left:brandLeft(),
-    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? null : teamCap(i, qm), s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
     card:live ? { k:c.k, t:c.t, pic:c.pic, four:c.four ? c.four.join(',') : null } : null, qi:I.qi, q:live ? q.q : null, sol:live && (show || qm) ? (show ? q.a[0] : q.a.join(', ')) : null,
     att:JSON.stringify(live ? brandMarks() : []), plan:plan ? { h:plan.h, win:plan.win, last:plan.last, next:plan.next, was:plan.h !== null ? I.teams[plan.h].s : null } : null, one:live && I.run[I.by] ? 1 : 0,
     winners:I.winners || null, kicked:room.kicked };
@@ -8271,18 +8354,19 @@ const brandCell = i => { const w = i <= 28 ? 1 / 29 : 1 / 30, a = i <= 28 ? i * 
 const brandShape = i => { const [a, b, o, n] = brandCell(i), t = [a]; for (let k = Math.ceil(a * 6 + 1e-6); k / 6 < b - 1e-6; k++) t.push(k / 6); t.push(b); return [...t.map(x => brandHex(x, o)), ...t.reverse().map(x => brandHex(x, n))].map(p => p.map(z => z.toFixed(1)).join(',')).join(' '); };
 const brandSpot = i => { if (i >= BRAND_GOAL) return [0, 0]; const [a, b, o, n] = brandCell(i); return brandHex((a + b) / 2, (o + (i === 28 ? 136 : n)) / 2); };
 const brandFields = Array.from({ length:BRAND_GOAL }, (_, i) => '<polygon points="' + brandShape(i) + '" fill="' + (i ? BRAND_COL[BRAND_PATH[i - 1]][1] : '#E8EBF0') + '"/>').join('');
+const brandInit = t => [...t.n.replace(/^Team /, '')][0].toUpperCase();
 function brandBoard(teams, aim, moved){
   const at = {}; teams.forEach(t => { (at[t.s] = at[t.s] || []).push(t); });
   const [sx, sy] = brandSpot(0), pieces = Object.entries(at).map(([s, l]) => { const [x, y] = brandSpot(Number(s)), r = l.length < 2 ? 0 : Number(s) >= BRAND_GOAL ? 24 : 6 + l.length * 1.5;
-    return l.map((t, j) => { const w = j / l.length * 2 * Math.PI - Math.PI / 2; return '<g transform="translate(' + (x + r * Math.cos(w)).toFixed(1) + ' ' + (y + r * Math.sin(w)).toFixed(1) + ')"><g' + (t.i === moved ? ' class="bhop"' : '') + '><circle r="12.500" fill="' + TEAM_COLORS[t.c] + '" stroke="#fff" stroke-width="3"/><text y="4.500" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + esc([...t.n.replace(/^Team /, '')][0].toUpperCase()) + '</text></g></g>'; }).join(''); }).join('');
-  return '<div class="brboard" role="img" aria-label="Spielbrett. ' + esc(teams.map(t => t.n + ' ' + brandWhere(t.s)).join(', ')) + '"><svg viewBox="-202 -176 404 352"><g stroke="#fff" stroke-width="2.500" stroke-linejoin="round">' + brandFields + '</g>' +
+    return l.map((t, j) => { const w = j / l.length * 2 * Math.PI - Math.PI / 2; return '<g transform="translate(' + (x + r * Math.cos(w)).toFixed(1) + ' ' + (y + r * Math.sin(w)).toFixed(1) + ')"><g' + (t.i === moved ? ' class="bhop"' : '') + '><circle r="12.500" fill="' + TEAM_COLORS[t.c] + '" stroke="#fff" stroke-width="3"/><text y="4.500" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + esc(brandInit(t)) + '</text></g></g>'; }).join(''); }).join('');
+  return '<div class="brboard" role="img" aria-label="Spielbrett. ' + esc(teams.map(t => t.n + ' ' + brandWhere(t.s)).join(', ')) + '"><svg viewBox="-202 -176 404 352"><g class="brlines" stroke-width="2.500" stroke-linejoin="round">' + brandFields + '</g>' +
     '<path d="M-6 -7L7 0L-6 7z" transform="translate(' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ') rotate(-60)" fill="#5A6270"/><polygon points="' + [0, 1, 2, 3, 4, 5].map(k => brandHex(k / 6, 54).map(z => z.toFixed(1)).join(',')).join(' ') + '" fill="#E8EBF0" stroke="#A9B1BF" stroke-width="3"/><text y="6" text-anchor="middle" font-size="19" font-weight="800" fill="#3A4150">ZIEL</text>' +
     (aim ? aim >= BRAND_GOAL ? '<circle r="44" class="braim"/>' : '<polygon points="' + brandShape(aim) + '" class="braim"/>' : '') + pieces + '</svg></div>';
 }
 const brandWhere = s => s >= BRAND_GOAL ? 'im Ziel' : s ? 'Feld ' + s : 'am Start';
 function brandHtml(st, me){
   const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '', host = !me && !tv.code, qm = !!me && st.qm === me, plan = st.plan;
-  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length), rank = [...live].sort((a, b) => b.s - a.s), col = BRAND_COL[st.qi || 0];
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length), rank = [...live].sort((a, b) => b.s - a.s), boss = !tv.code && !!I, col = BRAND_COL[st.qi || 0];
   if (st.phase === 'over') {
     const w = (st.winners || []).map(k => st.pl[k] && st.pl[k].team).find(x => x !== undefined), row = [...rank].sort((a, b) => (b.i === w) - (a.i === w));
     return (w === undefined ? '' : winHtml([tn(w)], st.solo && w === my, tn(my), 'Nach ' + st.round + (st.round === 1 ? ' Karte' : ' Karten'))) +
@@ -8290,38 +8374,45 @@ function brandHtml(st, me){
   }
   if (st.phase === 'teams') return teamsHtml(st, me, teams);
   const hot = st.phase === 'card' ? st.turn : st.phase === 'answer' ? st.by : plan ? plan.h : null;
-  const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + brandWhere(t.s) + '</b></div>').join('') + '</div>';
+  const pin = t => '<i class="brpin" style="background:' + TEAM_COLORS[t.c] + '" aria-hidden="true">' + esc(brandInit(t)) + '</i>';
+  const bar = '<div class="brteams">' + rank.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '">' + pin(t) + '<b>' + esc(t.n) + '</b><span>' + brandWhere(t.s) + '</span></div>').join('') + '</div>';
   const board = (aim, moved) => '<div class="brside">' + brandBoard(live, aim, moved) + bar + '</div>';
-  if (st.phase === 'card') return '<div class="brgrid"><div>' + whoHtml('Karte ' + st.round, my === st.turn && st.solo ? 'Du bist dran' : tn(st.turn), 'Vier Fragen, von leicht bis schwer') +
-    (my === st.turn && my !== null ? '<div class="actions"><button type="button" class="btn primary" data-act="draw">Karte ziehen</button></div>' : me ? '<p class="status">' + esc(tn(st.turn)) + ' zieht eine Karte …</p>' : '') + '</div>' + board() + '</div>';
-  const cd = st.card, four = cd.four ? cd.four.split(',') : null, res = st.phase === 'result', txtFour = four && /[A-Z]/.test(four[0]);
-  const card = '<div class="brcard"><div class="brback"><span>' + esc(cd.t || (cd.k ? 'Potpourri' : 'Logokarte')) + '</span><span>Frage ' + (st.qi + 1) + ' von 4</span></div>' + (cd.pic === null || cd.pic === undefined ? '' : boardPicHtml(cd.pic)) +
+  // Eine Zeile sagt immer, wer dran ist und worum es geht, rechts läuft die Zeit
+  const head = (t, title, sub, cls) => '<div class="brturn' + (cls ? ' ' + cls : '') + '">' + (t ? pin(t) : '<i class="brpin none" aria-hidden="true">✗</i>') + '<div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' + (st.left ? '<em class="bleft" aria-label="Sekunden übrig"></em>' : '') + '</div>';
+  const back = boss && brandCanBack() ? '<button type="button" class="nav sm brback" data-act="back">Letzte Wertung ändern</button>' : '';
+  const you = (i, solo, team) => (my !== null && my === i ? (st.solo ? solo : team) : tn(i));
+  if (st.phase === 'card') return '<div class="brgrid"><div>' + head(teams[st.turn], you(st.turn, 'Du bist dran', 'Ihr seid dran'), 'Karte ' + st.round + ': vier Fragen, von leicht bis schwer') +
+    (my === st.turn && my !== null ? '<div class="actions"><button type="button" class="btn primary" data-act="draw">Karte ziehen</button></div>' : me ? '<p class="status">' + esc(tn(st.turn)) + ' zieht eine Karte …</p>' : '') + back + '</div>' + board() + '</div>';
+  const cd = st.card, four = cd.four ? cd.four.split(',') : null, res = st.phase === 'result', txtFour = four && /[A-Z]/.test(four[0]), secret = !res && (qm || (host && st.mod && !st.qm && I));
+  const card = '<div class="brcard"><div class="brtop"><span>' + esc(cd.t || (cd.k ? 'Potpourri' : 'Logokarte')) + '</span><span class="brdots" role="img" aria-label="Frage ' + (st.qi + 1) + ' von 4">' + BRAND_COL.map((c, i) => '<i class="' + (i === st.qi ? 'now' : '') + '" style="background:' + c[1] + (i > st.qi ? ';opacity:.3' : '') + '"></i>').join('') + '</span></div>' + (cd.pic === null || cd.pic === undefined ? '' : boardPicHtml(cd.pic)) +
     (four ? '<div class="brfour' + (txtFour ? ' t' : '') + '">' + four.map((x, i) => '<div><i>' + 'ABCD'[i] + '</i>' + esc(x) + '</div>').join('') + '</div>' : '') +
-    '<div class="brq" style="background:' + col[1] + ';color:' + col[2] + '"><small>' + col[0] + '</small><h2>' + esc(st.q) + '</h2></div>' +
-    (res || qm || (host && st.mod && !st.qm && I) ? '<p>' + (res ? 'Lösung' : 'Lösung, nur für dich') + '<b>' + esc(st.sol || I.card.qs[I.qi].a.join(', ')) + '</b></p>' : '') +
-    '<div class="brdots" aria-hidden="true">' + BRAND_COL.map((c, i) => '<i style="background:' + c[1] + (i > st.qi ? ';opacity:.28' : '') + '"></i>').join('') + '</div></div>';
-  const tries = marks.length > (tv.code && res && marks[0].hit ? 1 : 0) ? '<div class="box done">' + marks.map((m, i) => {
-    const flip = res && (host || (me && !st.mod && my !== m.t)), can = flip || (res && qm), on = flip && me && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
-    const sub = (m.ok ? m.hit ? 'richtig' : 'zählt nicht mehr' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
-    return '<' + tag + (can ? ' type="button" data-act="' + (qm ? 'fix' : 'flip') + '" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b><i class="tdot" style="background:' + TEAM_COLORS[teams[m.t].c] + '"></i>' + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.hit ? 'ok' : 'bad') + '">' + (m.hit ? '✓' : '✗') + '</i></' + tag + '>';
+    '<div class="brq" style="background:' + col[1] + ';color:' + col[2] + '"><small>' + col[0] + ', Frage ' + (st.qi + 1) + ' von 4</small><h2>' + esc(st.q) + '</h2></div>' +
+    (res || secret ? '<div class="brsol"><span>' + (res ? 'Lösung' : 'Lösung, nur für dich') + '</span><b>' + esc(st.sol || I.card.qs[I.qi].a.join(', ')) + '</b></div>' : '') + '</div>';
+  const tries = marks.length > (tv.code && res && marks[0].hit ? 1 : 0) ? '<div class="box brtries">' + marks.map((m, i) => {
+    const fix = boss || qm, obj = !fix && res && me && !st.mod && my !== m.t, on = obj && boardFlips(st).includes(i);
+    const sub = (m.ok ? m.hit || !res ? 'richtig' : 'richtig, zählt aber nicht mehr' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
+    const b = fix ? '<button type="button" class="nav sm" data-act="' + (boss ? 'flip' : 'fix') + '" data-v="' + i + '">' + (m.ok ? 'Doch falsch' : 'Doch richtig') + '</button>' : obj ? '<button type="button" class="nav sm' + (on ? ' on' : '') + '" data-act="flip" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? 'Einspruch ✓' : 'Einspruch') + '</button>' : '';
+    return '<div class="brtry"><i class="mk ' + (m.hit ? 'ok' : 'bad') + '" aria-hidden="true">' + (m.hit ? '✓' : '✗') + '</i><span><b>' + esc(m.w || tn(m.t)) + '</b><small>' + esc((m.w ? tn(m.t) + ', ' : '') + sub) + '</small></span>' + b + '</div>';
   }).join('') + '</div>' : '';
   if (!res) {
-    const mine = my === st.by, zone = teams[st.by].s >= BRAND_GOAL, aim = brandMove(teams[st.by].s, st.qi), name = st.qm && st.pl[st.qm] ? st.pl[st.qm].name : '';
-    const sub = zone ? (st.qi === 3 || st.one ? 'Richtig heißt gewonnen!' : 'Im Ziel: zwei richtige in Folge gewinnen') : aim >= BRAND_GOAL ? 'Richtig heißt: ab ins Ziel' : 'Richtig: vor auf Feld ' + aim;
-    const line = whoHtml(marks.length ? 'Weitergegeben' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), sub);
-    const act = qm ? '<div class="result info">Du bist Quizmaster. Lies die Frage laut vor.</div><div class="actions two"><button type="button" class="btn primary" data-act="yes">Richtig</button><button type="button" class="btn secondary" data-act="no">Falsch</button></div>'
-      : mine && !st.mod ? '<label class="gnum"><span>' + (st.solo ? 'Deine Antwort' : 'Eure Antwort, die erste zählt') + '</span><input class="field" id="bAns" data-q="' + st.step + '" type="text" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label><div class="actions"><button type="button" class="btn primary" data-act="ans">Antworten</button><button type="button" class="btn secondary" data-act="skip">Weiß ich nicht</button></div>'
-      : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. ' + (name ? esc(name) + ' wertet.' : 'Das Haupthandy wertet.') + '</div>' : name && !me ? '<p class="status">Quizmaster: ' + esc(name) + '</p>' : '';
-    return '<div class="brgrid"><div>' + card + line + act + (st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '') + tries + '</div>' + board(zone ? null : aim) + '</div>';
+    const mine = my === st.by, zone = teams[st.by].s >= BRAND_GOAL, aim = brandMove(teams[st.by].s, st.qi), name = st.qm && st.pl[st.qm] ? st.pl[st.qm].name : '', cap = teams[st.by].cap, lead = st.solo || cap === me;
+    const sub = (marks.length ? 'Weitergegeben. ' : '') + (zone ? (st.qi === 3 || st.one ? 'Richtig heißt gewonnen!' : 'Im Ziel: zwei richtige in Folge gewinnen') : aim >= BRAND_GOAL ? 'Richtig heißt: ab ins Ziel' : 'Richtig: vor auf Feld ' + aim);
+    const judge = name ? name + ' wertet.' : 'Das Haupthandy wertet.';
+    const act = qm ? '<p class="brhint">Du bist Quizmaster. Lies die Frage laut vor und werte die Antwort.</p><div class="actions two"><button type="button" class="btn good" data-act="yes">Richtig</button><button type="button" class="btn no" data-act="no">Falsch</button></div>'
+      : mine && !lead ? capWait(cap && st.pl[cap] ? st.pl[cap].name : '', st.mod ? 'sagt eure Antwort laut. ' + esc(judge) : 'antwortet für euer Team. Sprecht euch ab.')
+      : mine && !st.mod ? answerForm(st, st.solo ? 'Deine Antwort' : 'Eure Antwort')
+      : mine ? '<p class="brhint">' + (st.solo ? 'Sag deine' : 'Sag eure') + ' Antwort laut. ' + esc(judge) + '</p>' : name && !me ? '<p class="brhint">Quizmaster: ' + esc(name) + '</p>' : '';
+    return '<div class="brgrid"><div>' + head(teams[st.by], you(st.by, 'Du bist dran', 'Ihr seid dran'), sub) + card + act + tries + back + '</div>' + board(zone ? null : aim) + '</div>';
   }
-  const h = plan.h ?? null, go = me && (qm || my === plan.next), inZone = h !== null && teams[h].s >= BRAND_GOAL;
-  const what = plan.win !== undefined && plan.win !== null ? 'gewinnt!' : h === null ? 'Niemand zieht' : plan.was >= BRAND_GOAL ? 'braucht noch eine richtige Antwort' : inZone ? 'zieht ins Ziel ein' : 'zieht auf Feld ' + teams[h].s;
-  return '<div class="brgrid"><div>' + card + (h === null ? whoHtml('Auflösung', 'Leider falsch', what) : whoHtml('Richtig', tn(h), what)) + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (host || qm ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+  const h = plan.h ?? null, go = me && (qm || boss || my === plan.next), inZone = h !== null && teams[h].s >= BRAND_GOAL, du = st.solo && my !== null && my === h;
+  const what = plan.win !== undefined && plan.win !== null ? (du ? 'Du gewinnst!' : tn(h) + ' gewinnt!') : h === null ? 'Niemand zieht' : (du ? 'Du ' : tn(h) + ' ') + (plan.was >= BRAND_GOAL ? (du ? 'brauchst' : 'braucht') + ' noch eine richtige Antwort' : (du ? 'ziehst' : 'zieht') + (inZone ? ' ins Ziel ein' : ' auf Feld ' + teams[h].s));
+  return '<div class="brgrid"><div>' + head(h === null ? null : teams[h], h === null ? 'Leider falsch' : 'Richtig!', what, h === null ? 'no' : 'good') + card + tries +
     (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(plan.next)) + ' macht weiter …</p>' : '') + '</div>' + board(null, h) + '</div>';
 }
 function brandClick(act, v, st, b){
   if (st.phase === 'teams' || act === 'flip' || act === 'ans' || act === 'skip' || act === 'next') return boardClick(act, v, st, b);
-  if (!['draw', 'yes', 'no', 'fix'].includes(act)) return false;
+  if (act === 'back') { if (I) brandBack(); return true; }
+  if (!['draw', 'yes', 'no', 'fix', 'lead'].includes(act)) return false;
   b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
   send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
   return true;
@@ -8356,7 +8447,7 @@ const PARTY = {
     label:() => I.phase === 'stop' ? 'Sofort auswerten' : 'Runde stoppen', extra:() => I.phase === 'write' ? ['Anderer Buchstabe', () => { if (I && I.phase === 'write') slfRound(true); }] : null },
   board:{ key:'boardMatch', store:'board', min:2, unit:'Board', defaults:{ mode:'solo', per:6, boards:2, judge:'auto', time:30, media:'two' }, cats:BOARD_CATS, leastCats:3, short:'Feld wählen, antworten, buzzern. Ab 2 Spielern, auch in Teams.', next:'Weiter',
     text:'Wählt reihum ein Feld vom Board: je mehr Punkte, desto schwerer. Liegt jemand falsch, dürfen die anderen buzzern. Du brauchst kein Spotify.',
-    foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung und spielt nicht mit. Töne kommen vom Haupthandy. „Songs erkennen“ gibt es, wenn Spotify verbunden ist, und nutzt die Playlists aus dem Musikquiz.',
+    foot:'Punkte: Richtig bringt die Punkte des Felds, falsch oder keine Antwort kostet die Hälfte. Wer buzzert, gewinnt oder verliert die Hälfte. Auf dem zweiten Board zählt alles doppelt. Wertet die App, tippt ihr die Antwort ein. Wertet das Haupthandy, sagt ihr sie laut, und das Haupthandy zeigt die Lösung. Spielt das Haupthandy selbst mit, wertet die App, und du kannst jede Wertung danach ändern. In Teams antwortet nur der Teamleiter, buzzern dürfen alle. Töne kommen vom Haupthandy. „Songs erkennen“ gibt es, wenn Spotify verbunden ist, und nutzt die Playlists aus dem Musikquiz.',
     how:'Wählt reihum ein Feld vom Board. Richtig bringt die Punkte, falsch kostet die Hälfte. Danach dürfen die anderen buzzern und die Hälfte abstauben.',
     rules:[['Wer spielt', 'mode', [['solo', 'Jeder für sich'], ['team', 'In Teams']]], ['Kategorien pro Board', 'per', [[3, '3'], [4, '4'], [5, '5'], [6, '6']]], ['Boards', 'boards', [[1, 'Eins'], [2, 'Zwei, das zweite doppelt']]], ['Bild- und Tonkategorien', 'media', [['two', 'Mindestens 2 pro Board'], ['mix', 'Zufällig']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
     prep:boardPrep, stop:() => boardHush(true), start:boardStart, state:boardState, html:boardHtml, sync:boardSync, action:boardAction, force:boardForce, keep:boardKeep, after:boardAfter, click:boardClick, host:boardHost,
@@ -8364,11 +8455,11 @@ const PARTY = {
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && boardMod() ? ['Richtig', () => { if (I && I.phase === 'answer') { boardJudge(true, ''); partyPush(); } }, true] : null },
   brand:{ key:'brandMatch', store:'brand', min:2, unit:'Karte', defaults:{ mode:'solo', len:'full', judge:'qm', time:45 }, cats:BRAND_CATS, short:'Brettspiel rund um Marken und Logos. Ab 2 Spielern, auch in Teams.', next:'Weiter',
     text:'Zieht eine Karte mit vier Fragen zu Marken und Logos. Jede richtige Antwort bringt euch auf das nächste Feld in der Farbe der Frage. Du brauchst kein Spotify.',
-    foot:'Die Fragen werden von Violett über Grün und Gelb bis Rot schwerer. Bei einer falschen Antwort sind die Nächsten dran. Außer bei zwei Teams behält die Karte, wer sie richtig beantwortet. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage richtig beantwortet. Der Quizmaster wechselt mit jeder Karte, sieht die Lösung und rät nicht mit. Das geht ab 3 Spielern oder Teams, bei zwei Teams mit je 2 Leuten, sonst tippt ihr die Antworten ein.',
+    foot:'Die Fragen werden von Violett über Grün und Gelb bis Rot schwerer. Bei einer falschen Antwort sind die Nächsten dran. Außer bei zwei Teams behält die Karte, wer sie richtig beantwortet. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage richtig beantwortet. Der Quizmaster wechselt mit jeder Karte, sieht die Lösung und rät nicht mit. Das geht ab 3 Spielern oder Teams, bei zwei Teams mit je 2 Leuten, sonst tippt ihr die Antworten ein. Wertet das Haupthandy und spielt selbst mit, ist es bei allen Karten der anderen Quizmaster, deine eigenen Karten wertet die App. Am Haupthandy kannst du jede Wertung ändern. In Teams antwortet nur der Teamleiter.',
     how:'Zu jeder Karte gibt es vier Fragen, von leicht bis schwer. Richtig heißt: vor auf das nächste Feld in der Farbe der Frage. Im Ziel gewinnt, wer zwei Fragen in Folge oder die rote Frage schafft.',
     rules:[['Wer spielt', 'mode', [['solo', 'Jeder gegen jeden'], ['team', 'In Teams']]], ['Spielbrett', 'len', [['full', 'Ganzer Weg'], ['half', 'Nur innen, kürzer']]], ['Wer wertet', 'judge', [['qm', 'Quizmaster'], ['auto', 'Die App'], ['mod', 'Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[30, '30 s'], [45, '45 s'], [90, '90 s'], [0, 'Ohne']]]],
     start:brandStart, state:brandState, html:brandHtml, sync:brandSync, action:brandAction, force:brandForce, keep:boardKeep, after:boardAfter, click:brandClick, host:brandHost,
-    main:() => I.phase !== 'answer', label:() => ({ teams:'Los geht’s', card:'Karte ziehen', answer:brandMod() && !brandQm() ? 'Falsch' : 'Als falsch werten' })[I.phase] || 'Weiter',
+    main:() => I.phase !== 'answer', label:() => ({ teams:'Los geht’s', card:'Karte ziehen', answer:brandMod() && !brandQm() ? 'Falsch' : seat.admin && brandQm() === seat.key ? '' : 'Als falsch werten' })[I.phase] ?? 'Weiter',
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
@@ -9364,7 +9455,15 @@ function renderAdmin(){
 
   bar.append(txt('span', 'lbl', 'Haupthandy'));
 
-  const nb = (label, fn, cls) => { const b = txt('button', 'nav' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; bar.append(b); return b; };
+  // In der Leiste steht nur, was gerade gebraucht wird. Raum, Beenden und Ähnliches liegt unter „Mehr“.
+  const more = [], rest = l => /^(Raum |Spieler entfernen|Spiel beenden|In die Mitte)/.test(l);
+  const nb = (label, fn, cls) => { const b = txt('button', 'nav' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; if (rest(label)) more.push([label, fn]); else bar.append(b); return b; };
+  const m = txt('button', 'nav', 'Mehr'); m.type = 'button'; m.style.order = 1; bar.append(m);
+  m.onclick = () => {
+    const body = $('#peekBody'); $('#peekTitle').textContent = 'Haupthandy'; body.innerHTML = '';
+    more.forEach(([label, fn]) => { const b = txt('button', 'btn secondary', label); b.type = 'button'; b.onclick = () => { $('#peek').hidden = true; fn(); }; body.append(b); });
+    $('#peek').hidden = false;
+  };
   if (I) { renderPartyAdmin(bar, end, nb); return; }
   if (M.phase !== 'over') { if (M.paused) nb('▶ Play', resumeGame, 'done'); else if (canPause()) nb('❚❚ Pause', pauseGame); }
 
@@ -9376,6 +9475,9 @@ function renderAdmin(){
 
   nb('In die Mitte legen', () => setSelfPlay(false));
 
+  if (unplaced().length && !M.timer && !M.paused) nb('Ohne ' + listNames(unplaced().map(k => M.pl[k].name)) + ' aufdecken', forceReveal);
+  if (unmarked().length) nb('Ohne Feld weiter', skipMarks);
+  if (verdictKeys().length) nb('Wertung ändern', openVerdict, 'sm');
   if (M.revealed && M.cards.length && !(M.phase === 'over' && M.mode === 'bingo')) { const f = nb('Jahr falsch?', openFix); f.classList.add('sm'); }
 
   if (M.phase === 'over') {
@@ -9611,11 +9713,9 @@ function syncPlayers(){
   if (changed) { saveMatch(); pushState(); }
 
   renderMatch();
-
   checkAllDone();
-
+  checkPlaced();
   checkReady();
-
 }
 
 /* Reihenfolge: Wer im Spiel ist, kommt dran, auch wenn sein Handy gerade nicht verbunden ist (etwa weil er kurz aus Safari raus ist).
@@ -9838,8 +9938,7 @@ function resumeMatch(){
     I = null; setGame('music');
   M = s; M.timer = null; M.paused = null; pausedMusic = null;
 
-  M.gap = false;
-
+  M.gap = false; M.late = false;
   if (M.phase === 'playing' || M.phase === 'loading') M.phase = M.mode === 'solo' ? 'stopped' : M.mode === 'bingo' ? 'answering' : 'placing';
 
   if (M.phase === 'answering') setTimer('answer', M.answerSecs);
@@ -9940,7 +10039,7 @@ function tick(){
 
   if (left > 0) return;
 
-  if (t.kind === 'place' && M.phase === 'placing') reveal();
+  if (t.kind === 'place' && M.phase === 'placing') placeTimeUp();
 
   else if (t.kind === 'answer' && M.phase === 'answering') reveal();
 
@@ -9964,11 +10063,11 @@ async function drawRound(){
 
   clearPause();
 
-  M.round++; M.revealed = false; M.newCard = null; M.songIdx = 0; M.timer = null; M.lastTurn = null; M.gap = false; M.ready = {};
+  M.round++; M.revealed = false; M.late = false; M.newCard = null; M.songIdx = 0; M.timer = null; M.lastTurn = null; M.gap = false; M.ready = {};
 
   for (const p of Object.values(M.pl)) {
 
-    Object.assign(p, { placed:null, result:null, almost:false, ans:null, self:null, answered:false, said:'' });
+    Object.assign(p, { force:null, placed:null, result:null, almost:false, ans:null, self:null, answered:false, said:'' });
 
     if (p.lvlNext) { p.lvl = p.lvlNext; delete p.lvlNext; }
 
@@ -10232,6 +10331,51 @@ function checkReady(){
 
 }
 
+// Ein Feld zu wählen ist Pflicht. Ist die Zeit um, wird erst aufgedeckt, wenn alle verbundenen Spieler eingeordnet haben. Das Haupthandy kann ohne sie weitermachen.
+function unplaced(){
+  if (!M || M.revealed || M.phase !== 'placing') return [];
+  const on = onlineKeys(), l = M.mode === 'turns' ? [M.turn] : M.mode === 'together' ? M.tie || M.order : [];
+  return l.filter(k => M.pl[k] && on.has(k) && M.pl[k].placed === null);
+}
+function placeTimeUp(){
+  if (!unplaced().length) { reveal(); return; }
+  M.timer = null; M.late = true; saveMatch(); pushState(); renderMatch();
+}
+const checkPlaced = () => { if (M && M.late && M.phase === 'placing' && !unplaced().length) reveal(); };
+// Bingo: richtig geantwortet, aber noch kein Feld auf der Karte gewählt
+const hasMark = p => !!p && p.canMark !== null && p.canMark !== undefined;
+function unmarked(){ if (!M || M.mode !== 'bingo' || M.phase !== 'reveal') return []; const on = onlineKeys(); return M.order.filter(k => on.has(k) && hasMark(M.pl[k])); }
+function skipMarks(){ for (const k of unmarked()) M.pl[k].canMark = null; nextRound(); }
+/* Spielleiter ändert die Wertung einer Person in dieser Runde. Karten, Felder und Sieg werden neu berechnet. */
+function verdictKeys(){
+  if (!M || !M.revealed || !M.cards.length || M.mode === 'solo') return [];
+  return (M.mode === 'turns' ? [M.phase === 'ready' ? M.lastTurn : M.turn] : M.mode === 'together' && M.tieBefore ? M.tieBefore : M.order).filter(k => M.pl[k]);
+}
+function setVerdict(k, ok){
+  if (!verdictKeys().includes(k)) return;
+  M.pl[k].force = ok ? 'right' : 'wrong';
+  if (M.timer && M.timer.kind === 'next') M.timer = null;
+  rescore(M.cards.map(c => ({ ...c })), k);
+  if (M.ready) delete M.ready[k];
+  saveMatch(); pushState(); renderMatch();
+}
+function openVerdict(){
+  const keys = verdictKeys(); if (!keys.length) return;
+  const round = M.round, body = $('#peekBody');
+  $('#peekTitle').textContent = 'Wertung ändern'; body.innerHTML = '';
+  body.append(txt('p', 'muted small', M.mode === 'bingo' ? 'Gilt sofort. Wer auf richtig gesetzt wird, wählt danach ein Feld.' : 'Gilt sofort. Bei richtig kommt die Karte in den Zeitstrahl, bei falsch kommt sie wieder weg.'));
+  keys.forEach((k, i) => {
+    const p = M.pl[k], row = el('div', 'row2' + (i ? '' : ' first')), g = el('div', 'seg'), n = txt('span', 'dn', p.name);
+    if (p.said) n.append(txt('small', 'muted', '„' + p.said + '“'));
+    for (const [v, t] of [['right', 'Richtig'], ['wrong', 'Falsch']]) {
+      const b = txt('button', p.result === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p.result === v));
+      b.onclick = () => { if (!M || M.round !== round || !M.revealed) { $('#peek').hidden = true; toast('Die nächste Runde läuft schon.'); return; } if (M.pl[k] && M.pl[k].result !== v) setVerdict(k, v === 'right'); if (M && verdictKeys().length) openVerdict(); };
+      g.append(b);
+    }
+    row.append(n, g); body.append(row);
+  });
+  $('#peek').hidden = false;
+}
 function placeOk(line, gap, y){
 
   const before = line[gap - 1], after = line[gap];
@@ -10248,7 +10392,7 @@ function reveal(){
 
   clearPause();
 
-  M.timer = null; M.gap = false; M.revealed = true; M.phase = 'reveal'; M.ready = {};
+  M.timer = null; M.gap = false; M.late = false; M.revealed = true; M.phase = 'reveal'; M.ready = {};
 
   M.tieBefore = M.tie ? [...M.tie] : null;
 
@@ -10268,9 +10412,9 @@ function scoreRound(keys){
 
       const p = M.pl[k]; if (!p) continue;
 
-      if (p.placed === null) { p.result = M.mode === 'turns' ? 'wrong' : null; continue; }
+      if (!p.force && p.placed === null) { p.result = M.mode === 'turns' ? 'wrong' : null; continue; }
 
-      p.result = placeOk(p.line, p.placed, y) ? 'right' : 'wrong';
+      p.result = p.force || (placeOk(p.line, p.placed, y) ? 'right' : 'wrong');
 
       if (p.result === 'right') { p.line.push(lineCard(c)); p.line.sort((a, b) => a.y - b.y); }
 
@@ -10306,7 +10450,7 @@ function scoreRound(keys){
 
       const p = M.pl[k]; if (!p) continue;
 
-      if (!p.answered && needsInput(taskFor(p), M.check)) { p.result = null; continue; }
+      if (!p.force && !p.answered && needsInput(taskFor(p), M.check)) { p.result = null; continue; }
 
       settleBingo(p);
 
@@ -10325,6 +10469,7 @@ function settleBingo(p){
   p.almost = r.almost;
 
   p.said = saidText(task, p.ans);
+  if (p.force) { p.result = p.force; p.almost = false; }
 
   if (p.result === 'right' && p.grid.some((g, i) => g === M.color && !p.marks[i])) p.canMark = M.color;
 
@@ -10493,7 +10638,8 @@ function applyFix(ys){
 
 }
 
-function rescore(old){
+// only = nur diese Person neu werten (Bingo), damit die Felder der anderen bleiben
+function rescore(old, only){
 
   const wasReady = M.phase === 'ready';
 
@@ -10527,15 +10673,12 @@ function rescore(old){
 
   }
 
-  for (const p of Object.values(M.pl)) {
-
+  for (const p of only ? [M.pl[only]] : Object.values(M.pl)) {
     if (p.markRound === M.round && p.markIdx !== null && p.markIdx !== undefined) { p.marks[p.markIdx] = false; p.markIdx = null; }
 
-    if (p.result) p.canMark = null;
-
+    if (p.result || only) p.canMark = null;
   }
-
-  scoreRound(Object.keys(M.pl).filter(k => M.pl[k].result));
+  scoreRound(only ? [only] : Object.keys(M.pl).filter(k => M.pl[k].result));
 
   M.winners = M.order.filter(k => M.pl[k] && bingoWon(M.pl[k].marks, M.win));
 
@@ -10612,10 +10755,8 @@ function handleAction(k, p, a){
 
     if (M.phase === 'reveal' && p.result === 'pending') return;
 
-    // Richtig getippt, aber kein Feld befüllt: nur mit „Trotzdem weiter“. Das Feld verfällt dann für diese Runde.
-
-    if (M.phase === 'reveal' && p.canMark !== null && p.canMark !== undefined) { if (!a.skipMark) return; p.canMark = null; }
-
+    // Richtig geantwortet: Erst ein Feld wählen, dann geht es weiter
+    if (M.phase === 'reveal' && hasMark(p)) return;
     M.ready = { ...(M.ready || {}), [k]:true };
 
     saveMatch(); pushState(); renderMatch(); checkReady();
@@ -10638,7 +10779,7 @@ function handleAction(k, p, a){
 
     p.placed = g; saveMatch();
 
-    if (M.mode === 'turns') reveal(); else { pushState(); renderMatch(); }
+    if (M.mode === 'turns') reveal(); else { pushState(); renderMatch(); checkPlaced(); }
 
     return;
 
@@ -10720,7 +10861,7 @@ function pushState(){
 
   const st = {
 
-    mode:M.mode, phase:M.phase, round:M.round, target:M.target || 0, win:M.win, check:M.check, auto:!!M.auto, paused:M.paused ? (M.paused.t || { kind:'none', total:1, left:0 }) : null,
+    mode:M.mode, phase:M.phase, round:M.round, target:M.target || 0, win:M.win, check:M.check, auto:!!M.auto, late:!!M.late, paused:M.paused ? (M.paused.t || { kind:'none', total:1, left:0 }) : null,
 
     turn:M.turn || null, lastTurn:M.lastTurn || null, order:M.order, tie:M.tie || null, tieWin:!!M.tieWin,
 
@@ -11112,7 +11253,7 @@ function renderMatch(){
 
       + (M.mode === 'bingo' && answeredN ? ', ' + answeredN + ' von ' + needers.length + ' geantwortet' : ''),
 
-    placing:M.mode === 'turns' ? name(M.turn) + ' ordnet ein …' : placedN + ' von ' + act.length + ' haben eingeordnet',
+    placing:M.late ? 'Zeit um. ' + listNames(unplaced().map(name)) + (unplaced().length === 1 ? ' muss' : ' müssen') + ' noch ein Feld wählen.' : M.mode === 'turns' ? name(M.turn) + ' ordnet ein …' : placedN + ' von ' + act.length + ' haben eingeordnet',
 
     answering:needers.length ? answeredN + ' von ' + needers.length + ' haben geantwortet' : 'Jetzt laut antworten, dann aufdecken.',
 
@@ -11144,11 +11285,14 @@ function renderMatch(){
 
   }
 
-  if (cardsVisible || (M.phase === 'over' && showCards && M.mode !== 'bingo')) res += '<button class="link fixlink" id="fixBtn" type="button">Jahr falsch? Korrigieren</button>';
+  const judge = verdictKeys().length ? '<button class="nav sm" id="judgeBtn" type="button">Wertung ändern</button>' : '';
+  const year = cardsVisible || (M.phase === 'over' && showCards && M.mode !== 'bingo') ? '<button class="nav sm" id="fixBtn" type="button">Jahr korrigieren</button>' : '';
+  if (judge || year) res += '<div class="fixrow">' + judge + year + '</div>';
 
   setHtml($('#mResult'), res);
 
   const fixBtn = $('#fixBtn'); if (fixBtn) fixBtn.onclick = openFix;
+  const judgeBtn = $('#judgeBtn'); if (judgeBtn) judgeBtn.onclick = openVerdict;
 
   if (M.paused && M.paused.t && M.paused.t.kind === 'next') setHtml($('#mAuto'), '<div class="autobar"><span>Automatik pausiert</span></div>');
 
@@ -11168,7 +11312,7 @@ function renderMatch(){
 
     btn('▶ Play', resumeGame, true);
 
-    if (M.phase === 'reveal') btn(nextLabel, nextRound, false);
+    if (M.phase === 'reveal' && !unmarked().length) btn(nextLabel, nextRound, false);
 
   } else {
 
@@ -11178,13 +11322,16 @@ function renderMatch(){
 
     if (M.phase === 'playing' || replaying || (M.phase === 'reveal' && clip.on)) btn(M.gap ? 'Nächsten Song sofort' : 'Überspringen', stopSongEarly, false);
 
-    if (M.phase === 'placing' || M.phase === 'answering') btn('Jetzt aufdecken', forceReveal, M.mode === 'bingo' && !needers.length);
+    const miss = unplaced();
+    if (M.phase === 'answering' || (M.phase === 'placing' && !miss.length)) btn('Jetzt aufdecken', forceReveal, M.mode === 'bingo' && !needers.length);
+    else if (M.phase === 'placing' && !M.timer) btn('Ohne ' + listNames(miss.map(name)) + ' aufdecken', forceReveal, false);
 
     if (M.phase === 'stopped') { btn('Karte umdrehen', soloFlip, true); btn('Nochmal hören', replay, false); }
 
     if (M.phase === 'reveal') {
-
-      btn(nextLabel, nextRound, true);
+      const open = unmarked();
+      if (open.length) { btn(listNames(open.map(name)) + (open.length === 1 ? ' wählt' : ' wählen') + ' noch ein Feld', () => {}, true); acts.lastChild.disabled = true; btn('Ohne Feld weiter', skipMarks, false); }
+      else btn(nextLabel, nextRound, true);
 
       if (!replaying && !clip.on) btn('Nochmal hören', replay, false);
 
@@ -11451,6 +11598,7 @@ function drawPlayer(r){
   }
 
     const st = r.state || { phase:'lobby' };
+  $('#pplay').classList.remove('placing', 'marking');
   if (PARTY[st.game] && st.phase !== 'lobby') { $('#pRoomInfo').textContent = seat.name + ' in Raum ' + seat.code; drawParty(r, st); return; }
   if (seat.view) { seat.view = null; seat.impKey = ''; $('#pMain').innerHTML = ''; delete $('#pMain').dataset.html; }
   const meP = st.pl && st.pl[seat.key];
@@ -11573,12 +11721,11 @@ function drawPlayer(r){
     ready:st.mode === 'turns' ? (myTurn ? 'Du bist dran. Zieh eine Karte.' : name(st.turn) + ' ist dran' + (onlineSet(r).has(st.turn) ? '.' : ', ist aber gerade nicht verbunden.')) : 'Gleich kommt die nächste Karte.',
 
     playing:st.gap ? 'Gleich kommt Song ' + (st.songIdx + 1) + ' von ' + st.songs : st.songs > 1 ? 'Song ' + st.songIdx + ' von ' + st.songs + ' läuft'
+      : st.mode === 'turns' ? (myTurn ? 'Hör hin und wähle ein Feld.' : name(st.turn) + ' hört und ordnet ein …')
 
-      : st.mode === 'turns' ? (myTurn ? 'Hör hin und ordne ein. Sobald du bestätigst, wird aufgedeckt.' : name(st.turn) + ' hört und ordnet ein …')
+      : st.mode === 'together' ? (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Hör hin und wähle ein Feld.') : 'Hör genau hin',
 
-      : st.mode === 'together' ? (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Hör hin und ordne ein.') : 'Hör genau hin',
-
-    placing:st.mode === 'turns' ? (myTurn ? 'Wo gehört der Song hin?' : name(st.turn) + ' ordnet ein …') : (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Wo gehört der Song hin?'),
+    placing:st.late ? (st.mode === 'turns' ? (myTurn ? 'Zeit um. Wähle jetzt ein Feld.' : 'Zeit um. ' + name(st.turn) + ' muss noch ein Feld wählen.') : placedMe ? 'Zeit um. Es fehlen noch welche.' : 'Zeit um. Wähle jetzt ein Feld.') : st.mode === 'turns' ? (myTurn ? 'Wo gehört der Song hin?' : name(st.turn) + ' ordnet ein …') : (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Wo gehört der Song hin?'),
 
     answering:needsInput(myTask, st.check) ? (meP && meP.answered ? 'Antwort abgeschickt. Warte auf die anderen.' : 'Jetzt antworten') : 'Sag deine Antwort laut.',
 
@@ -11652,7 +11799,7 @@ function drawPlayer(r){
 
     const almost = meP.almost ? '<div class="almost">Nicht ganz richtig geschrieben, der Punkt zählt trotzdem.</div>' : '';
 
-    res = meP.result === 'right' ? '<div class="result good">Richtig!' + (can ? ' Tippe ein ' + COLORS[meP.canMark].adj + ' Feld an.' : '') + almost + '</div>'
+    res = meP.result === 'right' ? '<div class="result good">Richtig!' + (can ? ' Wähle jetzt ein ' + COLORS[meP.canMark].adj + ' Feld.' : '') + almost + '</div>'
 
         : meP.result === 'wrong' ? '<div class="result no">Leider falsch.</div>'
 
@@ -11676,8 +11823,9 @@ function drawPlayer(r){
 
   else { $('#pMain').innerHTML = ''; $('#pActions').innerHTML = ''; }
 
+  const canMark = st.mode === 'bingo' && st.phase === 'reveal' && meP && meP.canMark !== null && meP.canMark !== undefined;
+  $('#pplay').classList.toggle('marking', !!canMark);
   drawStand(st, r);
-
   drawSelfButtons(st, meP);
 
   drawOthers(r, st);
@@ -11802,13 +11950,15 @@ function lineHtml(line){
 
   const cols = lineColors(line);
 
-  return (line || []).map((c, i) => '<div class="tlc" style="background:' + cols[i] + '"><span class="ty">' + c.y + '</span><span class="tt">' + esc(c.t) + '<br><span>' + esc(c.a) + '</span></span></div>').join('');
+  return (line || []).map((c, i) => '<div class="tlc" style="--c:' + cols[i] + '"><span class="ty">' + c.y + '</span><span class="tt">' + esc(c.t) + '<br><span>' + esc(c.a) + '</span></span></div>').join('');
 
 }
 
+// Das Feld in Worten: „Vor 1970“, „1971 bis 1982“, „Nach 2020“
+const gapText = (line, i) => !line.length ? 'Hier' : !i ? 'Vor ' + line[0].y : i === line.length ? 'Nach ' + line[i - 1].y : line[i - 1].y === line[i].y ? 'Auch ' + line[i].y : line[i - 1].y + ' bis ' + line[i].y;
 function newRound(st){
 
-  if (seat.selRound !== st.round) Object.assign(seat, { sel:null, selRound:st.round, unveil:false, sentRound:-1 });
+  if (seat.selRound !== st.round) Object.assign(seat, { sel:null, selRound:st.round, unveil:false, sentRound:-1, lateRound:-1 });
 
 }
 
@@ -11824,6 +11974,15 @@ function veilButton(text, onOpen){
 
 }
 
+const canPlaceNow = st => ['placing', 'playing'].includes(st.phase) && !st.cards && ((st.mode === 'together' && (!st.tie || st.tie.includes(seat.key))) || (st.mode === 'turns' && st.turn === seat.key));
+// Zeit um: Ein angetipptes, aber noch nicht bestätigtes Feld zählt
+function placeSelected(st){
+  seat.lateRound = st.round;
+  const p = st.pl && st.pl[seat.key];
+  if (!p || p.placed || st.paused || st.phase !== 'placing' || !canPlaceNow(st) || seat.selRound !== st.round || seat.sel === null || seat.sentRound === st.round) return;
+  send({ t:'place', gap:seat.sel }); seat.sentRound = st.round; seat.unveil = false;
+  drawTimelineArea(st, p, st.mode === 'turns');
+}
 function drawTimelineArea(st, meP, myTurn){
 
   const main = $('#pMain'), acts = $('#pActions');
@@ -11832,14 +11991,14 @@ function drawTimelineArea(st, meP, myTurn){
 
   newRound(st);
 
-  const canPlace = ['placing', 'playing'].includes(st.phase) && !st.cards && ((st.mode === 'together' && (!st.tie || st.tie.includes(seat.key))) || myTurn);
+  const canPlace = canPlaceNow(st);
 
   if (!canPlace && !st.cards) seat.sel = null;
 
   const confirmed = st.mode === 'together' && canPlace && (meP.placed || seat.sentRound === st.round);
 
   const veiled = confirmed && !seat.unveil;
-
+  $('#pplay').classList.toggle('placing', canPlace && !veiled);
   const line = meP.line || [];
 
   main.innerHTML = '';
@@ -11848,46 +12007,25 @@ function drawTimelineArea(st, meP, myTurn){
 
   head.append(txt('h2', '', 'Dein Zeitstrahl'), txt('span', 'muted small', line.length + ' von ' + st.target + ' Karten'));
 
-  const tl = el('div', 'tl');
-
+  const tl = el('div', 'tl' + (canPlace ? ' pick' : ''));
   const isNew = c => st.cards && st.newCard && meP.result === 'right' && c.y === st.newCard.y && c.t === st.newCard.t;
-
   const cols = lineColors(line);
-
   for (let i = 0; i <= line.length; i++) {
-
-    const end = i === 0 || i === line.length;
-
-    const g = el('button', 'gap' + (end ? ' end' : '')); g.type = 'button';
-
-    g.textContent = canPlace ? (i === 0 ? 'früher' : i === line.length ? 'später' : 'dazwischen') : (i === 0 && line.length ? 'früher' : i === line.length && line.length ? 'später' : '');
-
     if (canPlace) {
-
-      if (seat.sel === i) { g.classList.add('on'); g.textContent = 'Hier einordnen'; }
-
+      const on = seat.sel === i, g = el('button', 'gap' + (on ? ' on' : '')); g.type = 'button'; g.setAttribute('aria-pressed', String(on));
+      g.append(txt('span', 'gi', on ? '✓' : '+'), txt('span', '', gapText(line, i)));
       g.onclick = () => { seat.sel = i; drawTimelineArea(st, meP, myTurn); };
-
-    } else g.disabled = true;
-
-    tl.append(g);
-
-    if (i < line.length) {
-
-      const c = line[i], d = el('div', 'tlc' + (isNew(c) ? ' new' : ''));
-
-      d.style.background = cols[i];
-
-      d.append(txt('span', 'ty', String(c.y)));
-
-      const tt = txt('span', 'tt', c.t); tt.append(el('br'), txt('span', '', c.a)); d.append(tt);
-
-      tl.append(d);
-
+      tl.append(g);
     }
-
+    if (i < line.length) {
+      const c = line[i], d = el('div', 'tlc' + (isNew(c) ? ' new' : ''));
+      d.style.setProperty('--c', cols[i]);
+      d.append(txt('span', 'ty', String(c.y)));
+      const tt = txt('span', 'tt', c.t); tt.append(el('br'), txt('span', '', c.a)); d.append(tt);
+      tl.append(d);
+    }
   }
-
+  if (!canPlace && !line.length) tl.append(txt('p', 'muted small', 'Noch keine Karten.'));
   const veil = el('div', 'veil' + (veiled ? ' on' : '')), body = el('div', 'veilbody');
 
   body.append(tl); veil.append(body);
@@ -11918,9 +12056,8 @@ function drawTimelineArea(st, meP, myTurn){
 
   if (canPlace && !veiled) {
 
-    const b = txt('button', 'btn primary', confirmed ? 'Neue Auswahl bestätigen' : 'Einordnen bestätigen'); b.type = 'button';
-
-    b.disabled = seat.sel === null;
+    const sent = st.mode === 'turns' && seat.sentRound === st.round, b = txt('button', 'btn primary', sent ? 'Gesendet' : seat.sel === null ? 'Wähle zuerst ein Feld' : (confirmed ? 'Ändern: ' : 'Einordnen: ') + gapText(line, seat.sel)); b.type = 'button';
+    b.disabled = sent || seat.sel === null;
 
     b.onclick = () => {
 
@@ -12152,18 +12289,6 @@ function drawBingoArea(st, meP, myTask){
 
 }
 
-// Rückfrage mit eigenem Text auf dem zweiten Knopf (sonst „Abbrechen“)
-
-async function askNo(text, yes, no){
-
-  const b = $('#askNo'), p = ask(text, yes);
-
-  b.textContent = no;
-
-  try { return await p; } finally { b.textContent = 'Abbrechen'; }
-
-}
-
 /* Spielt das Haupthandy mit, klickt jeder selbst weiter: im Zeitstrahl reihum der, der dran war; sonst alle mit „Bereit“ */
 
 function drawSelfButtons(st, meP){
@@ -12176,16 +12301,13 @@ function drawSelfButtons(st, meP){
 
   const tag = st.round + '|' + st.phase;
 
-  const add = (label, act, primary, check) => {
+  const add = (label, act, primary) => {
 
     const sent = seat.sentNext === tag + '|' + act.t, b = txt('button', 'btn ' + (primary ? 'primary' : 'secondary'), sent ? 'Gesendet' : label);
 
     b.type = 'button'; b.disabled = sent;
 
-    b.onclick = async () => {
-
-      if (check && !(await check(act))) return;
-
+    b.onclick = () => {
       seat.sentNext = tag + '|' + act.t; b.disabled = true; b.textContent = 'Gesendet'; send(act);
 
     };
@@ -12214,23 +12336,9 @@ function drawSelfButtons(st, meP){
 
   if (meP.ready) { box.append(txt('p', 'muted small nexthint', '✓ Du bist bereit. ' + n + ' von ' + keys.length + ' sind bereit.')); return; }
 
-  // Richtig getippt, aber noch kein Feld befüllt: erst nachfragen. „Feld befüllen“ scrollt zur Bingokarte.
-
-  const checkField = openField ? async act => {
-
-    const live = seat.room && seat.room.state && seat.room.state.pl && seat.room.state.pl[seat.key];
-
-    if (!live || live.canMark === null || live.canMark === undefined) return true;
-
-    if (await askNo('Du hast dein ' + COLORS[live.canMark].adj + ' Feld noch nicht befüllt. Gehst du trotzdem weiter, verfällt es in dieser Runde.', 'Trotzdem weiter', 'Feld befüllen')) { act.skipMark = true; return true; }
-
-    const g = $('#pGridBox'); if (g) g.scrollIntoView({ behavior:'smooth', block:'start' });
-
-    return false;
-
-  } : null;
-
-  add(st.round ? 'Weiter zur nächsten Runde' : 'Bereit, los geht’s', { t:'ready' }, true, checkField);
+  // Richtig geantwortet: Ohne gewähltes Feld geht es nicht weiter
+  if (openField) { const b = txt('button', 'btn primary', 'Wähle zuerst ein ' + COLORS[meP.canMark].adj + ' Feld'); b.type = 'button'; b.disabled = true; box.append(b); return; }
+  add(st.round ? 'Weiter zur nächsten Runde' : 'Bereit, los geht’s', { t:'ready' }, true);
 
   box.append(txt('p', 'muted small nexthint', n + ' von ' + keys.length + ' sind bereit. Es geht weiter, sobald alle getippt haben.'));
 
@@ -12267,6 +12375,7 @@ function drawOthers(r, st){
 function playerTick(){
 
   const st = seat.room && seat.room.state, big = $('#pBig');
+  if (st && st.late && seat.lateRound !== st.round) placeSelected(st);
 
   if (st && st.paused) {
 
@@ -12288,8 +12397,8 @@ function playerTick(){
 
   const t = st.timer, left = Math.max(0, t.end - FB.now()), secs = String(Math.ceil(left / 1000));
 
+  if (t.kind === 'place' && !left) placeSelected(st);
   if (t.kind === 'next') {
-
     const f = $('#pAuto .fill'), s = $('#pAuto span');
 
     if (f) f.style.width = (100 * Math.min(1, 1 - left / t.total)).toFixed(1) + '%';
@@ -12924,6 +13033,28 @@ function wire(){
 
 <style>
 
+/* Hitster: Wer gerade einordnet, sieht zuerst Uhr und Zeitstrahl. Uhr und Bestätigen bleiben beim Scrollen stehen. */
+#pplay.placing #pMini{position:sticky;top:.5rem;z-index:6;padding:.45rem .8rem;background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 4px 18px rgba(0,0,0,.1)}
+#pplay.placing #pMini .disc.mini{--d:52px}
+#pplay.placing #pMini .bigcount{font-size:2rem}
+.bigcount:empty{display:none}
+#pplay.placing #pStand{order:2}
+#pplay.placing #pOthers{order:3}
+#pplay.placing #pActions,.dock:not(:empty){position:sticky;bottom:0;z-index:6;margin:.8rem -1rem 0;padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.dock:not(:empty){margin-top:auto;margin-bottom:-2rem}
+.dock:has(.btn+.btn){grid-template-columns:1fr 1fr}
+.dock .btn{padding-left:.6rem;padding-right:.6rem}
+#igame .iplay{padding-bottom:1rem}
+#pplay.marking #pRound,#pplay.marking #pStandSlot,#pplay.marking #pNext{display:none}
+#mActions:has(.btn+.btn+.btn){grid-template-columns:1fr 1fr}
+#mActions:has(.btn+.btn+.btn) .btn:first-child{grid-column:1/-1}
+#mActions .btn{padding-left:.6rem;padding-right:.6rem}
+#mAutoRow{order:2;margin-top:1rem!important}
+.fixrow{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:.7rem}
+.row2 .dn{min-width:0;overflow-wrap:anywhere}
+.row2 .dn small{display:block;font-size:.875rem}
+.who .wn{font-weight:700;letter-spacing:-.025em}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#pplay.placing #pMini,#pplay.placing #pActions,.dock:not(:empty),.gobar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Bingo: Schallplatte, Ring und Etikett in der Farbe der Runde */
 
 .disc.tint{--accent:var(--tint)}
