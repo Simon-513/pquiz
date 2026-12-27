@@ -246,20 +246,6 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
 .iword small{display:block;color:var(--muted);font-size:.875rem}
 .iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
-/* Werwölfe: Nachts ist das ganze Handy dunkel, damit es im Raum niemanden verrät */
-html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:rgba(140,150,200,.2);--fill:rgba(140,150,200,.24);--text:#E6E9FA;--muted:#A3AACB;--line:#2A3050;--bar:rgba(5,7,15,.8);--accent:#B9C2FF;--accent-fill:#4A55B8;--ok:#5BD68A;--bad:#FF857E;color-scheme:dark}
-.wnight{padding:1.6rem 1.1rem;border-radius:26px;background:linear-gradient(170deg,#171D3D,#0B0F22);text-align:center}
-.wnight svg{width:3.4rem;height:3.4rem}
-.wnight h2{margin-top:.5rem;font-family:var(--head);font-size:1.8rem;font-weight:700}
-.wnight p{margin:.4rem 0 0;color:var(--muted);text-wrap:balance}
-.isec.wrole{background:linear-gradient(160deg,#4B4F8F,#1D1F44)}
-.ivote button small{display:block;font-size:.8125rem;font-weight:500;opacity:.85}
-.wnews div+div{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
-.wnews b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
-.wnews span{color:var(--muted)}
-.wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
-.wmix{margin:.8rem 0 0;text-align:center}
-.wleft{font-variant-numeric:tabular-nums}
 /* Quizboard */
 .bbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;margin-top:1rem}
 .bbar>div{padding:.45rem .6rem;border-radius:12px;color:#fff;min-width:0;text-align:center}
@@ -499,6 +485,20 @@ button.tchip{min-height:44px}
 
 
 
+/* Werwölfe: Nachts ist das ganze Handy dunkel, damit es im Raum niemanden verrät */
+html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:rgba(140,150,200,.2);--fill:rgba(140,150,200,.24);--text:#E6E9FA;--muted:#A3AACB;--line:#2A3050;--bar:rgba(5,7,15,.8);--accent:#B9C2FF;--accent-fill:#4A55B8;--ok:#5BD68A;--bad:#FF857E;color-scheme:dark}
+.wnight{padding:1.6rem 1.1rem;border-radius:26px;background:linear-gradient(170deg,#171D3D,#0B0F22);text-align:center}
+.wnight svg{width:3.4rem;height:3.4rem}
+.wnight h2{margin-top:.5rem;font-family:var(--head);font-size:1.8rem;font-weight:700}
+.wnight p{margin:.4rem 0 0;color:var(--muted);text-wrap:balance}
+.isec.wrole{background:linear-gradient(160deg,#4B4F8F,#1D1F44)}
+.ivote button small{display:block;font-size:.8125rem;font-weight:500;opacity:.85}
+.wnews div+div{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.wnews b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
+.wnews span{color:var(--muted)}
+.wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
+.wmix{margin:.8rem 0 0;text-align:center}
+.wleft{font-variant-numeric:tabular-nums}
 /* Hauptmenü */
 
 .musicbtn{display:block;width:100%;text-align:left}
