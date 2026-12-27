@@ -493,9 +493,14 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 .wnight p{margin:.4rem 0 0;color:var(--muted);text-wrap:balance}
 .isec.wrole{background:linear-gradient(160deg,#4B4F8F,#1D1F44)}
 .ivote button small{display:block;font-size:.8125rem;font-weight:500;opacity:.85}
-.wnews div+div{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
-.wnews b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
-.wnews span{color:var(--muted)}
+.wnews>div{display:flex;align-items:center;gap:.75rem}
+.wnews>div+div{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.wnews p{flex:1;min-width:0;margin:0}
+.wnews b{display:block;font-weight:600;overflow-wrap:anywhere}
+.wnews span{display:block;color:var(--muted);font-size:.9375rem;line-height:1.3}
+.wlist .drow{min-height:50px;gap:.75rem}
+.wlist .drow .dn{flex:1}
+.wlist .drow>span:last-child{font-weight:500;text-align:right}
 .wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
 .wmix{margin:.8rem 0 0;text-align:center}
 .wleft{font-variant-numeric:tabular-nums}
@@ -8728,7 +8733,9 @@ function wolfState(){
 
 /* Anzeige */
 const WOLF_MOON = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M42 6a27 27 0 1 0 16 38A24 24 0 0 1 42 6z" fill="#F6E7B0"/></svg>';
-const wolfRow = (name, right) => '<div class="drow"><span class="dn">' + esc(name) + '</span>' + right + '</div>';
+const wolfPin = (st, k) => '<i class="brpin" aria-hidden="true" style="background:' + TEAM_COLORS[Math.max(0, st.order.indexOf(k)) % TEAM_COLORS.length] + '">' + esc([...((st.pl[k] || {}).name || '?')][0].toUpperCase()) + '</i>';
+const wolfHead = (title, sub, o = {}) => '<div class="brturn' + (o.cls ? ' ' + o.cls : '') + '">' + (o.pin || '') + '<div><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + (o.end ? '<em class="wleft" data-end="' + o.end + '"></em>' : '') + '</div>';
+const wolfRow = (pin, name, right) => '<div class="drow">' + pin + '<span class="dn">' + esc(name) + '</span>' + right + '</div>';
 function wolfHtml(st, me){
   const pl = st.pl, order = (st.order || []).filter(k => pl[k]), mine = me && order.includes(me) ? pl[me] : null, sec = (mine && (st.sec || {})[me]) || {}, live = !!(mine && mine.alive), role = r => (WOLF_ROLES[r] || {}).n || '';
   const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), alive = order.filter(k => pl[k].alive), pick = seat.pick;
@@ -8739,22 +8746,22 @@ function wolfHtml(st, me){
   const card = !sec.role ? '' : seat.unveil
     ? '<button type="button" class="isec wrole open" data-act="peek"><small>Du bist</small><b>' + esc(role(sec.role)) + '</b><small>' + esc(WOLF_ROLES[sec.role].d) + '</small>' + ((sec.mates || []).length ? '<small>Mit dir: ' + esc(listNames(sec.mates)) + '</small>' : '') + (sec.love ? '<small>Verliebt in ' + esc(sec.love) + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
     : '<button type="button" class="isec wrole" data-act="peek">' + IMP_ICON + '<b>Deine Rolle ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
-  const list = () => '<div class="box done"><h2>' + alive.length + ' von ' + order.length + ' leben noch</h2>' + [...alive, ...order.filter(k => !pl[k].alive)].map(k => {
+  const list = () => '<div class="box wlist"><h2>' + alive.length + ' von ' + order.length + ' leben noch</h2>' + [...alive, ...order.filter(k => !pl[k].alive)].map(k => {
     const r = pl[k].role || (sec.all || {})[k], v = pl[k].vote;
-    return wolfRow(you(k), '<span class="muted">' + esc([v ? v === '-' ? 'enthalten' : 'gegen ' + nm(v) : '', r ? role(r) : '', pl[k].alive ? '' : 'tot'].filter(Boolean).join(', ')) + '</span>'); }).join('') + '</div>';
+    return wolfRow(wolfPin(st, k), you(k), '<span class="muted">' + esc([v ? v === '-' ? 'enthalten' : 'gegen ' + nm(v) : '', r ? role(r) : '', pl[k].alive ? '' : 'tot'].filter(Boolean).join(', ')) + '</span>'); }).join('') + '</div>';
   const count = word => { const a = alive.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
   const ready = label => !live ? '' : '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('wready', label)) + '</div>';
   const why = { love:'stirbt aus Liebeskummer', vote:'wurde verurteilt', shot:'wurde vom Jäger erschossen', night:'hat die Nacht nicht überlebt' };
-  const news = none => (st.news || []).length ? '<div class="box wnews">' + st.news.map(x => '<div><b>' + esc(you(x.k)) + '</b><span>' + esc(why[x.why] || '') + (pl[x.k] && pl[x.k].role ? ', Rolle: ' + esc(role(pl[x.k].role)) : '') + '</span></div>').join('') + '</div>' : '<div class="result info">' + none + '</div>';
+  const news = none => (st.news || []).length ? '<div class="box wnews">' + st.news.map(x => '<div>' + wolfPin(st, x.k) + '<p><b>' + esc(you(x.k)) + '</b><span>' + esc(why[x.why] || '') + (pl[x.k] && pl[x.k].role ? ', Rolle: ' + esc(role(pl[x.k].role)) : '') + '</span></p></div>').join('') + '</div>' : '<div class="result info">' + none + '</div>';
   const dead = mine && !live && st.hunt !== me ? '<div class="result info">Du bist tot. Du siehst alle Rollen, verrate aber nichts.</div>' : '';
 
   if (st.phase === 'over') {
-    if (st.team === 'gone') return whoHtml('Werwölfe', 'Abgebrochen', 'Es sind zu wenige Spieler da.') + eveBox(st.eve, me);
+    if (st.team === 'gone') return wolfHead('Abgebrochen', 'Es sind zu wenige Spieler da.') + eveBox(st.eve, me);
     const won = me && (st.winners || []).includes(me);
-    return whoHtml('Spiel vorbei', WOLF_TEAMS[st.team] || '', st.team === 'none' ? 'Alle sind tot.' : '') + (mine ? '<div class="result ' + (won ? 'good">Du hast gewonnen!' : 'no">Du hast verloren.') + '</div>' : '') +
-      '<div class="box done"><h2>Alle Rollen</h2>' + order.map(k => wolfRow(you(k) + ((st.love || []).includes(k) ? ' ♥' : ''), '<span class="' + ((st.winners || []).includes(k) ? 'ok' : 'muted') + '">' + esc(role(pl[k].role) + (pl[k].alive ? '' : ', tot')) + '</span>')).join('') + '</div>' + eveBox(st.eve, me);
+    return wolfHead(WOLF_TEAMS[st.team] || '', !mine ? 'Das Spiel ist vorbei.' : won ? 'Du hast gewonnen!' : 'Du hast verloren.', { cls:!mine ? '' : won ? 'good' : 'no', pin:mine ? wolfPin(st, me) : '' }) +
+      '<div class="box wlist"><h2>Alle Rollen</h2>' + order.map(k => wolfRow(wolfPin(st, k), you(k) + ((st.love || []).includes(k) ? ' ♥' : ''), '<span class="' + ((st.winners || []).includes(k) ? 'ok' : 'muted') + '">' + esc(role(pl[k].role) + (pl[k].alive ? '' : ', tot')) + '</span>')).join('') + '</div>' + eveBox(st.eve, me);
   }
-  if (st.phase === 'deal') return mute + watch + whoHtml('Werwölfe', mine ? 'Schau deine Rolle an' : 'Rollen sind verteilt', me ? '' : 'Jeder sieht am eigenen Handy nach') + card +
+  if (st.phase === 'deal') return mute + watch + wolfHead(mine ? 'Schau deine Rolle an' : 'Rollen sind verteilt', me ? 'Zeig sie niemandem.' : 'Jeder sieht am eigenen Handy nach.') + card +
     (live ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.wolfLook === st.step ? btn('wready', 'Gemerkt') : '') + '</div>' : '') + count('sind bereit') + '<p class="muted small wmix">Im Spiel: ' + esc(st.mix) + '</p>';
   if (st.phase === 'night') {
     const a = sec.act, box = (title, text, inner) => mute + '<div class="wnight">' + WOLF_MOON + '<h2>' + esc(title) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + '</div>' + (inner || '');
@@ -8774,22 +8781,22 @@ function wolfHtml(st, me){
       (a.victim ? '<div class="actions">' + btn('wheal', healed ? '✓ Heiltrank wird benutzt' : (a.victim === me ? 'Dich selbst' : nm(a.victim)) + ' heilen', false, healed ? 'primary' : 'secondary') + '</div>' : '') +
       (a.poison ? '<h2 class="wsub">Gifttrank</h2>' + grid(alive.filter(k => k !== me), k => k === pick, { act:'wtox' }) : '') + '<div class="actions">' + btn('wact', end) + '</div>');
   }
-  if (st.phase === 'hunter') return mute + watch + dead + (sec.act ? whoHtml('Du bist der Jäger', 'Letzter Schuss', 'Wen reißt du mit?') + grid(alive, k => k === pick) + '<div class="actions">' + btn('wact', pick ? 'Auf ' + nm(pick) + ' schießen' : 'Tippe auf einen Namen', !pick) + '</div>'
-    : whoHtml('Der Jäger', nm(st.hunt), 'gibt den letzten Schuss ab')) + news('') + list();
-  if (st.phase === 'dawn') return mute + watch + whoHtml('Nacht ' + st.round + ' ist vorbei', 'Es wird Tag', '') + dead + news('Heute Nacht ist niemand gestorben.') + list();
-  if (st.phase === 'day') return mute + watch + whoHtml('Tag ' + st.round, 'Wer ist der Werwolf?', '') + (st.end ? '<p class="status wleft" data-end="' + st.end + '"></p>' : '') + dead + news('Heute Nacht ist niemand gestorben.') + ready('Bereit zur Abstimmung') + count('sind bereit') + (live ? card : '') + list();
+  if (st.phase === 'hunter') return mute + watch + dead + (sec.act ? wolfHead('Dein letzter Schuss', 'Du bist der Jäger. Wen reißt du mit?', { pin:wolfPin(st, me) }) + grid(alive, k => k === pick) + '<div class="actions">' + btn('wact', pick ? 'Auf ' + nm(pick) + ' schießen' : 'Tippe auf einen Namen', !pick) + '</div>'
+    : wolfHead(nm(st.hunt) + ' war der Jäger', 'Ein letzter Schuss ist noch frei …', { pin:wolfPin(st, st.hunt) })) + news('') + list();
+  if (st.phase === 'dawn') return mute + watch + wolfHead('Es wird Tag', 'Nacht ' + st.round + ' ist vorbei.') + dead + news('Heute Nacht ist niemand gestorben.') + list();
+  if (st.phase === 'day') return mute + watch + wolfHead('Wer ist der Werwolf?', 'Tag ' + st.round + ': Sprecht miteinander.', { end:st.end }) + dead + news('Heute Nacht ist niemand gestorben.') + ready('Bereit zur Abstimmung') + count('sind bereit') + (live ? card : '') + list();
   if (st.phase === 'vote') {
     const can = (st.run || alive).filter(k => k !== me && pl[k] && pl[k].alive);
-    return mute + watch + whoHtml(st.run ? 'Stichwahl' : 'Abstimmung', 'Wer soll sterben?', live && !mine.done ? 'Deine Stimme sehen alle erst am Ende.' : '') + dead +
+    return mute + watch + wolfHead(st.run ? 'Stichwahl' : 'Wer soll sterben?', live && !mine.done ? 'Deine Stimme sehen alle erst am Ende.' : 'Die Abstimmung läuft.') + dead +
       (!live ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : grid(can, k => k === pick) + '<div class="actions">' + btn('wvote', pick ? nm(pick) + ' verurteilen' : 'Tippe auf einen Namen', !pick) + btn('wskip', 'Enthalten', false, 'secondary') + '</div>') + count('haben abgestimmt');
   }
-  return mute + watch + whoHtml('Tag ' + st.round, 'Das Urteil', '') + dead + news('Keine Mehrheit. Heute stirbt niemand.') + (st.phase === 'dusk' ? ready('Bereit für die Nacht') + count('sind bereit') : '') + list();
+  return mute + watch + wolfHead('Das Urteil', 'Tag ' + st.round) + dead + news('Keine Mehrheit. Heute stirbt niemand.') + (st.phase === 'dusk' ? ready('Bereit für die Nacht') + count('sind bereit') : '') + list();
 }
 const wolfDuo = st => seat.duo && seat.duo.step === st.step ? seat.duo.l : [];
 let wolfTick = null;
 function wolfAfter(){
   const draw = () => { const e = document.querySelectorAll('.wleft'); if (!e.length) { clearInterval(wolfTick); wolfTick = null; return; }
-    e.forEach(x => { const s = Math.max(0, Math.ceil((Number(x.dataset.end) - fbNow()) / 1000)), t = s ? 'Noch ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'Zeit um'; if (x.textContent !== t) x.textContent = t; }); };
+    e.forEach(x => { const s = Math.max(0, Math.ceil((Number(x.dataset.end) - fbNow()) / 1000)), t = s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '0:00'; if (x.textContent !== t) x.textContent = t; }); };
   draw(); if (!wolfTick && document.querySelector('.wleft')) wolfTick = setInterval(draw, 500);
 }
 function wolfClick(act, v, st, b){
