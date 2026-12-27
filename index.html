@@ -187,14 +187,21 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 #tvBody .sres .sword span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .7rem}
 #tvBody .sres .sword b{font-size:1.2rem}
 /* Frage und Lösung links, Geschehen rechts */
-#tvBody>.iplay:has(.bcard),#tvBody>.iplay:has(.iword){max-width:none;display:grid;grid-template-columns:1.35fr 1fr;gap:0 2.5rem;align-content:center;align-items:center}
+#tvBody>.iplay:has(.bcard),#tvBody>.iplay:has(>.gq~.rank){max-width:none;display:grid;grid-template-columns:1.35fr 1fr;gap:0 2.5rem;align-content:center;align-items:center}
 #tvBody .iplay:has(.bcard)>*{grid-column:2}
 #tvBody .iplay:has(.bcard)>.bcard{grid-column:1;grid-row:1/span 6}
 #tvBody .iplay:has(.bcard)>.bbar{grid-column:1/-1;margin-top:1.6rem}
-#tvBody .bcard p b{font-size:2.2rem}
-#tvBody .iplay:has(.iword)>*{grid-column:1}
-#tvBody .iplay:has(.iword)>.gq,#tvBody .iplay:has(.iword)>.who{grid-column:1/-1}
-#tvBody .iplay:has(.iword)>.rank{grid-column:2;grid-row:2/span 3;align-self:start;margin-top:1rem}
+#tvBody .bbar .brteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:0 2.5rem;margin:0}
+#tvBody .bbar .brteams>div{border:0}
+#tvBody .bcard .brsol b,#tvBody .gq .brsol b{font-size:2.2rem}
+#tvBody .gq h2{font-size:2.1rem}
+#tvBody .shead h2{font-size:2rem}
+#tvBody .shead p{font-size:1.2rem}
+#tvBody .shead .sletter{width:5.5rem;height:5.5rem;font-size:3.4rem}
+#tvBody .scats span{font-size:1.4rem}
+#tvBody .iplay:has(>.gq~.rank)>*{grid-column:1}
+#tvBody .iplay:has(>.gq~.rank)>.brturn{grid-column:1/-1}
+#tvBody .iplay:has(>.gq~.rank)>.rank{grid-column:2;grid-row:2/span 3;align-self:start;margin-top:0}
 #tvBody .bcat button{min-height:3.6rem;font-size:1.7rem}
 #tvBody .qgrid h3{font-size:1.15rem}
 #tvBody .qgrid{gap:.8rem}
@@ -202,8 +209,6 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 #tvBody .bcard h2{font-size:2.3rem}
 #tvBody .bpic svg{height:34vh}
 #tvBody .bpic.e{font-size:5rem}
-#tvBody .bbar b{font-size:1.5rem}
-#tvBody .bbar span{font-size:1.05rem}
 .tvcols{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;width:100%;max-width:74rem;margin:auto}
 .tvjoin{text-align:center}
 .tvjoin .qr{width:min(100%,22rem);margin:0 auto 1rem}
@@ -230,6 +235,7 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 /* Imposter */
 .iplay{padding-top:.8rem}
 .iplay .who{margin-bottom:.4rem}
+.iplay .status{color:var(--muted);font-weight:500;font-size:1rem}
 .isec{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;width:100%;min-height:190px;margin-top:1rem;padding:1.2rem;border:0;border-radius:26px;color:#fff;text-align:center;background:linear-gradient(160deg,#5B46E0,#2C1A8C)}
 .isec svg{width:3rem;height:3rem}
 .isec b{font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
@@ -241,28 +247,22 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .ivote{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem}
 .ivote button{border:0;border-radius:14px;min-height:56px;padding:.6rem;background:var(--surface);font-weight:600;overflow-wrap:anywhere}
 .ivote button.on{background:var(--accent-fill);color:var(--on-accent)}
-.iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
-.iword small{display:block;color:var(--muted);font-size:.875rem}
-.iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
 /* Quizboard */
-.bbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;margin-top:1rem}
-.bbar>div{padding:.45rem .6rem;border-radius:12px;color:#fff;min-width:0;text-align:center}
-.bbar .hot{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--gold)}
-.bbar span{display:block;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bbar b{font-variant-numeric:tabular-nums}
 .qgrid{margin-top:.8rem}
-@media(min-width:700px){main:has(.qgrid){max-width:60rem}.qgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem}.qgrid .bcat{display:flex;flex-direction:column}.qgrid h3{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}.qgrid .bcat>div{grid-template-columns:1fr}}
-.bcat h3{margin:.7rem .1rem .3rem;font-size:.95rem;font-weight:600}
+@media(min-width:700px){main:has(.qgrid){max-width:60rem}.qgrid>.bcat+.bcat{margin-top:0}.qgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.5rem}.qgrid .bcat{display:flex;flex-direction:column}.qgrid h3{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}.qgrid .bcat>div{grid-template-columns:1fr}}
+.bcat{padding:.7rem .8rem .8rem;border-radius:18px;background:var(--surface)}
+.bcat+.bcat{margin-top:.5rem}
+.bcat h3{margin:0 .1rem .5rem;font-size:.9375rem;font-weight:600;letter-spacing:-.01em}
 .bcat>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
-.bcat button{min-height:46px;padding:0;border:0;border-radius:12px;background:linear-gradient(180deg,#2C68CE,#1C4699);color:#fff;font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;opacity:1}
+.bcat button{min-height:46px;padding:0;border:0;border-radius:12px;background:#2560C4;color:#fff;font-weight:600;font-size:1.0625rem;font-variant-numeric:tabular-nums;opacity:1}
 .bcat button.gone{background:var(--fill);color:var(--muted);opacity:.45}
-.bcard{padding:1rem 1.1rem 1.3rem;border-radius:22px;background:linear-gradient(160deg,#2C68CE,#15357A);color:#fff;text-align:center}
-.bcard>div:first-child{display:flex;justify-content:space-between;gap:1rem;font-weight:600;font-size:.95rem}
-.bcard>div:first-child span+span{font-variant-numeric:tabular-nums;color:#FFDE6B}
-.bcard h2{font-family:var(--head);font-size:clamp(1.35rem,6vw,1.75rem);line-height:1.2;margin:1rem 0 0;text-wrap:balance}
-.bcard p{margin:1rem 0 0;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.3);font-size:.95rem}
-.bcard p b{display:block;font-size:1.35rem}
-.bcard~.who{margin-top:1rem}
+.bcard{padding:1rem;border-radius:26px;background:var(--surface)}
+.brtop small{color:var(--muted);font-size:.9375rem;font-weight:500;font-variant-numeric:tabular-nums}
+.bcard h2,.gq h2{margin:.7rem 0 0;font-size:clamp(1.25rem,5.8vw,1.6rem);line-height:1.2;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.bcard .bpic{box-shadow:0 0 0 1px var(--line)}
+.bcard .bpic.f,.bcard .bpic.e,.bcard .bpic.p{box-shadow:none}
+.bcard .bpic.e{background:var(--fill);color:var(--text)}
+.bcard .brsol,.gq .brsol{padding:.8rem 0 0;border-top:1px solid var(--line)}
 .bpic{margin-top:1rem;padding:.9rem;border-radius:16px;background:#fff;color:#111;display:flex;justify-content:center;align-items:center}
 .bpic svg{display:block;height:clamp(110px,24vh,190px);width:auto;max-width:100%;fill:currentColor}
 .bpic.f{background:none;padding:0}
@@ -271,19 +271,19 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .bpic.p{padding:0;background:none}
 .bpic.p img{display:block;max-width:100%;max-height:38vh;border-radius:12px}
 .bnote{font-size:3.4rem;line-height:1;margin-top:1rem}
-.bagain{margin-top:1rem;min-height:44px;padding:.5rem 1.2rem;border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.bagain{margin-top:1rem;min-height:44px;padding:.5rem 1.2rem;border:0;border-radius:99px;background:var(--fill);font-weight:600}
 .ownpic{display:flex;align-items:center;gap:.7rem;margin:.5rem 0 1rem}
 .ownpic img{width:64px;height:64px;object-fit:cover;border-radius:10px}
-.buzzer{display:block;width:min(56vw,210px);aspect-ratio:1;margin:1.4rem auto .4rem;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#F0394B,#B30F24 70%);color:#fff;font-family:var(--head);font-size:1.7rem;font-weight:700;box-shadow:0 8px 0 #6E0816,0 16px 28px rgba(0,0,0,.3)}
-.buzzer:active{transform:translateY(6px);box-shadow:0 2px 0 #6E0816,0 6px 12px rgba(0,0,0,.3)}
-.bteam{margin-top:.6rem;padding:.8rem .9rem .9rem 1.1rem;border-radius:18px;color:#fff;text-align:left}
+.buzzer{display:block;width:min(56vw,210px);aspect-ratio:1;margin:1.4rem auto .4rem;border:0;border-radius:50%;background:linear-gradient(180deg,#E62B40,#C5142B);color:#fff;font-family:var(--head);font-size:1.7rem;font-weight:700;letter-spacing:-.02em;box-shadow:0 0 0 8px color-mix(in srgb,#D91F36 20%,transparent);transition:transform .12s var(--ease),box-shadow .12s var(--ease)}
+.buzzer:active{transform:scale(.95);box-shadow:0 0 0 3px color-mix(in srgb,#D91F36 30%,transparent)}
+.bteam{margin-top:.6rem;padding:.8rem .9rem .9rem 1.1rem;border-radius:22px;background:var(--surface);text-align:left}
 .thead{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-height:44px}
 .thead b{flex:1 1 8rem;min-width:0;font-size:1.15rem;overflow-wrap:anywhere}
-.tbtn{min-height:44px;padding:0 1rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font:inherit;font-size:.9375rem;font-weight:600}
-.tbtn.join{background:#fff;color:#1c1c1e}
+.tbtn{min-height:44px;padding:0 1rem;border:0;border-radius:999px;background:var(--fill);color:var(--text);font:inherit;font-size:.9375rem;font-weight:600}
+.tbtn.join{background:var(--accent-fill);color:var(--on-accent)}
 .tchip small{margin-left:.4rem;padding-left:.45rem;border-left:1px solid currentColor;font-size:.8125rem;line-height:1.1}
 .tchips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
-.tchip{display:inline-flex;align-items:center;min-height:32px;padding:0 .8rem;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:inherit;font:inherit;max-width:100%;overflow-wrap:anywhere}
+.tchip{display:inline-flex;align-items:center;min-height:32px;padding:0 .8rem;border:0;border-radius:999px;background:var(--fill);color:inherit;font:inherit;max-width:100%;overflow-wrap:anywhere}
 button.tchip{min-height:44px}
 .tnone{margin-top:.6rem}
 .tnone .tchip{background:var(--fill)}
@@ -291,9 +291,6 @@ button.tchip{min-height:44px}
 #peekBody .btn{margin-top:.6rem}
 #tvBody>.iplay:has(.bteam){max-width:60rem}
 .bteam span{overflow-wrap:anywhere}
-.tdot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.5rem}
-.sword i.ok{color:var(--ok)}
-.sword i.bad{color:var(--bad)}
 /* Abendwertung, eigene Inhalte */
 .rank .rn small{display:block;color:var(--muted);font-size:.875rem;font-weight:500}
 .everow{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
@@ -304,22 +301,35 @@ button.tchip{min-height:44px}
 .ownlist .dn{overflow-wrap:anywhere}
 .ownlist .dn small{display:block;color:var(--muted);font-size:.875rem;font-weight:500}
 /* Stadt, Land, Fluss */
-.sletter{width:88px;height:88px;margin:0 auto;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#C4560A,#8A3400);color:#fff;font-family:var(--head);font-size:3.4rem;font-weight:700;line-height:1;animation:sletter .45s var(--ease)}
-.sletter.sm{width:60px;height:60px;border-radius:16px;font-size:2.2rem;margin:0;flex:none;animation:none}
+.sletter{width:60px;height:60px;flex:none;border-radius:16px;display:grid;place-items:center;background:#B54F08;color:#fff;font-family:var(--head);font-size:2.2rem;font-weight:700;line-height:1;animation:sletter .45s var(--ease)}
+.sletter.still{animation:none}
 @keyframes sletter{from{transform:scale(.4) rotate(-14deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sletter{animation:none}}
-.sform label{display:block}
-.sform label+label{margin-top:.8rem}
-.sform label span{display:block;margin:0 .1rem .5rem;font-size:.95rem;color:var(--muted)}
+.sform{padding:.2rem 1rem}
+.sform label{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:center;gap:.8rem;min-height:54px}
+.sform label+label{border-top:1px solid var(--line)}
+.sform label span{color:var(--muted);font-size:.9375rem;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+.sform label:focus-within span{color:var(--accent);font-weight:600}
+.sform .field{background:none;border-radius:8px;padding:.5rem .4rem;font-weight:600}
+.sform .field::placeholder{font-weight:400}
 .sform .field.wrong{box-shadow:0 0 0 2px var(--bad)}
-.iplay #sInfo:has(.sstop){position:sticky;top:.5rem;z-index:2}
-.sstop{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:var(--bad);color:var(--bg)}
+.shead:has(.sstop){position:sticky;top:0;z-index:5;margin:0 -1rem;padding:.6rem 1rem;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.sstop{display:flex;align-items:center;gap:.8rem;color:var(--bad)}
+.sstop>div{flex:1;min-width:0}
+.sstop em{font-style:normal;font-weight:700;font-size:2rem;letter-spacing:-.02em}
 .sleft{font-variant-numeric:tabular-nums}
-.scats{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1rem}
+.scats{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 .scats span{padding:.6rem 1rem;border-radius:12px;background:var(--surface);font-weight:600}
 .shead{display:flex;align-items:center;gap:.9rem}
-.shead h2,.shead p{margin:0}
-.sres h3{margin:0 0 .2rem;font-size:.95rem;font-weight:600;color:var(--muted)}
+.shead>div:last-child{flex:1;min-width:0}
+.shead h2,.shead p{margin:0;line-height:1.25}
+.shead h2{font-size:1.375rem;letter-spacing:-.02em}
+.shead p{margin-top:.1rem;font-size:.9375rem}
+html:not(.tv) .sres:has(+.sres){border-bottom-left-radius:0;border-bottom-right-radius:0}
+html:not(.tv) .sres+.sres{margin-top:0;border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.sres{padding:.75rem 1rem .35rem}
+.sres h3{margin:0;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.actions.stick{position:sticky;bottom:0;z-index:5;margin:.8rem -1rem 0;padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
 .sword{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;min-height:52px;padding:.45rem 0;border:0;border-radius:0;background:none;color:var(--text);text-align:left}
 .sword+.sword{border-top:1px solid var(--line)}
 .sword b{display:block;font-weight:600;overflow-wrap:anywhere}
@@ -362,6 +372,9 @@ button.tchip{min-height:44px}
 .brtry>span{flex:1;min-width:0}
 .brtry b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .brtry small{display:block;color:var(--muted);font-size:.875rem;line-height:1.3}
+.brtry em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.brtry em.ok{color:var(--ok)}
+.brtry em.bad{color:var(--bad)}
 .brtry .mk{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.875rem}
 .mk.ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
 .mk.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
@@ -412,7 +425,7 @@ button.tchip{min-height:44px}
 #lobby.touron #qrBox,#lobby.touron>.topbar+p,#lobby.tourdone>:not(.topbar):not(#lobbyTour){display:none}
 /* Wer lügt? */
 .ivote.lies{grid-template-columns:1fr}
-.ivote.lies>*{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:56px;padding:.7rem 1rem;border-radius:14px;background:var(--surface);font-weight:600;text-align:center;overflow-wrap:anywhere}
+.ivote.lies>*{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:56px;padding:.7rem 1rem;border-radius:14px;background:var(--surface);font-weight:600;text-align:left;overflow-wrap:anywhere}
 .ivote.lies>button.on{background:var(--accent-fill)}
 .ivote.lies .own{color:var(--muted)}
 .ivote.lies small{font-weight:400;font-size:.875rem}
@@ -428,9 +441,14 @@ button.tchip{min-height:44px}
 #tvBody .llist{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
 #tvBody .llist .lrow{border-top:0}
 /* Schätzfragen */
-.gq{text-align:center;padding:.4rem 0 .2rem}
-.gq small{color:var(--muted);font-size:.95rem}
-.gq h2{font-family:var(--head);font-size:clamp(1.45rem,6.6vw,1.9rem);line-height:1.2;margin:.3rem 0 0;text-wrap:balance}
+.gq{padding:1rem 1rem 1.15rem;border-radius:26px;background:var(--surface)}
+.plist{padding:.2rem 1rem}
+.plist>.muted{margin:.7rem 0}
+.box.rank{padding-bottom:.5rem}
+.bbar .brteams{margin-top:-.4rem}
+.plist .drow{min-height:54px;gap:.75rem}
+.plist .drow .dn{flex:1}
+.plist .drow>span:last-child{font-weight:500;text-align:right}
 .gnum{display:block;margin-top:1.1rem}
 .gnum span{display:block;margin:0 .2rem .4rem;color:var(--muted);font-size:.95rem}
 .gnum .field{background:var(--surface);min-height:64px;font-size:1.8rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
@@ -954,7 +972,7 @@ ol.steps li{margin:.25rem 0}
 
 .rank .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.rank .rs{font-family:var(--head);font-size:.85rem}
+.rank .rs{font-size:1.0625rem;font-variant-numeric:tabular-nums}
 
 .rank .rrow.w .rk,.rank .rrow.w .rn{color:var(--gold)}
 
@@ -4914,6 +4932,18 @@ function impState(){
 }
 /* Anzeige. me = eigener Schlüssel oder null für das Haupthandy in der Mitte. Beide nutzen dieselben Bausteine. */
 const listNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
+// Kopfzeile aller Spiele: wer ist dran oder was ist passiert, darunter die Erklärung, rechts läuft die Zeit
+const headHtml = (title, sub, o = {}) => '<div class="brturn' + (o.cls ? ' ' + o.cls : '') + '">' + (o.pin || '') + '<div><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + (o.left ? '<em class="bleft" aria-label="Sekunden übrig"></em>' : '') + '</div>';
+const pinHtml = (label, c) => '<i class="brpin" style="background:' + TEAM_COLORS[c % TEAM_COLORS.length] + '" aria-hidden="true">' + esc(label) + '</i>';
+const teamPin = t => pinHtml(brandInit(t), t.c);
+const playerPin = (st, k) => pinHtml([...((st.pl[k] || {}).name || '?')][0].toUpperCase(), Math.max(0, (st.order || []).indexOf(k)));
+const upFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+// Fragekarte, nach der Auflösung mit der Lösung in derselben Karte
+const askHtml = (st, cat, q, label, sol) => '<div class="gq"><div class="brtop"><span>' + esc(cat) + '</span><small>' + esc(roundText(st)) + '</small></div><h2>' + esc(q) + '</h2>' + (sol === undefined ? '' : '<div class="brsol"><span>' + esc(label) + '</span><b>' + esc(sol) + '</b></div>') + '</div>';
+// Eine gegebene Antwort mit Wertung, rechts Punkte und Knopf zum Ändern
+const tryHtml = (ok, title, sub, btn, pts) => '<div class="brtry"><i class="mk ' + (ok ? 'ok' : 'bad') + '" aria-hidden="true">' + (ok ? '✓' : '✗') + '</i><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + (pts === undefined ? '' : '<em class="' + (pts > 0 ? 'ok' : pts < 0 ? 'bad' : '') + '">' + signed(pts) + '</em>') + btn + '</div>';
+const flipBtn = (act, i, ok) => '<button type="button" class="nav sm" data-act="' + act + '" data-v="' + i + '">' + (ok ? 'Doch falsch' : 'Doch richtig') + '</button>';
+const objBtn = (i, on) => '<button type="button" class="nav sm' + (on ? ' on' : '') + '" data-act="flip" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? 'Einspruch ✓' : 'Einspruch') + '</button>';
 const partyRank = (st, me) => '<div class="box rank"><h2 style="margin-bottom:.3rem">' + (st.phase === 'over' ? 'Endstand' : 'Punkte') + '</h2>' +
     Object.entries(st.pl).sort((a, b) => b[1].score - a[1].score || a[1].name.localeCompare(b[1].name, 'de')).map(([k, p], i, all) =>
       '<div class="rrow' + (st.phase === 'over' && (st.winners || []).includes(k) ? ' w' : '') + '"><span class="rk">' + (1 + all.filter(x => x[1].score > p.score).length) + '.</span><span class="rn">' + esc(p.name + (k === me ? ' (du)' : '')) + '</span><span class="rs">' + p.score + (p.plus ? ' <span class="ok">+' + p.plus + '</span>' : '') + '</span></div>').join('') + '</div>';
@@ -4926,38 +4956,36 @@ function impHtml(st, me){
   const name = k => (st.pl[k] && st.pl[k].name) || '', order = st.order || [], mine = me && st.pl[me], inGame = me && order.includes(me), sec = (st.sec || {})[me];
   const btn = (act, label, cls, data) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (data ? ' data-v="' + esc(data) + '"' : '') + '>' + esc(label) + '</button>';
   const count = (f, word) => { const a = order.filter(k => st.pl[k] && st.pl[k].on); return '<p class="status">' + a.filter(k => f(st.pl[k])).length + ' von ' + a.length + ' ' + word + '</p>'; };
-  const rows = f => '<div class="box done">' + order.filter(k => st.pl[k]).map(k => '<div class="drow"><span class="dn">' + esc(name(k) + (k === me ? ' (du)' : '')) + '</span>' + f(k, st.pl[k]) + '</div>').join('') + '</div>';
+  const rows = f => '<div class="box plist">' + order.filter(k => st.pl[k]).map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(name(k) + (k === me ? ' (du)' : '')) + '</span>' + f(k, st.pl[k]) + '</div>').join('') + '</div>';
   const secret = () => !sec ? '' : seat.unveil
     ? '<button type="button" class="isec open" data-act="peek"><small>' + (sec.imp ? 'Du bist' : 'Das geheime Wort') + '</small><b>' + esc(sec.imp ? (sec.two ? 'ein Imposter' : 'der Imposter') : sec.word) + '</b><small>' +
       esc(sec.imp ? (sec.cat ? 'Kategorie: ' + sec.cat : 'Du kennst das Wort nicht. Fall nicht auf.') : 'Kategorie: ' + sec.cat) + '</small><span>Zum Verdecken tippen</span></button>'
     : '<button type="button" class="isec" data-act="peek">' + IMP_ICON + '<b>Dein Wort ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
-  const head = (label, who, sub) => whoHtml(label, who, sub);
   const watch = me && !inGame ? '<div class="result info">Diese Runde schaust du zu. Ab der nächsten bist du dabei.</div>' : '';
-  if (st.phase === 'deal') return watch + head('Runde ' + st.round + ' von ' + st.rounds, inGame ? 'Schau dein Wort an' : 'Wörter sind verteilt', me ? '' : 'Jeder sieht am eigenen Handy nach') + secret() +
+  if (st.phase === 'deal') return watch + headHtml(inGame ? 'Schau dein Wort an' : 'Wörter sind verteilt', roundText(st) + (me ? '' : '. Jeder sieht am eigenen Handy nach.')) + secret() +
     (inGame ? '<div class="actions">' + (mine.seen ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.looked === st.round ? btn('seen', 'Gemerkt') : '') + '</div>' : '') + count(p => p.seen, 'sind bereit');
   if (st.phase === 'clues') {
     const my = st.turn === me;
-    return watch + head('Hinweis ' + st.lap + ' von ' + st.laps, my ? 'Du bist dran' : name(st.turn), my ? 'Sag laut ein Wort, das zum geheimen Wort passt.' : 'gibt laut einen Hinweis') +
+    return watch + headHtml(my ? 'Du bist dran' : name(st.turn) + ' ist dran', 'Hinweis ' + st.lap + ' von ' + st.laps + (my ? ': Sag laut ein Wort, das zum geheimen Wort passt.' : ', laut für alle'), { pin:playerPin(st, st.turn) }) +
       (my ? '<div class="actions">' + btn('clue', 'Hinweis gegeben') + '</div>' : '') + secret() +
       rows((k) => k === st.turn ? '<span class="ok">ist dran</span>' : '<span class="muted">' + (order.indexOf(k) < order.indexOf(st.turn) ? 'war dran' : 'kommt noch') + '</span>');
   }
   if (st.phase === 'vote') {
-    let h = watch + head('Abstimmung', 'Wer ist der Imposter?', inGame && !mine.voted ? 'Niemand sieht deine Stimme vor der Auflösung.' : '');
+    let h = watch + headHtml('Wer ist der Imposter?', inGame && !mine.voted ? 'Niemand sieht deine Stimme vor der Auflösung.' : 'Die Abstimmung läuft.');
     if (inGame && !mine.voted) h += '<div class="ivote">' + order.filter(k => k !== me && st.pl[k] && !st.pl[k].gone).map(k => '<button type="button" class="' + (seat.pick === k ? 'on' : '') + '" aria-pressed="' + (seat.pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(name(k)) + '</button>').join('') + '</div>' +
       '<div class="actions"><button type="button" class="btn primary" data-act="vote"' + (seat.pick ? '' : ' disabled') + '>' + (seat.pick ? esc(name(seat.pick)) + ' verdächtigen' : 'Tippe auf einen Namen') + '</button></div>';
     else if (inGame) h += '<div class="result info">Deine Stimme ist abgegeben.</div>';
     return h + count(p => p.voted, 'haben abgestimmt');
   }
   if (st.phase === 'guess') {
-    if (st.accused === me) return head('Erwischt!', 'Rate das Wort', 'Liegst du richtig, bekommst du trotzdem 1 Punkt.') + '<div class="ivote">' + (st.options || []).map(w => '<button type="button" data-act="guess" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
-    return watch + head('Enttarnt', name(st.accused), 'ist ' + ((sec && sec.two) ? 'ein' : 'der') + ' Imposter und rät jetzt das Wort …');
+    if (st.accused === me) return headHtml('Erwischt! Rate das Wort', 'Liegst du richtig, bekommst du trotzdem 1 Punkt.') + '<div class="ivote">' + (st.options || []).map(w => '<button type="button" data-act="guess" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div>';
+    return watch + headHtml(name(st.accused) + ' ist enttarnt', ((sec && sec.two) ? 'Ein' : 'Der') + ' Imposter rät jetzt das Wort …', { pin:playerPin(st, st.accused) });
   }
   const imps = (st.imps || []).map(k => k === me ? 'du' : name(k)), won = me && inGame && st.imps && (st.result === 'caught') !== st.imps.includes(me);
   const why = { escaped:st.tie ? 'Gleichstand bei der Abstimmung. Der Imposter entkommt.' : name(st.accused) + ' war unschuldig. Der Imposter entkommt.',
     guessed:'Enttarnt, aber das Wort erraten.', caught:st.guess ? 'Enttarnt und falsch geraten: „' + st.guess + '“.' : 'Enttarnt.', gone:'Die Runde wurde abgebrochen, weil jemand den Raum verlassen hat.' }[st.result] || '';
-  return head(imps.length > 1 ? 'Imposter waren' : imps[0] === 'du' ? 'Imposter warst' : 'Imposter war', listNames(imps)) +
-    '<div class="iword"><small>' + esc(st.cat || '') + '</small><b>' + esc(st.word || '') + '</b></div>' +
-    '<div class="result ' + (!inGame || st.result === 'gone' ? 'info' : won ? 'good' : 'no') + '">' + esc(why) + '</div>' +
+  return headHtml(!imps.length ? 'Runde beendet' : upFirst(listNames(imps)) + (imps.includes('du') ? (imps.length > 1 ? ' wart' : ' warst') : imps.length > 1 ? ' waren' : ' war') + (imps.length > 1 ? ' die' : ' der') + ' Imposter', why,
+    { cls:!inGame || st.result === 'gone' ? '' : won ? 'good' : 'no', pin:imps.length === 1 ? playerPin(st, st.imps[0]) : '' }) + askHtml(st, st.cat || '', st.word || '') +
     (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand')) + '</div>' : '') +
     rows((k, p) => '<span class="muted">' + (p.vote ? 'verdächtigte ' + esc(p.vote === me ? 'dich' : name(p.vote)) : 'keine Stimme') + '</span>') + partyRank(st, me);
 }
@@ -5254,7 +5282,7 @@ const guessCount = st => { const a = (st.order || []).filter(k => st.pl[k] && st
 function guessHtml(st, me){
   const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], name = k => k === me ? 'du' : st.pl[k].name;
   if (st.phase === 'over') return partyOverHtml(st, me);
-  const ask = '<div class="gq"><small>' + esc(st.cat) + '</small><h2>' + esc(st.q) + '</h2></div>';
+  const ask = askHtml(st, st.cat, st.q);
   if (st.phase === 'ask') {
     const year = st.unit === 'Jahr', label = year ? 'Jahreszahl' : st.unit || 'Deine Zahl';
     return ask + (!inGame ? (me ? '<div class="result info">Ab der nächsten Frage bist du dabei.</div>' : '')
@@ -5265,12 +5293,12 @@ function guessHtml(st, me){
   }
   const best = (st.best || []).filter(k => st.pl[k]), off = k => Math.round(Math.abs(st.pl[k].num - st.a) * 1e6) / 1e6, has = k => typeof st.pl[k].num === 'number';
   const sorted = [...order].sort((a, b) => (has(a) ? off(a) : Infinity) - (has(b) ? off(b) : Infinity) || 0);
-  const exact = best.length && off(best[0]) === 0, names = listNames(best.map(name)), Names = names.charAt(0).toUpperCase() + names.slice(1);
+  const exact = best.length && off(best[0]) === 0, names = upFirst(listNames(best.map(name)));
   const verb = best.length > 1 ? (best.includes(me) ? 'liegt' : 'liegen') : best[0] === me ? 'liegst' : 'liegt';
-  return ask + '<div class="iword"><small>' + (st.about ? 'Richtig ist rund' : 'Richtig ist') + '</small><b>' + esc(numText(st.a, st.unit)) + '</b></div>' +
-    '<div class="result ' + (!inGame || !best.length ? 'info' : best.includes(me) ? 'good' : 'no') + '">' + esc(!best.length ? 'Niemand hat geschätzt.' : Names + ' ' + verb + (exact ? ' genau richtig!' : ' am nächsten dran.')) + '</div>' +
+  return headHtml(!best.length ? 'Niemand hat geschätzt' : names + ' ' + verb + (exact ? ' genau richtig!' : ' am nächsten'), !best.length ? '' : exact ? 'Volltreffer' : numText(off(best[0]), st.unit === 'Jahr' ? '' : st.unit) + ' daneben',
+    { cls:best.includes(me) ? 'good' : '', pin:best.length === 1 ? playerPin(st, best[0]) : '' }) + askHtml(st, st.cat, st.q, st.about ? 'Richtig ist rund' : 'Richtig ist', numText(st.a, st.unit)) +
     (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">' + (st.round < st.rounds ? 'Nächste Frage' : 'Zum Endstand') + '</button>') + '</div>' : '') +
-    '<div class="box done">' + sorted.map(k => '<div class="drow"><span class="dn">' + esc(st.pl[k].name + (k === me ? ' (du)' : '')) + '</span><span class="gval' + (best.includes(k) ? ' ok' : '') + '">' + (has(k) ? '<b>' + esc(numText(st.pl[k].num, st.unit === 'Jahr' ? 'Jahr' : '')) + '</b><small>' + (off(k) ? esc(numText(off(k), '')) + ' daneben' : 'Volltreffer') + '</small>' : 'keine Schätzung') + '</span></div>').join('') + '</div>' + partyRank(st, me);
+    '<div class="box plist">' + sorted.map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(st.pl[k].name + (k === me ? ' (du)' : '')) + '</span><span class="gval' + (best.includes(k) ? ' ok' : '') + '">' + (has(k) ? '<b>' + esc(numText(st.pl[k].num, st.unit === 'Jahr' ? 'Jahr' : '')) + '</b><small>' + (off(k) ? esc(numText(off(k), '')) + ' daneben' : 'Volltreffer') + '</small>' : 'keine Schätzung') + '</span></div>').join('') + '</div>' + partyRank(st, me);
 }
 // Wer gerade tippt, behält sein Eingabefeld
 function guessKeep(st){
@@ -5536,7 +5564,7 @@ const lieCount = st => { const a = (st.order || []).filter(k => st.pl[k] && st.p
 function lieHtml(st, me){
   if (st.phase === 'over') return partyOverHtml(st, me);
   const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], opts = st.opts || [];
-  const ask = '<div class="gq"><small>' + esc(st.cat) + '</small><h2>' + esc(st.q) + '</h2></div>', count = '<p class="status" id="lCount">' + lieCount(st) + '</p>';
+  const ask = askHtml(st, st.cat, st.q), count = '<p class="status" id="lCount">' + lieCount(st) + '</p>';
   const watch = me && !inGame ? '<div class="result info">Ab der nächsten Frage bist du dabei.</div>' : '';
   if (st.phase === 'write') return ask + watch + (!inGame ? '' : mine.done ? '<div class="result info">Deine Lüge ist abgegeben.</div>'
     : (mine.hit ? '<div class="result no">Zu nah an der echten Antwort. Denk dir etwas anderes aus.</div>' : '') +
@@ -5549,15 +5577,15 @@ function lieHtml(st, me){
       : '<button type="button" class="' + (seat.pick === String(i) ? 'on' : '') + '" aria-pressed="' + (seat.pick === String(i)) + '" data-act="pick" data-v="' + i + '">' + esc(o.t) + '</button>').join('') + '</div>' +
       (can ? '<div class="actions"><button type="button" class="btn primary" data-act="vote"' + (seat.pick ? '' : ' disabled') + '>' + (seat.pick ? 'Das ist die echte' : 'Welche ist echt?') + '</button></div>' : inGame ? '<div class="result info">Dein Tipp ist abgegeben.</div>' : '') + count;
   }
-  const who = k => k === me ? 'du' : st.pl[k].name, votes = i => order.filter(k => st.pl[k].vote === i), up = s => s.charAt(0).toUpperCase() + s.slice(1), pts = n => n === 1 ? '1 Punkt' : n + ' Punkte';
+  const who = k => k === me ? 'du' : st.pl[k].name, votes = i => order.filter(k => st.pl[k].vote === i), pts = n => n === 1 ? '1 Punkt' : n + ' Punkte';
   const real = opts.findIndex(o => o.real), found = votes(real), hit = mine && opts[mine.vote], fooled = inGame && opts.some((o, i) => (o.by || []).some(b => b.k === me) && votes(i).length);
-  const names = up(listNames(found.map(who))), sum = !found.length ? 'Niemand hat die echte Antwort gefunden.' : names + (found.length > 1 ? ' haben' : found[0] === me ? ' hast' : ' hat') + ' die echte Antwort gefunden.';
-  const said = !inGame ? sum : (hit && hit.real ? 'Richtig erkannt!' : hit ? 'Reingefallen!' : 'Du hast nicht getippt.') + (fooled ? ' Deine Lüge hat funktioniert.' : '') + (mine.plus ? ' ' + pts(mine.plus) + ' für dich.' : '');
+  const names = upFirst(listNames(found.map(who))), sum = !found.length ? 'Niemand hat die echte Antwort gefunden.' : names + (found.length > 1 ? ' haben' : found[0] === me ? ' hast' : ' hat') + ' die echte Antwort gefunden.';
+  const title = !inGame ? 'Auflösung' : hit && hit.real ? 'Richtig erkannt!' : hit ? 'Reingefallen!' : 'Du hast nicht getippt';
+  const said = !inGame ? sum : (fooled ? 'Deine Lüge hat funktioniert. ' : '') + (mine.plus ? upFirst(pts(mine.plus)) + ' für dich.' : 'Diesmal keine Punkte.');
   const from = o => (o.by || []).length ? 'Lüge von ' + listNames(o.by.map(b => b.k === me ? 'dir' : b.n)) : 'Lüge der App';
-  return ask + '<div class="iword"><small>Die echte Antwort</small><b>' + esc((opts[real] || {}).t || '') + '</b></div>' +
-    '<div class="result ' + (!inGame ? 'info' : mine.plus ? 'good' : 'no') + '">' + esc(said) + '</div>' +
+  return headHtml(title, said, { cls:!inGame ? '' : mine.plus ? 'good' : 'no' }) + askHtml(st, st.cat, st.q, 'Die echte Antwort', (opts[real] || {}).t || '') +
     (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">' + (st.round < st.rounds ? 'Nächste Frage' : 'Zum Endstand') + '</button>') + '</div>' : '') +
-    '<div class="box done llist">' + (inGame ? '<p class="muted">' + esc(sum) + '</p>' : '') + opts.map((o, i) => [o, votes(i)]).filter(([o]) => !o.real).sort((a, b) => b[1].length - a[1].length).map(([o, v]) =>
+    '<div class="box plist llist">' + (inGame ? '<p class="muted">' + esc(sum) + '</p>' : '') + opts.map((o, i) => [o, votes(i)]).filter(([o]) => !o.real).sort((a, b) => b[1].length - a[1].length).map(([o, v]) =>
       '<div class="lrow"><b>' + esc(o.t) + '</b><span>' + esc(from(o)) + '</span>' + (v.length ? '<span class="bad">Reingefallen: ' + esc(listNames(v.map(who))) + '</span>' : '') + '</div>').join('') + '</div>' + partyRank(st, me);
 }
 // Wer gerade tippt, behält sein Eingabefeld
@@ -5681,19 +5709,19 @@ function slfState(){
     board:show ? JSON.stringify(I.board) : null, winners:I.winners || null, kicked:room.kicked };
 }
 const slfCount = st => { const a = (st.order || []).filter(k => st.pl[k] && st.pl[k].on), n = a.filter(k => st.pl[k].done).length; return n ? n + ' von ' + a.length + ' sind fertig' : 'alle schreiben …'; };
-const slfStopText = (st, me) => '<div class="result sstop"><b>' + (st.by && st.pl[st.by] ? esc(st.by === me ? 'Du hast gestoppt' : st.pl[st.by].name + ' hat gestoppt') : 'Stopp!') + '</b><span>Noch <span class="sleft"></span> Sekunden</span></div>';
-const slfInfo = (st, me) => st.phase === 'stop' ? slfStopText(st, me) : '<p class="status">Runde ' + st.round + ' von ' + st.rounds + ': ' + slfCount(st) + '</p>';
+const slfStopText = (st, me) => '<div class="sstop"><div><h2>' + (st.by && st.pl[st.by] ? esc(st.by === me ? 'Du hast gestoppt' : st.pl[st.by].name + ' hat gestoppt') : 'Stopp!') + '</h2><p>Schreib schnell zu Ende</p></div><em class="sleft" aria-label="Sekunden übrig"></em></div>';
+const slfInfo = (st, me) => st.phase === 'stop' ? slfStopText(st, me) : '<h2>' + roundText(st) + '</h2><p class="muted">' + esc(upFirst(slfCount(st))) + '</p>';
 const slfButtons = (st, mine, full) => st.phase === 'stop' ? '' : full ? '<button type="button" class="btn primary" data-act="stop">Stopp!</button>'
   : mine.done ? '<p class="status">Warte auf die anderen. Fällt dir noch etwas ein, schreib es dazu.</p>' : '<button type="button" class="btn secondary" data-act="done">Mir fällt nichts mehr ein</button>';
 function slfHtml(st, me){
   if (st.phase === 'over') return partyOverHtml(st, me);
   const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], cats = st.cats || [];
   const name = k => k === me ? 'du' : st.pl[k] ? st.pl[k].name : '';
-  const tile = '<div class="sletter' + (st.phase === 'reveal' ? ' sm' : '') + '" aria-label="Buchstabe ' + st.letter + '">' + st.letter + '</div>';
+  const tile = '<div class="sletter' + (st.phase === 'reveal' ? ' still' : '') + '" aria-label="Buchstabe ' + st.letter + '">' + st.letter + '</div>';
   if (st.phase !== 'reveal') {
-    if (!inGame) return tile + slfInfo(st, me) + (me ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '<div class="scats">' + cats.map(c => '<span>' + esc(c) + '</span>').join('') + '</div>');
+    if (!inGame) return '<div class="shead">' + tile + '<div>' + slfInfo(st, me) + '</div></div>' + (me ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '<div class="scats">' + cats.map(c => '<span>' + esc(c) + '</span>').join('') + '</div>');
     const w = slfDraft(st);
-    return tile + '<div id="sInfo">' + slfInfo(st, me) + '</div><div class="box sform" id="sForm" data-q="' + st.step + '">' + cats.map((c, i) => '<label><span>' + esc(c) + '</span><input class="field" data-i="' + i + '" value="' + esc(w[i]) + '" placeholder="' + st.letter + ' …" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>').join('') + '</div>' +
+    return '<div class="shead">' + tile + '<div id="sInfo">' + slfInfo(st, me) + '</div></div><div class="box sform" id="sForm" data-q="' + st.step + '">' + cats.map((c, i) => '<label><span>' + esc(c) + '</span><input class="field" data-i="' + i + '" value="' + esc(w[i]) + '" placeholder="' + st.letter + ' …" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>').join('') + '</div>' +
       '<p class="gprev small" id="sHint" aria-live="polite"></p><div class="actions" id="sBtns"></div>';
   }
   const board = JSON.parse(st.board || '[]'), noes = me ? slfNoes(st, board) : [];
@@ -5703,7 +5731,7 @@ function slfHtml(st, me){
       const sub = listNames(g.ks.map(name)) + (g.bad === 'letter' ? ', falscher Buchstabe' : g.bad === 'no' ? ', gestrichen' : g.no.length ? ', Einspruch ' + g.no.length + ' von ' + g.need : '');
       return '<' + tag + (can ? ' type="button" data-act="no" data-v="' + esc(g.id) + '" aria-pressed="' + on + '"' : '') + ' class="sword' + (g.bad ? ' bad' : '') + (on ? ' on' : '') + '"><span><b>' + esc(g.w) + '</b><small>' + esc(sub) + '</small></span><i>' + g.pts + '</i></' + tag + '>';
     }).join('') || '<p class="muted small">Niemand hatte etwas.</p>') + '</div>').join('') +
-    (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="sready">' + (st.round < st.rounds ? 'Passt, nächste Runde' : 'Passt, zum Endstand') + '</button>') + '</div>' : '') + partyRank(st, me);
+    (inGame ? '<div class="actions stick">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="sready">' + (st.round < st.rounds ? 'Passt, nächste Runde' : 'Passt, zum Endstand') + '</button>') + '</div>' : '') + partyRank(st, me);
 }
 // Eigene Eingaben: überstehen auch ein Neuladen des Handys
 const slfKey = st => seat.code + '|' + seat.key + '|' + st.step + '|' + st.letter;
@@ -6977,7 +7005,6 @@ function boardState(){
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE'), plainPts = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE');
 function boardHtml(st, me){
   const teams = JSON.parse(st.teams || '[]'), marks = JSON.parse(st.att || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '', host = !me && !tv.code;
-  const dot = t => '<i class="tdot" style="background:' + TEAM_COLORS[t.c] + '"></i>';
   const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s);
   if (st.phase === 'over') {
     const best = [...new Set((st.winners || []).map(k => st.pl[k] && st.pl[k].team))].filter(i => i !== undefined), rank = [...live].sort((a, b) => b.s - a.s);
@@ -6986,34 +7013,35 @@ function boardHtml(st, me){
   }
   if (st.phase === 'teams') return teamsHtml(st, me, teams);
   const hot = st.phase === 'pick' ? st.turn : st.phase === 'answer' ? st.by : null;
-  const bar = '<div class="bbar">' + live.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '" style="background:' + TEAM_COLORS[t.c] + '"><span>' + esc(t.n) + '</span><b>' + plainPts(t.s) + '</b></div>').join('') + '</div>';
+  const bar = '<div class="brside bbar"><div class="brteams">' + [...live].sort((a, b) => b.s - a.s).map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '">' + teamPin(t) + '<b>' + esc(t.n) + '</b><span>' + plainPts(t.s) + '</span></div>').join('') + '</div></div>';
   if (st.phase === 'pick') {
     const mine = my === st.turn, can = mine || host, dbl = st.round > 1;
-    return whoHtml('Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : ''), mine && st.solo ? 'Du bist dran' : tn(st.turn), mine ? (st.solo ? 'Wähle ein Feld' : 'Euer Team wählt ein Feld') : 'wählt ein Feld') + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + bar +
-      '<div class="qgrid">' + JSON.parse(st.board).map((c, i) => '<div class="bcat"><h3>' + esc(c.c) + '</h3><div>' + BOARD_VALS.map((v, r) => '<button type="button" data-act="field" data-v="' + i + ',' + r + '"' + (c.d[r] || !can ? ' disabled' : '') + ' class="' + (c.d[r] ? 'gone' : '') + '" aria-label="' + esc(c.c) + ', ' + v * st.round + ' Punkte' + (c.d[r] ? ', weg' : '') + '">' + v * st.round + '</button>').join('') + '</div></div>').join('') + '</div>';
+    return headHtml(mine ? (st.solo ? 'Du bist dran' : 'Ihr seid dran') : tn(st.turn) + ' ist dran', 'Board ' + st.round + ' von ' + st.rounds + (dbl ? ', doppelte Punkte' : '') + (mine ? (st.solo ? '. Wähle ein Feld.' : '. Wählt ein Feld.') : ''), { pin:teamPin(teams[st.turn]) }) + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') +
+      '<div class="qgrid">' + JSON.parse(st.board).map((c, i) => '<div class="bcat"><h3>' + esc(c.c) + '</h3><div>' + BOARD_VALS.map((v, r) => '<button type="button" data-act="field" data-v="' + i + ',' + r + '"' + (c.d[r] || !can ? ' disabled' : '') + ' class="' + (c.d[r] ? 'gone' : '') + '" aria-label="' + esc(c.c) + ', ' + v * st.round + ' Punkte' + (c.d[r] ? ', weg' : '') + '">' + v * st.round + '</button>').join('') + '</div></div>').join('') + '</div>' + bar;
   }
-  const card = '<div class="bcard"><div><span>' + esc(st.q.cat) + '</span><span>' + st.q.pts + '</span></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' && !tv.code ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<p>Lösung<b>' + esc(st.sol) + '</b></p>' : host && st.mod && I ? '<p>Lösung, nur für dich<b>' + esc(I.q.a.join(', ')) + '</b></p>' : '') + '</div>';
-  const clock = st.left ? '<p class="status">Noch <span class="bleft"></span> Sekunden</p>' : '';
-  const tries = marks.length ? '<div class="box done">' + marks.map((m, i) => {
-    const boss = !tv.code && !!I, can = st.phase === 'result' && (boss || (me && !st.mod && my !== m.t)), on = me && !boss && boardFlips(st).includes(i), tag = can ? 'button' : 'div';
+  const card = '<div class="bcard"><div class="brtop"><span>' + esc(st.q.cat) + '</span><small>' + st.q.pts + ' Punkte</small></div>' + boardPicHtml(st.q.pic) + (st.q.snd && st.phase !== 'result' ? '<div class="bnote" aria-hidden="true">♫</div>' : '') + '<h2>' + esc(st.q.text) + '</h2>' + (st.q.snd && st.phase !== 'result' && !tv.code ? '<button type="button" class="bagain" data-act="again">Nochmal abspielen</button>' : '') + (st.phase === 'result' ? '<div class="brsol"><span>Lösung</span><b>' + esc(st.sol) + '</b></div>' : host && st.mod && I ? '<div class="brsol"><span>Lösung, nur für dich</span><b>' + esc(I.q.a.join(', ')) + '</b></div>' : '') + '</div>';
+  const tries = marks.length ? '<div class="box brtries">' + marks.map((m, i) => {
+    const boss = !tv.code && !!I, res = st.phase === 'result', obj = res && !boss && me && !st.mod && my !== m.t;
     const sub = (m.void ? 'zählt nicht mehr' : m.ok ? 'richtig' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
-    return '<' + tag + (can ? ' type="button" data-act="flip" data-v="' + i + '" aria-pressed="' + !!on + '"' : '') + ' class="sword' + (on ? ' on' : '') + '"><span><b>' + dot(teams[m.t]) + esc(tn(m.t) + (m.w ? ': ' + m.w : '')) + '</b><small>' + esc(sub) + '</small></span><i class="' + (m.pts > 0 ? 'ok' : m.pts < 0 ? 'bad' : '') + '">' + signed(m.pts) + '</i></' + tag + '>';
+    return tryHtml(m.ok && !m.void, m.w || tn(m.t), (m.w ? tn(m.t) + ', ' : '') + sub, res && boss ? flipBtn('flip', i, m.ok) : obj ? objBtn(i, boardFlips(st).includes(i)) : '', m.pts);
   }).join('') + '</div>' : '';
-    if (st.phase === 'answer') {
+  if (st.phase === 'answer') {
     const mine = my === st.by, half = marks.length ? st.q.pts / 2 : st.q.pts;
-    const line = whoHtml(marks.length ? 'Gebuzzert' : 'Antwort', mine && st.solo ? 'Du bist dran' : tn(st.by), 'Richtig ' + signed(half) + ', falsch ' + signed(-st.q.pts / 2));
+    const line = headHtml(mine ? (st.solo ? 'Du bist dran' : 'Ihr seid dran') : tn(st.by) + (marks.length ? ' hat gebuzzert' : ' ist dran'), 'Richtig ' + signed(half) + ', falsch ' + signed(-st.q.pts / 2), { pin:teamPin(teams[st.by]), left:st.left });
     const cap = teams[st.by].cap, lead = st.solo || cap === me, capName = cap && st.pl[cap] ? st.pl[cap].name : '';
-    return card + line + (mine && !lead ? capWait(capName, st.mod ? 'sagt eure Antwort laut. Das Haupthandy wertet.' : 'antwortet für euer Team. Sprecht euch ab.')
+    return line + card + (mine && !lead ? capWait(capName, st.mod ? 'sagt eure Antwort laut. Das Haupthandy wertet.' : 'antwortet für euer Team. Sprecht euch ab.')
       : mine && !st.mod ? answerForm(st, st.solo ? 'Deine Antwort' : 'Eure Antwort')
-      : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. Das Haupthandy wertet.</div>' : '') + clock + tries + bar;
+      : mine ? '<div class="result info">' + (st.solo ? 'Sag deine' : 'Sagt eure') + ' Antwort laut. Das Haupthandy wertet.</div>' : '') + tries + bar;
   }
   if (st.phase === 'buzz') {
     const can = my !== null && !marks.some(m => m.t === my), passed = me && st.pl[me] && st.pl[me].pass;
-    return card + (can && !passed ? '<button type="button" class="buzzer" data-act="buzz">Buzzer</button><p class="status">Richtig ' + signed(st.q.pts / 2) + ', falsch ' + signed(-st.q.pts / 2) + '</p><div class="actions"><button type="button" class="btn secondary" data-act="pass">Ich passe</button></div>'
-      : whoHtml('Falsch', 'Wer buzzert?', me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.')) + clock + tries + bar;
+    const open = can && !passed, worth = 'Richtig ' + signed(st.q.pts / 2) + ', falsch ' + signed(-st.q.pts / 2);
+    return headHtml('Wer buzzert?', open ? worth : me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.', { left:st.left }) + card +
+      (open ? '<button type="button" class="buzzer" data-act="buzz">Buzzer</button><div class="actions"><button type="button" class="btn secondary" data-act="pass">Ich passe</button></div>' : '') + tries + bar;
   }
   const go = my !== null && my === st.next;
-  return card + tries + '<p class="muted small" style="text-align:center;margin:.6rem 0 0">' + (!tv.code && I ? 'Falsch gewertet? Tippe auf die Antwort, um sie zu ändern.' : !me || st.mod ? '' : 'Falsch gewertet? Tippe auf die Antwort der anderen.') + '</p>' +
+  const won = marks.find(m => m.ok && !m.void), du = won && st.solo && my === won.t;
+  return headHtml(won ? 'Richtig!' : 'Niemand hatte es', won ? (du ? 'Du bekommst ' : tn(won.t) + ' bekommt ') + won.pts + ' Punkte' : 'Die Lösung steht in der Karte.', { cls:won ? 'good' : '', pin:won ? teamPin(teams[won.t]) : '' }) + card + tries +
     (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(st.next)) + ' macht weiter …</p>' : '') + bar;
 }
 function boardFlips(st){
@@ -7129,9 +7157,9 @@ function teamsHtml(st, me, teams){
   const my = me && st.pl[me] ? st.pl[me].team : null, boss = !tv.code && !!I, on = Object.entries(st.pl).filter(([, p]) => p.on), none = Object.entries(st.pl).filter(([, p]) => p.on && p.team == null);
   const lead = k => (teams.some(t => t.cap === k) ? '<small>Teamleiter</small>' : '');
   const who = ([k, p]) => boss ? '<button type="button" class="tchip" data-act="who" data-v="' + esc(k) + '" aria-label="' + esc(p.name) + ' zuordnen">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</button>' : '<span class="tchip">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</span>';
-  return whoHtml(GAME_NAMES[st.game], 'Teams bilden', me ? (my == null ? 'Gründe ein Team oder tritt einem bei.' : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : 'Gründet Teams am eigenen Handy.') +
+  return headHtml('Teams bilden', me ? (my == null ? 'Gründe ein Team oder tritt einem bei.' : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : 'Gründet Teams am eigenen Handy.') +
     teams.map((t, i) => { const m = Object.entries(st.pl).filter(([, p]) => p.team === i), mine = my === i;
-      return '<section class="bteam" style="background:' + TEAM_COLORS[t.c] + '"><div class="thead"><b>' + esc(t.n) + '</b>' + (mine || boss ? '<button type="button" class="tbtn" data-act="tedit" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' bearbeiten">' + (boss ? 'Bearbeiten' : 'Umbenennen') + '</button>' : '') + (me && !mine ? '<button type="button" class="tbtn join" data-act="team" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' beitreten">Beitreten</button>' : '') + '</div>' +
+      return '<section class="bteam"><div class="thead">' + teamPin(t) + '<b>' + esc(t.n) + '</b>' + (mine || boss ? '<button type="button" class="tbtn" data-act="tedit" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' bearbeiten">' + (boss ? 'Bearbeiten' : 'Umbenennen') + '</button>' : '') + (me && !mine ? '<button type="button" class="tbtn join" data-act="team" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' beitreten">Beitreten</button>' : '') + '</div>' +
         '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + ((mine || boss) && m.length > 1 ? '<button type="button" class="tchip" data-act="tcap" data-v="' + esc(t.id) + '" aria-label="Teamleiter von ' + esc(t.n) + ' wählen">Teamleiter ändern</button>' : '') + '</div></section>'; }).join('') +
     (none.length ? '<div class="box tnone"><b>Noch ohne Team</b><div class="tchips">' + none.map(who).join('') + '</div></div>' : '') +
     (tv.code ? '' : '<div class="actions">' + (teams.length < TEAM_MAX ? '<button type="button" class="btn secondary" data-act="tnew">' + (me ? 'Eigenes Team gründen' : 'Team hinzufügen') + '</button>' : '') +
@@ -8374,11 +8402,10 @@ function brandHtml(st, me){
   }
   if (st.phase === 'teams') return teamsHtml(st, me, teams);
   const hot = st.phase === 'card' ? st.turn : st.phase === 'answer' ? st.by : plan ? plan.h : null;
-  const pin = t => '<i class="brpin" style="background:' + TEAM_COLORS[t.c] + '" aria-hidden="true">' + esc(brandInit(t)) + '</i>';
-  const bar = '<div class="brteams">' + rank.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '">' + pin(t) + '<b>' + esc(t.n) + '</b><span>' + brandWhere(t.s) + '</span></div>').join('') + '</div>';
+  const bar = '<div class="brteams">' + rank.map(t => '<div class="' + (t.i === hot ? 'hot' : '') + '">' + teamPin(t) + '<b>' + esc(t.n) + '</b><span>' + brandWhere(t.s) + '</span></div>').join('') + '</div>';
   const board = (aim, moved) => '<div class="brside">' + brandBoard(live, aim, moved) + bar + '</div>';
   // Eine Zeile sagt immer, wer dran ist und worum es geht, rechts läuft die Zeit
-  const head = (t, title, sub, cls) => '<div class="brturn' + (cls ? ' ' + cls : '') + '">' + (t ? pin(t) : '<i class="brpin none" aria-hidden="true">✗</i>') + '<div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' + (st.left ? '<em class="bleft" aria-label="Sekunden übrig"></em>' : '') + '</div>';
+  const head = (t, title, sub, cls) => headHtml(title, sub, { cls, left:st.left, pin:t ? teamPin(t) : '<i class="brpin none" aria-hidden="true">✗</i>' });
   const back = boss && brandCanBack() ? '<button type="button" class="nav sm brback" data-act="back">Letzte Wertung ändern</button>' : '';
   const you = (i, solo, team) => (my !== null && my === i ? (st.solo ? solo : team) : tn(i));
   if (st.phase === 'card') return '<div class="brgrid"><div>' + head(teams[st.turn], you(st.turn, 'Du bist dran', 'Ihr seid dran'), 'Karte ' + st.round + ': vier Fragen, von leicht bis schwer') +
@@ -8391,8 +8418,7 @@ function brandHtml(st, me){
   const tries = marks.length > (tv.code && res && marks[0].hit ? 1 : 0) ? '<div class="box brtries">' + marks.map((m, i) => {
     const fix = boss || qm, obj = !fix && res && me && !st.mod && my !== m.t, on = obj && boardFlips(st).includes(i);
     const sub = (m.ok ? m.hit || !res ? 'richtig' : 'richtig, zählt aber nicht mehr' : m.w || st.mod ? 'falsch' : 'keine Antwort') + (m.no && m.no < m.need ? ', Einspruch ' + m.no + ' von ' + m.need : m.no ? ', per Einspruch' : '');
-    const b = fix ? '<button type="button" class="nav sm" data-act="' + (boss ? 'flip' : 'fix') + '" data-v="' + i + '">' + (m.ok ? 'Doch falsch' : 'Doch richtig') + '</button>' : obj ? '<button type="button" class="nav sm' + (on ? ' on' : '') + '" data-act="flip" data-v="' + i + '" aria-pressed="' + on + '">' + (on ? 'Einspruch ✓' : 'Einspruch') + '</button>' : '';
-    return '<div class="brtry"><i class="mk ' + (m.hit ? 'ok' : 'bad') + '" aria-hidden="true">' + (m.hit ? '✓' : '✗') + '</i><span><b>' + esc(m.w || tn(m.t)) + '</b><small>' + esc((m.w ? tn(m.t) + ', ' : '') + sub) + '</small></span>' + b + '</div>';
+    return tryHtml(m.hit, m.w || tn(m.t), (m.w ? tn(m.t) + ', ' : '') + sub, fix ? flipBtn(boss ? 'flip' : 'fix', i, m.ok) : obj ? objBtn(i, on) : '');
   }).join('') + '</div>' : '';
   if (!res) {
     const mine = my === st.by, zone = teams[st.by].s >= BRAND_GOAL, aim = brandMove(teams[st.by].s, st.qi), name = st.qm && st.pl[st.qm] ? st.pl[st.qm].name : '', cap = teams[st.by].cap, lead = st.solo || cap === me;
@@ -13054,7 +13080,7 @@ function wire(){
 .row2 .dn{min-width:0;overflow-wrap:anywhere}
 .row2 .dn small{display:block;font-size:.875rem}
 .who .wn{font-weight:700;letter-spacing:-.025em}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#pplay.placing #pMini,#pplay.placing #pActions,.dock:not(:empty),.gobar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#pplay.placing #pMini,#pplay.placing #pActions,.dock:not(:empty),.gobar,.actions.stick,.shead:has(.sstop){background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Bingo: Schallplatte, Ring und Etikett in der Farbe der Runde */
 
 .disc.tint{--accent:var(--tint)}
