@@ -141,6 +141,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard .record i::after{content:"";width:15%;height:15%;border-radius:50%;background:#15081b}
 .gcard.glie{background:linear-gradient(160deg,#5FA834,#2F6E1C 55%,#143A0E)}
 .gcard.glie .gfoot{background:rgba(9,36,6,.82)}
+.gcard.gdumb{background:linear-gradient(160deg,#E0559B,#9C1F63 55%,#4E0A31)}
+.gcard.gdumb .gfoot{background:rgba(52,4,31,.8)}
 .gcard.gimp{background:linear-gradient(160deg,#6B57F5,#3A24A8 55%,#1D1060)}
 .gcard.gimp .gfoot{background:rgba(20,10,66,.8)}
 .gcard.ggue{background:linear-gradient(160deg,#0E9C8A,#0A5F5C 55%,#063A3C)}
@@ -503,6 +505,15 @@ html:not(.tv) .sres+.sres{margin-top:0;border-top:1px solid var(--line);border-t
 
 
 
+/* Der Dümmste fliegt */
+.hearts{color:color-mix(in srgb,var(--muted) 45%,transparent);letter-spacing:.12em;white-space:nowrap}
+.hearts i{font-style:normal;color:var(--bad)}
+.hearts[aria-label=ausgeschieden]{color:var(--muted);letter-spacing:0}
+.dans{padding:.3rem 1rem}
+.dans h2{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .3rem;font-size:1.0625rem}
+#tvBody>.iplay:has(.dgrid){max-width:none}
+#tvBody .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(24rem,1fr));gap:0 1rem}
+.rrow .dnote{color:var(--muted);font-size:.9375rem;font-weight:500}
 /* Werwölfe: Nachts ist das ganze Handy dunkel, damit es im Raum niemanden verrät */
 html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:rgba(140,150,200,.2);--fill:rgba(140,150,200,.24);--text:#E6E9FA;--muted:#A3AACB;--line:#2A3050;--bar:rgba(5,7,15,.8);--accent:#B9C2FF;--accent-fill:#4A55B8;--ok:#5BD68A;--bad:#FF857E;color-scheme:dark}
 .wnight{padding:1.6rem 1.1rem;border-radius:26px;background:linear-gradient(170deg,#171D3D,#0B0F22);text-align:center}
@@ -4463,7 +4474,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz', wolf:'Werwölfe' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4782,7 +4793,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4865,7 +4876,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -5019,7 +5030,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
+const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -8468,6 +8479,485 @@ function brandClick(act, v, st, b){
   send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
   return true;
 }
+/* ---------- Der Dümmste fliegt ----------
+   Reihum bekommt jeder eigene Wissensfragen. Danach stimmt die Runde ab, wer am dümmsten geantwortet hat, und der verliert ein Leben.
+   Die letzten zwei spielen ein Finale ohne Abstimmung: Dort kostet jede falsche Antwort ein Leben.
+   Eine Zeile je Frage: Frage|Antwort;weitere Schreibweisen. */
+const DUMB_QS = {
+  'Grundschulwissen':`Wie viele Minuten hat eine Stunde?|60;sechzig
+Welcher Monat kommt nach Juli?|August
+Wie viele Ecken hat ein Dreieck?|3;drei
+Welche Farbe entsteht, wenn man Blau und Gelb mischt?|Grün
+Wie viele Tage hat der Februar in einem Schaltjahr?|29;neunundzwanzig
+Wie viel ist 7 mal 8?|56;sechsundfünfzig
+Wie heißt das Gegenteil von „minus“?|Plus
+Wie viele Buchstaben hat das Alphabet, ohne Umlaute und ß?|26;sechsundzwanzig
+Wie viele Sekunden hat eine Minute?|60;sechzig
+Wie viel ist die Hälfte von 90?|45;fünfundvierzig
+Wie viele Zentimeter hat ein Meter?|100;hundert;einhundert
+Wie viele Gramm hat ein Kilogramm?|1000;1.000;tausend;eintausend
+Wie viele Jahre hat ein Jahrhundert?|100;hundert;einhundert
+Welche Farbe entsteht, wenn man Rot und Blau mischt?|Lila;Violett
+Wie viel ist 12 mal 12?|144;hundertvierundvierzig
+Wie viele Seiten hat ein Sechseck?|6;sechs
+Wie heißt die Mehrzahl von „Kaktus“?|Kakteen;Kaktusse
+Welche Jahreszeit kommt nach dem Herbst?|Winter
+Wie viel ist ein Viertel von 100?|25;fünfundzwanzig
+Wie viele Stunden hat ein Tag?|24;vierundzwanzig
+Wie viel ist 100 minus 37?|63;dreiundsechzig
+Welcher Wochentag kommt vor Donnerstag?|Mittwoch
+Welche römische Zahl steht für 10?|X
+Wie viele Monate haben 31 Tage?|7;sieben`,
+  'Fangfragen':`Wie viele Monate haben mindestens 28 Tage?|12;zwölf;alle
+Was ist schwerer: ein Kilo Federn oder ein Kilo Eisen?|Beides gleich;Gleich;Gleich schwer;Beide gleich;Beide gleich schwer;Keins;Keines
+Du überholst beim Rennen den Zweiten. Auf welchem Platz bist du jetzt?|Zweiter;2;zwei;Platz 2;Zweite;Platz zwei;Auf dem zweiten;Zweiten
+Wie viele Tiere von jeder Art nahm Mose mit auf die Arche?|Keine;Keins;0;null;kein einziges;Das war Noah;Noah
+Welche Farbe hat die Blackbox im Flugzeug?|Orange
+Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele hat er noch?|9;neun
+Welche Farbe hat die Milch einer schwarzen Kuh?|Weiß
+Wie oft kann man 5 von 25 abziehen, bevor es keine 25 mehr sind?|Einmal;1;eins;ein Mal;1 mal
+Toms Mutter hat drei Kinder: Tick, Trick und wie heißt das dritte?|Tom
+Wie viele Geburtstage hat ein Mensch, streng genommen?|Einen;1;eins;ein;einer
+Was wiegt mehr: ein Liter Wasser oder ein Liter Speiseöl?|Wasser;Ein Liter Wasser;Das Wasser
+Zwei Väter und zwei Söhne teilen sich drei Brote, jeder bekommt ein ganzes. Wie viele Personen sind es?|3;drei
+Was gehört dir, wird aber von anderen viel öfter benutzt?|Dein Name;Mein Name;Name;Der Name
+Was wird beim Trocknen immer nasser?|Handtuch;Ein Handtuch
+Was ist 30 geteilt durch ein halb?|60;sechzig
+Wie viele Eier kann man auf nüchternen Magen essen?|Eins;1;ein;ein einziges
+Was hat Zähne, kann aber nicht beißen?|Kamm;Säge;Zahnrad;Reißverschluss;Gabel
+Wie heißt das Meerestier mit acht Armen, dessen Name auf Griechisch „Achtfüßer“ bedeutet?|Oktopus;Krake;Octopus
+Welches Wort wird immer falsch geschrieben?|falsch
+Womit endet alles?|s;Mit s;Buchstabe s;Mit dem Buchstaben s;dem s
+Welcher Vogel legt keine Eier: Pinguin, Strauß oder Hahn?|Hahn;Der Hahn
+In welchem Meer gibt es keine Fische: Totes Meer oder Rotes Meer?|Totes Meer;Tote Meer`,
+  'Geografie':`Wie heißt die Hauptstadt von Deutschland?|Berlin
+Wie viele Bundesländer hat Deutschland?|16;sechzehn
+Wie heißt die Hauptstadt von Italien?|Rom
+Auf welchem Kontinent liegt Brasilien?|Südamerika;Amerika
+Wie heißt die Hauptstadt von Österreich?|Wien
+Welches Nachbarland Deutschlands liegt im Norden?|Dänemark
+In welchem Land steht der Eiffelturm?|Frankreich
+Wie heißt die Landeshauptstadt von Bayern?|München
+In welchem Land liegt die Stadt Barcelona?|Spanien
+Auf welchem Kontinent liegt China?|Asien
+Zu welchem Land gehört die Insel Mallorca?|Spanien
+Wie heißt die Hauptstadt der Schweiz?|Bern
+Welche Himmelsrichtung liegt gegenüber von Osten?|Westen;West
+In welcher Himmelsrichtung geht die Sonne auf?|Osten;Ost;Im Osten
+In welchem Land liegt die Stadt Istanbul?|Türkei
+Wie heißt die Hauptstadt der USA?|Washington;Washington D.C.;Washington DC
+Welcher Ozean liegt zwischen Europa und Amerika?|Atlantik;Atlantischer Ozean
+Wie heißt die Hauptstadt der Niederlande?|Amsterdam
+Wie heißt die Landeshauptstadt von Nordrhein-Westfalen?|Düsseldorf
+In welchem Land liegt die Stadt Prag?|Tschechien;Tschechische Republik
+Wie heißt die Hauptstadt von Polen?|Warschau
+Welches ist das kleinste Land der Welt?|Vatikanstadt;Vatikan;Der Vatikan
+Wie heißt die Landeshauptstadt von Hessen?|Wiesbaden
+Wie heißt die Hauptstadt der Türkei?|Ankara
+Wie heißt die Hauptstadt von Kanada?|Ottawa`,
+  'Tiere':`Wie heißt das Junge vom Huhn?|Küken
+Wie viele Beine hat eine Spinne?|8;acht
+Wie viele Beine hat eine Ameise?|6;sechs
+Welches Tier gibt Wolle und macht „Mäh“?|Schaf
+Wie heißt das männliche Schwein?|Eber
+Welches ist das größte Tier der Welt?|Blauwal
+Welches Tier hat einen Rüssel und große Ohren?|Elefant
+Wie nennt man ein junges Pferd?|Fohlen
+Welche Farbe hat ein Flamingo?|Rosa;Pink
+Was fressen Pandas fast nur?|Bambus
+Welches Tier baut Dämme in Flüssen?|Biber
+Welches Insekt macht Honig?|Biene;Honigbiene;Bienen
+Wie heißt das weibliche Rind, das Milch gibt?|Kuh
+Welches Tier trägt sein Junges in einem Beutel und hüpft durch Australien?|Känguru
+Welcher Vogel kann seinen Kopf fast ganz nach hinten drehen?|Eule;Uhu;Kauz
+Wie heißt das Junge vom Schaf?|Lamm
+Ist der Wal ein Fisch oder ein Säugetier?|Säugetier;Ein Säugetier
+Welches Tier ist auf dem deutschen Wappen zu sehen?|Adler;Bundesadler
+Wie heißt das männliche Huhn?|Hahn
+Welches ist das schnellste Landtier?|Gepard
+Wie heißt das weibliche Tier beim Hirsch?|Hirschkuh;Kuh;Tier
+In welchem Körperteil speichert das Kamel sein Fett?|Höcker;Im Höcker
+Was wird aus einer Kaulquappe?|Frosch;Kröte;Ein Frosch
+Welches Tier hat schwarze und weiße Streifen und sieht aus wie ein Pferd?|Zebra`,
+  'Essen und Trinken':`Aus welchem Gemüse macht man Pommes?|Kartoffel;Kartoffeln
+Aus welcher Frucht macht man Wein?|Trauben;Weintrauben;Traube;Weintraube
+Welche Farbe hat eine reife Banane?|Gelb
+Aus welchem Land kommt die Pizza?|Italien
+Aus welchem Gemüse macht man Sauerkraut?|Weißkohl;Kohl;Weißkraut;Kraut
+Was ist die Hauptzutat von Guacamole?|Avocado;Avocados
+Aus welchem Land kommt Sushi?|Japan
+Welches Getreide steckt in Popcorn?|Mais
+Womit süßt man einen Kuchen normalerweise?|Zucker
+Aus welcher Bohne macht man Schokolade?|Kakaobohne;Kakao
+Wie heißt eine getrocknete Weintraube?|Rosine;Rosinen;Sultanine
+Wie heißt eine getrocknete Pflaume?|Backpflaume;Dörrpflaume;Trockenpflaume
+Woraus wird Butter gemacht?|Milch;Sahne;Rahm;Kuhmilch
+Aus welchem Land kommt der Gouda?|Niederlande;Holland
+Aus welchem Land kommen Tacos?|Mexiko
+Welches Gewürz ist das teuerste der Welt?|Safran
+Wie viele Eier sind ein Dutzend?|12;zwölf
+Welches Milchprodukt ist auf Käsespätzle?|Käse
+Aus welchen Früchten macht man Olivenöl?|Oliven;Olive
+Wächst die Erdnuss über oder unter der Erde?|Unter;Unter der Erde;Darunter
+Welcher Alkohol gehört in einen Mojito?|Rum;Weißer Rum
+Aus welchem Land kommt Feta?|Griechenland
+Welche Farbe hat das Innere einer Kiwi meistens?|Grün
+Wie heißt die Kartoffel auf Österreichisch?|Erdapfel`,
+  'Alltag':`Welche Farbe zeigt die Ampel, wenn man stehen bleiben muss?|Rot
+Welche Notrufnummer hat die Polizei in Deutschland?|110
+Unter welcher Nummer ruft man in Deutschland die Feuerwehr?|112
+Wie viele Karten hat ein Skatspiel?|32;zweiunddreißig
+Welche Farbe hat in Deutschland die Tonne für Altpapier meistens?|Blau
+Wie viele Cent hat ein Euro?|100;hundert;einhundert
+Welcher ist der größte Euro-Schein, der heute noch gedruckt wird?|200;200 Euro;Zweihundert
+Ab wie viel Jahren darf man in Deutschland den Bundestag wählen?|18;achtzehn;ab 18
+Wie viele Augen hat ein Würfel insgesamt?|21;einundzwanzig
+Wie viele Räder hat ein Dreirad?|3;drei
+In welche Tonne gehören Bananenschalen?|Biotonne;Biomüll;Bio;Braune Tonne;Biomülltonne
+Bei wie viel Grad kocht Wasser?|100;hundert;100 Grad
+Bei wie viel Grad gefriert Wasser?|0;null;0 Grad
+Wie viele Stundenkilometer darf man in Deutschland innerorts normalerweise fahren?|50;fünfzig
+Auf welcher Straßenseite fährt man in England?|Links;Auf der linken Seite;Linke Seite;linken
+Am wie vielten Dezember ist Heiligabend?|24;24.;vierundzwanzigsten;24. Dezember
+In welchem Monat ist Silvester?|Dezember
+Wie viele Kerzen hat ein Adventskranz?|4;vier
+Welche Farbe haben die Taxis in Deutschland meistens?|Beige;Hellelfenbein;Elfenbein
+Wofür steht die Abkürzung „z. B.“?|Zum Beispiel
+Wofür steht die Abkürzung „WG“?|Wohngemeinschaft
+Wofür steht die Abkürzung „PLZ“?|Postleitzahl
+Wie viele Ziffern hat eine deutsche Postleitzahl?|5;fünf
+Wie viele weiße Tasten hat ein normales Klavier: 52 oder 88?|52;zweiundfünfzig`,
+  'Natur und Technik':`Um welchen Himmelskörper kreist die Erde?|Sonne;Die Sonne
+Welcher Himmelskörper kreist um die Erde?|Mond;Der Mond
+Was braucht ein Feuer aus der Luft zum Brennen?|Sauerstoff
+Welche Form hat die Erde: Kugel oder Scheibe?|Kugel;Eine Kugel;rund
+Woraus besteht Eis?|Wasser;Gefrorenes Wasser;Gefrorenem Wasser
+Welcher Planet ist der Sonne am nächsten?|Merkur
+Welcher Planet ist für seine Ringe bekannt?|Saturn
+Wie heißt der Planet, auf dem wir leben?|Erde;Die Erde
+Welches Gas atmen Menschen vermehrt aus?|Kohlendioxid;CO2;Kohlenstoffdioxid
+Was zeigt ein Kompass an?|Norden;Himmelsrichtung;Himmelsrichtungen;Die Himmelsrichtung;Nord
+Womit misst man die Temperatur?|Thermometer
+Aus wie vielen Farben besteht ein Regenbogen laut der üblichen Zählung?|7;sieben
+Was ist schneller: Licht oder Schall?|Licht;Das Licht
+Wie heißt das Metall, das bei Zimmertemperatur flüssig ist?|Quecksilber
+Welches Metall zieht ein Magnet an: Gold oder Eisen?|Eisen
+Wie heißt der Teil der Pflanze, der in der Erde steckt?|Wurzel;Wurzeln
+An welchem Baum wachsen Eicheln?|Eiche;An der Eiche
+Welcher Nadelbaum wirft im Winter seine Nadeln ab?|Lärche
+Welches chemische Zeichen hat Sauerstoff?|O;O2
+Wofür steht das „W“ in „WWW“?|World;Wide;Web;World Wide Web;Welt
+Wie viele Nullen hat eine Million?|6;sechs
+Wie viele Nullen hat eine Milliarde?|9;neun
+Welche Taste löscht am Computer das Zeichen links vom Cursor?|Rücktaste;Backspace;Rückschritttaste;Löschtaste
+Was misst man mit einem Barometer?|Luftdruck;Den Luftdruck`,
+  'Geschichte und Politik':`Welche Stadt war durch eine Mauer in Ost und West geteilt?|Berlin
+In welchem Jahr endete der Zweite Weltkrieg?|1945
+Welches Volk baute die Pyramiden von Gizeh?|Ägypter;Die Ägypter;Alte Ägypter
+Wie heißt das deutsche Parlament?|Bundestag;Deutscher Bundestag
+Welche Farbe steht auf der deutschen Flagge ganz unten?|Gold;Gelb
+Welche Farbe steht auf der deutschen Flagge ganz oben?|Schwarz
+In welchem Jahr begann der Erste Weltkrieg?|1914
+Wer war der erste Bundeskanzler der Bundesrepublik?|Konrad Adenauer;Adenauer
+Aus welchem Land kam Napoleon als Kaiser?|Frankreich
+Wer war von 2005 bis 2021 Bundeskanzlerin?|Angela Merkel;Merkel
+An welchem Tag feiert man die Deutsche Einheit?|3. Oktober;Dritter Oktober;3 Oktober;3.10.;Am dritten Oktober
+Wofür steht „DDR“?|Deutsche Demokratische Republik
+Wer war der erste Präsident der USA?|George Washington;Washington
+Wie viele Jahre dauerte der Dreißigjährige Krieg?|30;dreißig
+Wie hieß das Schiff, das 1912 einen Eisberg rammte?|Titanic
+Wie heißt das Gebäude, in dem der US-Präsident wohnt?|Weißes Haus;Das Weiße Haus;White House;Weiße Haus
+Wie heißt das Gebäude, in dem der Bundestag tagt?|Reichstag;Reichstagsgebäude
+In welcher Stadt lebten die Gladiatoren im Kolosseum?|Rom
+Welche Währung gab es in Deutschland vor dem Euro?|D-Mark;Deutsche Mark;Mark;DM
+Wie hieß der letzte deutsche Kaiser mit Vornamen?|Wilhelm;Wilhelm II.;Wilhelm der Zweite
+Welcher Seefahrer kam 1492 in Amerika an?|Kolumbus;Christoph Kolumbus;Columbus;Christopher Columbus
+Welche Königin von Ägypten war mit Cäsar zusammen?|Kleopatra;Cleopatra
+Wer erfand den Buchdruck mit beweglichen Lettern in Europa?|Johannes Gutenberg;Gutenberg
+Wie heißt die Verfassung von Deutschland?|Grundgesetz;Das Grundgesetz`,
+  'Film, Musik und Promis':`Welches Tier ist Micky Maus?|Maus;Eine Maus
+Wie heißt der Zauberschüler mit der Blitznarbe?|Harry Potter;Harry
+Welche Farbe haben die Schlümpfe?|Blau
+Wie heißt der beste Freund von SpongeBob?|Patrick;Patrick Star
+Welche Band sang „We Will Rock You“?|Queen
+Wie heißt der grüne Oger, der im Sumpf wohnt?|Shrek
+Wie heißt der Clownfisch, der gesucht wird?|Nemo
+Wer sang „Atemlos durch die Nacht“?|Helene Fischer
+Welcher Geheimagent hat die Nummer 007?|James Bond;Bond
+Wie viele Zwerge leben bei Schneewittchen?|7;sieben
+Welche Prinzessin verliert auf dem Ball einen Schuh?|Aschenputtel;Cinderella;Aschenbrödel
+Wer frisst Rotkäppchens Großmutter?|Der Wolf;Wolf;Der böse Wolf
+Wie heißen die zwei Kinder, die ein Lebkuchenhaus finden?|Hänsel und Gretel
+Wie heißt der Freund von Asterix, der Hinkelsteine trägt?|Obelix
+Wie heißt der Schneemann aus „Die Eiskönigin“?|Olaf
+In welcher Stadt wohnt Batman?|Gotham City;Gotham
+Welche Farbe hat das Krümelmonster?|Blau
+Was isst das Krümelmonster am liebsten?|Kekse;Keks;Cookies
+Wie heißt Homer Simpsons Sohn?|Bart;Bart Simpson
+Aus welcher Stadt kamen die Beatles?|Liverpool
+Wie viele Saiten hat eine normale Gitarre?|6;sechs
+Wie viele Musiker hat ein Quartett?|4;vier
+Wie heißt der Hund von Tim aus „Tim und Struppi“?|Struppi
+Welcher Pirat wird von Johnny Depp gespielt?|Jack Sparrow;Captain Jack Sparrow;Käptn Jack Sparrow;Sparrow`,
+  'Sport':`Wie viele Spieler einer Mannschaft stehen beim Fußball auf dem Feld?|11;elf
+Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?|90;neunzig
+In welcher Sportart gibt es einen Aufschlag und Spielsätze mit Filzball?|Tennis
+Welche Karte zeigt der Schiedsrichter beim Platzverweis?|Rot;Rote Karte;Rote
+Wie viele Ringe hat das olympische Zeichen?|5;fünf
+Aus wie vielen Kilometern besteht ein Marathon, abgerundet?|42;zweiundvierzig
+Wie viele Punkte gibt es im Fußball für einen Sieg?|3;drei
+Alle wie viele Jahre gibt es Olympische Sommerspiele?|4;vier;Alle vier;Alle 4 Jahre
+Welche Medaille gibt es für den zweiten Platz?|Silber;Silbermedaille
+Wie viele Kegel gibt es beim Kegeln?|9;neun
+Wie viele Pins stehen beim Bowling?|10;zehn
+Welches Land gewann die Fußball-WM 2014?|Deutschland
+Wie viele Felder hat ein Schachbrett?|64;vierundsechzig
+Welche Figur darf im Schach nicht geschlagen werden?|König;Der König
+In welchem Land wurde Judo erfunden?|Japan
+Wie viele Spieler einer Mannschaft stehen beim Volleyball auf dem Feld?|6;sechs
+In welcher Sportart wurde Michael Schumacher Weltmeister?|Formel 1;Formel eins;Autorennen;Motorsport;Rennfahren
+In welcher Sportart wurde Steffi Graf weltberühmt?|Tennis
+In welcher Stadt spielt der FC Bayern?|München
+Welche Farbe hat das Trikot des Führenden bei der Tour de France?|Gelb
+Welche Farbe hat die Mitte einer Dartscheibe?|Rot
+Wie heißt der Bereich, in dem ein Torwart den Ball in die Hand nehmen darf?|Strafraum;Sechzehner;Sechzehnmeterraum
+Wie viele Spieler einer Mannschaft stehen beim Basketball auf dem Feld?|5;fünf
+Womit spielt man Eishockey: Ball oder Puck?|Puck`
+};
+const DUMB_CATS = Object.keys(DUMB_QS), DUMB_MIN = 3;
+const dumbList = cat => DUMB_QS[cat].split('\n').map(l => { const [q, a] = l.split('|'); return { cat, q, a:splitAnswers(a) }; });
+const dumbLive = () => I.order.filter(k => I.pl[k].lives > 0), dumbMod = () => I.judge === 'mod' && !selfActive();
+// Ausgeschiedene stimmen auf Wunsch weiter mit ab
+const dumbVoters = () => I.ghost ? I.order.filter(k => !I.pl[k].gone) : dumbLive();
+const dumbLeft = () => I.phase === 'ask' && !dumbMod() ? I.time : 0;
+let dumbTimer = null;
+function dumbStart(r){
+  I = { game:'dumb', phase:'ask', round:0, step:0, full:r.lives, laps:r.laps, judge:r.judge, time:r.time, ghost:r.ghost, cats:pickedCats('dumb', r), pl:{}, order:[], out:[], att:[], queue:[], turn:null, first:null, fin:false, q:null, run:null, note:'' };
+  partyJoiners();
+  I.order = shuffle([...onlineKeys()].filter(k => I.pl[k]));
+  for (const k of I.order) I.pl[k].lives = I.full;
+  dumbRound(); partyPush();
+}
+function dumbGo(o){
+  clearTimeout(dumbTimer); dumbTimer = null;
+  Object.assign(I, o); I.step++;
+  for (const p of Object.values(I.pl)) p.ready = false;
+  dumbWait();
+}
+// Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit die letzte Eingabe noch ankommt.
+function dumbWait(){
+  const left = dumbLeft(), step = I.step;
+  if (!left || dumbTimer) return;
+  dumbTimer = setTimeout(() => {
+    dumbTimer = null;
+    if (!I || I.game !== 'dumb' || I.step !== step || !dumbLeft()) return;
+    dumbJudge(false, ''); partyPush();
+  }, left * 1000 + 1500);
+}
+function dumbQ(){
+  const pool = I.cats.flatMap(dumbList);
+  let used = store.get('dumbUsed', []), free = pool.filter(x => !used.includes(x.q));
+  if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
+  const q = free[rnd(free.length)];
+  store.set('dumbUsed', [...used, q.q]);
+  return q;
+}
+// Jede Runde beginnt jemand anderes
+function dumbRound(){
+  const at = I.order.indexOf(I.first), ring = I.order.map((_, i) => I.order[(at + 1 + i) % I.order.length]).filter(k => I.pl[k].lives > 0);
+  I.round++; I.first = ring[0]; I.att = []; I.note = '';
+  I.queue = Array.from({ length:I.laps }, () => ring).flat();
+  dumbNext();
+}
+function dumbDuel(){
+  const live = dumbLive();
+  I.first = I.fin ? live.find(k => k !== I.first) : live[rnd(2)];
+  I.fin = true; I.att = []; I.queue = [I.first, live.find(k => k !== I.first)];
+  dumbNext();
+}
+const dumbUp = () => I.queue.find(k => I.pl[k].lives > 0) || null;
+function dumbNext(){
+  const k = dumbUp();
+  if (!k) { if (I.fin) dumbGo({ phase:'check' }); else dumbVote(null); return; }
+  I.queue = I.queue.slice(I.queue.indexOf(k) + 1);
+  dumbGo({ phase:'ask', turn:k, q:dumbQ() });
+}
+// „Island“ ist kein Tippfehler für „Irland“: Was genau zu einer anderen Frage der Kategorie passt, gilt nicht
+function dumbRight(w){
+  w = String(w || '').trim().replace(/km\/h/i, 'kmh');
+  const x = slfPlain(slfBare(w)), is = a => slfPlain(slfBare(a)) === x;
+  return !!x && boardFits(w, I.q.a) && (I.q.a.some(is) || !dumbList(I.q.cat).some(q => q.a.some(is)));
+}
+function dumbJudge(ok, w){
+  I.att.push({ k:I.turn, q:I.q.q, sol:I.q.a[0], w:String(w || '').slice(0, 60), ok, no:[] });
+  // Im Finale zeigt die Auswertung beide Antworten auf einmal
+  if (I.fin && !dumbUp()) dumbGo({ phase:'check' }); else dumbGo({ phase:'shown' });
+}
+// Einspruch: Stimmt mehr als die Hälfte der anderen zu, dreht sich die Wertung
+function dumbMarks(){
+  const on = onlineKeys();
+  return I.att.map(a => {
+    const others = I.order.filter(k => k !== a.k && on.has(k)), no = a.no.filter(k => others.includes(k)), need = Math.floor(others.length / 2) + 1;
+    return { ...a, no, need, ok:no.length >= need ? !a.ok : a.ok };
+  });
+}
+const dumbWrong = k => dumbMarks().filter(m => m.k === k && !m.ok).length;
+function dumbVote(run){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  dumbGo({ phase:'vote', run });
+}
+function dumbTally(){
+  const n = {}, live = dumbLive();
+  for (const k of dumbVoters()) { const v = I.pl[k].vote; if (live.includes(v)) n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n));
+  let top = Object.keys(n).filter(k => n[k] === max), why = 'vote';
+  if (top.length > 1 && !I.run) { dumbVote(top); return; }
+  // Auch die Stichwahl endet gleich: Dann zählen die falschen Antworten, zuletzt das Los
+  if (top.length > 1) { const most = Math.max(...top.map(dumbWrong)); top = top.filter(k => dumbWrong(k) === most); why = 'wrong'; }
+  if (top.length > 1) { top = [top[rnd(top.length)]]; why = 'lot'; }
+  if (top.length) dumbLose(top[0]);
+  dumbGo({ phase:'loss', loser:top[0] || null, why, run:null });
+}
+function dumbLose(k){ if (--I.pl[k].lives <= 0) { I.pl[k].lives = 0; I.out.push(k); } }
+// Nach der Abstimmung: nächste Runde oder Finale
+function dumbOn(){ if (dumbLive().length === 2) dumbDuel(); else dumbRound(); }
+function dumbCheck(){
+  const live = dumbLive(), bad = live.filter(dumbWrong), last = bad.length === live.length && bad.every(k => I.pl[k].lives === 1);
+  // Niemand gewinnt, wenn beide gleichzeitig rausfliegen, deshalb geht es dann einfach weiter
+  if (!last) bad.forEach(dumbLose);
+  if (dumbLive().length < 2) { dumbOver(); return; }
+  I.note = last ? 'Beide lagen falsch, deshalb geht es weiter.' : !bad.length ? 'Beide lagen richtig.' : bad.length > 1 ? 'Beide verlieren ein Leben.' : partyName(bad[0]) + ' verliert ein Leben.';
+  dumbDuel(); partyPush();
+}
+function dumbOver(){
+  clearTimeout(dumbTimer); dumbTimer = null;
+  // Punkte nach Platzierung: Wer länger durchhält, steht weiter oben. Wer gegangen ist, bekommt keine.
+  I.order.forEach(k => { const at = I.out.indexOf(k); I.pl[k].score = I.pl[k].gone ? 0 : at < 0 ? I.order.length : at + 1; });
+  I.step++; partyOver();
+}
+const dumbAll = (keys, f) => { const on = onlineKeys(), a = keys.filter(k => on.has(k)); return a.length > 0 && a.every(k => f(I.pl[k])); };
+function dumbTest(){
+  if (!partyRunning()) return;
+  if (I.phase === 'vote' && dumbAll(dumbVoters(), p => p.vote)) dumbTally();
+  else if (I.phase === 'loss' && dumbAll(dumbVoters(), p => p.ready)) dumbOn();
+  else if (I.phase === 'check' && dumbAll(dumbLive(), p => p.ready)) { dumbCheck(); return; }
+  partyPush();
+}
+function dumbSync(){
+  partyJoiners();
+  const here = partyHere(), left = dumbLive().filter(k => !here.has(k));
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) { if (I.order.includes(k)) I.pl[k].gone = true; else delete I.pl[k]; }
+  for (const k of left) { I.pl[k].lives = 0; I.out.push(k); toast(partyName(k) + ' hat den Raum verlassen.'); }
+  const live = dumbLive();
+  if (live.length < 2) { dumbOver(); return; }
+  if (left.length) {
+    for (const p of Object.values(I.pl)) if (left.includes(p.vote)) p.vote = null;
+    if (I.phase === 'vote' && live.length === 2) dumbDuel();
+    else if (I.phase === 'vote' && I.run) { const run = I.run.filter(k => live.includes(k)); if (run.length < I.run.length) dumbVote(run.length > 1 ? run : null); }
+    else if (I.phase === 'ask' && left.includes(I.turn)) { if (live.length === 2) dumbDuel(); else dumbNext(); }
+  }
+  dumbWait(); dumbTest();
+}
+// Wer nach einer Antwort weiterdrücken darf: die nächste Person, nie die, die gerade geantwortet hat. So bleibt Zeit für einen Einspruch.
+function dumbGate(k){
+  if (k === I.turn || !I.order.includes(k)) return false;
+  const n = dumbUp(); return !n || n === I.turn || !onlineKeys().has(n) || n === k;
+}
+function dumbAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.step !== I.step || !I.order.includes(k)) return;
+  if (I.phase === 'ask' && a.t === 'ans' && k === I.turn && !dumbMod()) dumbJudge(dumbRight(a.w), a.w);
+  else if (I.phase === 'shown' && a.t === 'next' && dumbGate(k)) dumbNext();
+  else if (a.t === 'flip' && ['shown', 'vote', 'check'].includes(I.phase) && !dumbMod() && I.att[a.i] && I.att[a.i].k !== k) {
+    const m = I.att[a.i]; m.no = m.no.includes(k) ? m.no.filter(x => x !== k) : [...m.no, k];
+    // Ändert sich im Finale eine Wertung, bestätigen beide nochmal
+    if (I.phase === 'check') for (const x of Object.values(I.pl)) x.ready = false;
+  }
+  else if (I.phase === 'vote' && a.t === 'vote' && !p.vote && dumbVoters().includes(k) && a.who !== k && (I.run || dumbLive()).includes(a.who)) p.vote = a.who;
+  else if (a.t === 'ready' && ['loss', 'check'].includes(I.phase)) p.ready = true;
+  else return;
+  dumbTest();
+}
+function dumbForce(){
+  if (I.phase === 'ask') dumbJudge(false, '');
+  else if (I.phase === 'shown') dumbNext();
+  else if (I.phase === 'vote') dumbTally();
+  else if (I.phase === 'loss') dumbOn();
+  else { dumbCheck(); return; }
+  partyPush();
+}
+function dumbHost(act, v){
+  if (act !== 'flip' || !partyRunning() || !I.att[v] || !['shown', 'vote', 'check'].includes(I.phase)) return;
+  I.att[v].ok = !dumbMarks()[v].ok; I.att[v].no = [];
+  if (I.phase === 'check') for (const x of Object.values(I.pl)) x.ready = false;
+  partyPush();
+}
+// Lösung und Stimmen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
+function dumbState(){
+  const on = onlineKeys(), pl = {}, voters = dumbVoters(), up = I.phase === 'shown' ? dumbUp() : null;
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, score:p.score || 0, lives:p.lives || 0, on:on.has(k), gone:!!p.gone, voter:voters.includes(k), done:I.phase === 'vote' ? !!p.vote : !!p.ready, vote:I.phase === 'loss' ? p.vote || null : null };
+  return { game:'dumb', mode:'dumb', phase:I.phase, round:I.round, step:I.step, order:I.order, pl, full:I.full, fin:I.fin, turn:I.turn, next:up && on.has(up) && up !== I.turn ? up : null, mod:dumbMod(), left:dumbLeft(), note:I.note || '', call:I.run ? 'run' : '',
+    q:I.q ? { cat:I.q.cat, text:I.q.q, sol:I.phase === 'shown' ? I.q.a[0] : null } : null, att:JSON.stringify(dumbMarks()), run:I.run || null, loser:I.loser || null, why:I.why || '', out:JSON.stringify(I.out), winners:I.winners || null, kicked:room.kicked };
+}
+const dumbHearts = (n, full) => '<span class="hearts" role="img" aria-label="' + (n ? n + ' von ' + full + ' Leben' : 'ausgeschieden') + '">' + (n ? '<i>' + '♥\uFE0E'.repeat(n) + '</i>' + '♥\uFE0E'.repeat(Math.max(0, full - n)) : 'raus') + '</span>';
+function dumbHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), inGame = me && order.includes(me), mine = inGame ? pl[me] : null, live = order.filter(k => pl[k].lives > 0), marks = JSON.parse(st.att || '[]');
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), boss = !tv.code && !!I, pick = seat.pick;
+  const btn = (act, label, off) => '<button type="button" class="btn primary" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  if (st.phase === 'over') {
+    const out = JSON.parse(st.out || '[]'), rank = [...order.filter(k => !out.includes(k)), ...[...out].reverse()].filter(k => pl[k]), ws = st.winners || [];
+    return winHtml(ws.map(nm), ws.length === 1 && ws[0] === me, nm(me), 'Nicht rausgeflogen') +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + rank.map((k, i) => '<div class="rrow' + (ws.includes(k) ? ' w' : '') + '"><span class="rk">' + (i + 1) + '.</span><span class="rn">' + esc(you(k)) + '</span><span class="rs dnote">' + (pl[k].gone ? 'gegangen' : i === rank.length - 1 ? 'zuerst raus' : '') + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  const watch = me && !inGame ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
+  const lives = '<div class="box plist dlives">' + [...live, ...order.filter(k => !pl[k].lives)].map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + dumbHearts(pl[k].lives, st.full) + '</div>').join('') + '</div>';
+  const count = (keys, word) => { const a = keys.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const row = (m, i, full) => tryHtml(m.ok, m.w || (st.mod ? (m.ok ? 'Richtig' : 'Falsch') : 'Keine Antwort'), (full ? m.q + ' Richtig: ' + m.sol : nm(m.k)) + (m.no.length >= m.need ? ' (per Einspruch)' : m.no.length ? ' (Einspruch ' + m.no.length + ' von ' + m.need + ')' : ''),
+    boss ? flipBtn('flip', i, m.ok) : inGame && !st.mod && m.k !== me ? objBtn(i, m.no.includes(me)) : '');
+  // Alle Antworten der Runde, nach Personen sortiert
+  const answers = keys => '<div class="dgrid">' + keys.map(k => { const l = marks.map((m, i) => [m, i]).filter(([m]) => m.k === k); return !l.length ? '' : '<div class="box dans"><h2>' + playerPin(st, k) + esc(you(k)) + '</h2>' + l.map(([m, i]) => row(m, i, true)).join('') + '</div>'; }).join('') + '</div>';
+  if (st.phase === 'ask') {
+    const my = st.turn === me, host = !me && boss && st.mod;
+    return watch + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + headHtml(my ? 'Du bist dran' : nm(st.turn) + ' ist dran', st.fin ? 'Eine falsche Antwort kostet ein Leben.' : 'Am Ende der Runde wird abgestimmt.', { pin:playerPin(st, st.turn), left:st.left }) +
+      askHtml(st, st.q.cat, st.q.text, 'Lösung, nur für dich', host ? I.q.a.join(', ') : undefined) +
+      (my ? st.mod ? '<div class="result info">Sag deine Antwort laut. Das Haupthandy wertet.</div>' : answerForm(st, 'Deine Antwort') : '') + lives;
+  }
+  if (st.phase === 'shown') {
+    const i = marks.length - 1, m = marks[i], can = inGame && me !== st.turn && (!st.next || st.next === me);
+    return watch + headHtml(m.ok ? 'Richtig!' : 'Falsch!', (m.k === me ? 'Du hast' : nm(m.k) + ' hat') + (m.w ? ' „' + m.w + '“ geantwortet.' : st.mod ? ' geantwortet.' : ' nichts geantwortet.'), { cls:m.ok ? 'good' : 'no', pin:playerPin(st, m.k) }) + askHtml(st, st.q.cat, st.q.text, 'Richtig ist', st.q.sol) +
+      '<div class="box dans">' + row(m, i) + '</div>' + (can ? '<div class="actions">' + btn('next', 'Weiter') + '</div>' : me ? '<p class="status">' + (st.next ? esc(nm(st.next)) + ' macht weiter …' : 'Gleich geht es weiter …') + '</p>' : '') + lives;
+  }
+  if (st.phase === 'vote') {
+    const run = st.run || live, can = mine && mine.voter && !mine.done, voters = order.filter(k => pl[k].voter), score = k => { const l = marks.filter(m => m.k === k); return l.filter(m => m.ok).length + ' von ' + l.length + ' richtig'; };
+    return watch + headHtml(st.run ? 'Stichwahl' : 'Wer war am dümmsten?', st.run ? 'Gleichstand. Stimmt nochmal ab.' : 'Wer die meisten Stimmen bekommt, verliert ein Leben.') +
+      (can ? '<div class="ivote">' + run.filter(k => k !== me && pl[k]).map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(nm(k)) + '<small>' + score(k) + '</small></button>').join('') + '</div><div class="actions">' + btn('dvote', pick ? nm(pick) + ' wählen' : 'Tippe auf einen Namen', !pick) + '</div>'
+        : mine && mine.voter ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : mine ? '<div class="result info">Du bist raus und schaust zu.</div>' : '') + count(voters, 'haben abgestimmt') + answers(run);
+  }
+  if (st.phase === 'loss') {
+    const k = st.loser, dead = k && !pl[k].lives, du = k === me, voters = order.filter(x => pl[x].voter), got = order.map(x => [x, order.filter(y => pl[y].vote === x)]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+    const why = { vote:du ? 'Die Runde hat dich gewählt.' : 'So hat die Runde entschieden.', wrong:'Gleichstand. Die falschen Antworten haben entschieden.', lot:'Gleichstand. Das Los hat entschieden.' }[st.why] || '';
+    return watch + headHtml(!k ? 'Niemand verliert ein Leben' : du ? (dead ? 'Du fliegst raus!' : 'Du verlierst ein Leben') : nm(k) + (dead ? ' fliegt raus!' : ' verliert ein Leben'), k ? why : 'Es gab keine Stimmen.', { cls:du ? 'no' : '', pin:k ? playerPin(st, k) : '' }) +
+      (mine && mine.voter ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('dready', live.length === 2 ? 'Zum Finale' : 'Nächste Runde')) + '</div>' : '') +
+      (got.length ? '<div class="box brtries">' + got.map(([x, l]) => '<div class="brtry">' + playerPin(st, x) + '<span><b>' + esc(you(x)) + '</b><small>gewählt von ' + esc(listNames(l.map(y => y === me ? 'dir' : nm(y)))) + '</small></span><em>' + l.length + '</em></div>').join('') + '</div>' : '') + lives;
+  }
+  // Auswertung im Finale
+  return watch + headHtml('Auswertung', mine && mine.lives ? 'Prüft die Antworten. Weiter geht es, wenn ihr beide bestätigt.' : 'Wer falsch lag, verliert ein Leben.') + answers(live) +
+    (mine && mine.lives ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf ' + esc(nm(live.find(k => k !== me))) + ' …</p>' : btn('dready', 'Stimmt so')) + '</div>' : '') + lives;
+}
+// Wer gerade tippt, behält sein Eingabefeld
+const dumbKeep = st => { const f = $('#bAns'); return !!(f && st.phase === 'ask' && !st.mod && st.turn === seat.key && f.dataset.q === String(st.step)); };
+function dumbClick(act, v, st, b){
+  // Spielt das Haupthandy mit, entscheidet es hier direkt, alle anderen erheben Einspruch
+  if (act === 'flip' && I) { dumbHost('flip', v); return true; }
+  if (!['flip', 'ans', 'skip', 'next', 'dvote', 'dready'].includes(act)) return false;
+  if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  if (act === 'flip') send({ t:'flip', i:Number(v), step:st.step });
+  else if (act === 'ans' || act === 'skip') send({ t:'ans', w:act === 'ans' ? $('#bAns').value.trim() : '', step:st.step });
+  else if (act === 'dvote') send({ t:'vote', who:seat.pick, step:st.step });
+  else send({ t:act === 'dready' ? 'ready' : 'next', step:st.step });
+  return true;
+}
 /* ---------- Werwölfe ----------
    Ein Spiel ohne Spielleiter: Das Haupthandy erzählt mit der Sprachausgabe des Geräts, wer wann aufwacht, und gewählt wird am eigenen Handy.
    Der Ablauf steckt in wolfPlay: Jede Phase wird vorgelesen, wartet auf die Spieler und ruft danach die nächste auf.
@@ -8879,6 +9369,14 @@ const PARTY = {
     how:'Zu einer kuriosen Frage erfindet jeder eine glaubwürdige Lüge. Danach tippt ihr, welche Antwort echt ist. Wer andere hereinlegt, bekommt Punkte.',
     rules:[['Fragen', 'rounds', [[5, '5'], [8, '8'], [12, '12'], [16, '16']]]],
     start:lieStart, state:lieState, html:lieHtml, sync:lieSync, action:lieAction, force:lieForce, keep:lieKeep, click:lieClick, label:() => I.phase === 'write' ? 'Weiter zur Auswahl' : 'Jetzt auflösen', extra:() => I.phase === 'write' ? ['Frage überspringen', () => { if (I && I.phase === 'write') lieRound(true); }] : null },
+  dumb:{ key:'dumbMatch', store:'dumb', min:DUMB_MIN, defaults:{ lives:2, laps:2, judge:'auto', time:30, ghost:true }, cats:DUMB_CATS, short:'Fragen beantworten und abstimmen, wer am dümmsten war. Ab 3 Spielern.', next:'Nächste Runde',
+    text:'Reihum beantwortet jeder leichte Wissensfragen. Danach stimmt ihr ab, wer am dümmsten geantwortet hat. Du brauchst kein Spotify.',
+    foot:'Wer die meisten Stimmen bekommt, verliert ein Leben. Bei Gleichstand gibt es eine Stichwahl, danach zählen die falschen Antworten und zuletzt das Los. Die letzten zwei spielen ein Finale ohne Abstimmung: Dort kostet jede falsche Antwort ein Leben. Wertet die App, könnt ihr gegen jede Wertung Einspruch erheben. Wertet das Haupthandy, sagt ihr die Antworten laut. Spielt das Haupthandy selbst mit, wertet immer die App.',
+    how:'Reihum beantwortet jeder eigene Fragen. Danach stimmt ihr ab, wer am dümmsten war. Die Person verliert ein Leben, und wer keins mehr hat, fliegt raus.',
+    rules:[['Leben', 'lives', [[1, '1'], [2, '2'], [3, '3'], [5, '5']]], ['Fragen pro Person und Runde', 'laps', [[1, '1'], [2, '2'], [3, '3']]], ['Wer rausgeflogen ist', 'ghost', [[true, 'Stimmt mit ab'], [false, 'Schaut nur zu']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[15, '15 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
+    start:dumbStart, stop:() => { clearTimeout(dumbTimer); dumbTimer = null; }, state:dumbState, html:dumbHtml, sync:dumbSync, action:dumbAction, force:dumbForce, keep:dumbKeep, after:boardAfter, click:dumbClick, host:dumbHost,
+    main:() => ['shown', 'loss', 'check'].includes(I.phase), label:() => ({ ask:dumbMod() ? 'Falsch' : 'Als falsch werten', vote:'Abstimmung beenden' })[I.phase] || 'Weiter',
+    extra:() => I.phase !== 'ask' ? null : dumbMod() ? ['Richtig', () => { if (I && I.phase === 'ask') { dumbJudge(true, ''); partyPush(); } }, true] : ['Andere Frage', () => { if (I && I.phase === 'ask') { dumbGo({ q:dumbQ() }); partyPush(); } }] },
   slf:{ key:'slfMatch', store:'slf', min:2, defaults:{ rounds:5, off:SLF_CATS.slice(6) }, cats:SLF_CATS, leastCats:3, short:'Alle schreiben gleichzeitig, bis jemand stoppt. Ab 2 Spielern.', next:'Nächste Runde',
     text:'Ein Buchstabe wird ausgelost, alle schreiben gleichzeitig am eigenen Handy. Wer alle Felder voll hat, drückt Stopp. Du brauchst kein Spotify.',
     foot:'Punkte: 10 für ein Wort, das sonst niemand hat, 5 für ein gleiches Wort. 20, wenn sonst niemand in der Kategorie etwas Gültiges hat. Ein Wort wird gestrichen, wenn mehr als die Hälfte der anderen Einspruch erhebt. Q, X und Y kommen nicht vor.',
@@ -13067,7 +13565,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, brandUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -13195,6 +13693,8 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' },
   { name:'Wer lügt?', desc:'Ab 2 Spielern', cls:'glie', open:() => openParty('lie'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' },
+  { name:'Der Dümmste fliegt', desc:'Ab 3 Spielern', cls:'gdumb', open:() => openParty('dumb'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#F7A8CF"><circle cx="104" cy="72" r="22"/><path d="M66 230v-88c0-26 16-40 38-40s38 14 38 40v78z"/><circle cx="286" cy="72" r="22"/><path d="M248 230v-88c0-26 16-40 38-40s38 14 38 40v78z"/></g><g transform="translate(195 64) rotate(14) scale(.8)"><circle r="31" fill="#fff"/><path d="M-25-20 4-74 27-18Q1-32-25-20z" fill="#FFD23D"/><circle cx="-11" cy="-1" r="4.500" fill="#4E0A31"/><circle cx="12" cy="-1" r="4.500" fill="#4E0A31"/><path d="M-10 16q10-9 21 0" fill="none" stroke="#4E0A31" stroke-width="4.500" stroke-linecap="round"/></g></svg>' },
   { name:'Markenquiz', desc:'Brettspiel mit Logos und Marken', cls:'gbrand', open:() => openParty('brand'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
   { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
