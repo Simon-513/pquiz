@@ -9608,11 +9608,12 @@ async function kickPlayer(uid, name){
 
   delete room.players[uid];
 
+  syncPlayers(); partySync(); pushState(); drawLobby();
+
+  // Erst der Stand mit dem Vermerk, dann das Löschen: Sonst sieht das Handy nur den fehlenden Eintrag und meldet sich selbst wieder an
   FB.remove('rooms/' + room.code + '/players/' + uid).catch(() => {});
 
   FB.remove('rooms/' + room.code + '/actions/' + uid).catch(() => {});
-
-  syncPlayers(); partySync(); pushState(); drawLobby();
 
   refreshMenu();
 
