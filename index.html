@@ -152,6 +152,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gbrand .gart{height:150px;overflow:visible}
 .gcard.gwolf{background:linear-gradient(160deg,#4B4F8F,#262852 55%,#101128)}
 .gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
+.gcard.gten{background:linear-gradient(160deg,#4A4A52,#232327 55%,#0E0E10)}
+.gcard.gten .gfoot{background:rgba(8,8,10,.84)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
@@ -525,6 +527,26 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 .wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
 .wmix{margin:.8rem 0 0;text-align:center}
 .wleft{font-variant-numeric:tabular-nums}
+/* Top Ten 18+ */
+.t18{display:inline-block;vertical-align:.08em;margin-right:.15rem;padding:.1rem .4rem;border-radius:7px;background:#B3261E;color:#fff;font-style:normal;font-weight:700;font-size:.8125rem;line-height:1.3}
+.tscale{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}
+.tscale p{margin:0;padding:.6rem .75rem;border-radius:14px;background:var(--fill)}
+.tscale p:last-child{text-align:right}
+.tscale b{display:block;font-size:1.25rem;font-weight:700;line-height:1.2}
+.tscale span{display:block;font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}
+.tcard{margin-top:1rem}
+.brturn+.tcard{margin-top:0}
+.isec.tnum{min-height:150px;background:linear-gradient(160deg,#C2410C,#7A1226)}
+.isec.tnum.open b{font-size:4rem;line-height:1}
+.tflames{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin:.9rem 0 0}
+.tflames i{display:block;width:1.75rem;height:1.75rem;color:var(--muted);opacity:.3}
+.tflames i.on{color:#F0620F;opacity:1}
+.tflames svg{display:block;width:100%;height:100%}
+.tn{font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tn small{margin-right:.6rem;font-size:.875rem;font-weight:500}
+#tvBody .tflames i{width:3rem;height:3rem}
+#tvBody .tscale b{font-size:2rem}
+#tvBody .tscale span{font-size:1.3rem}
 /* Hauptmenü */
 
 .musicbtn{display:block;width:100%;text-align:left}
@@ -4463,7 +4485,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz', wolf:'Werwölfe' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4668,6 +4690,12 @@ let partyBusy = false;
 async function partyStart(g){
   if (partyBusy) return;
   if (anyRunning()) { showGame(); return; }
+  // Einmal pro Gerät fragen, denn die App ist für alle im Netz erreichbar
+  if (PARTY[g].adult && !store.get('adult', false)) {
+    if (!(await ask(GAME_NAMES[g] + ' ist nur für Erwachsene. Sind alle, die mitspielen, mindestens 18 Jahre alt?', 'Ja, alle ab 18'))) return;
+    store.set('adult', true);
+    if (partyBusy || anyRunning()) return;
+  }
   const min = PARTY[g].min;
   if (selfPlay() && !selfActive()) { openParty(g); toast('Gib unter „Haupthandy“ zuerst deinen Namen ein.'); const f = $('#selfName'); if (f) f.focus(); return; }
   if (!room.code || onlineKeys().size < min) { if (room.code) toast('Für ' + GAME_NAMES[g] + ' braucht ihr mindestens ' + min + ' Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
@@ -4782,7 +4810,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4865,7 +4893,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -8858,6 +8886,284 @@ function wolfMenu(box){
 const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
 if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
 document.addEventListener('click', wolfUnlock, true);
+/* ---------- Top Ten 18+ ----------
+   Ein Spiel miteinander: Jeder hat geheim eine Zahl von 1 bis 10 und sagt laut eine Antwort, die so harmlos oder so heftig ist wie die Zahl.
+   Der Kapitän deckt die anderen und sich selbst von klein nach groß auf. Jede Zahl, die kleiner ist als die davor, löscht eine Flamme.
+   Zeilen: Aufgabe|Antwort bei 1|Antwort bei 10. Die Themen sind selbst geschrieben. */
+const TEN_THEMES = {
+'Party und Alkohol':`Womit endet eine Partynacht?|brav|völlig eskaliert
+Was steht in der Nachricht, die du betrunken abschickst?|harmlos|morgen wechselst du die Nummer
+Welchen Drink bestellst du an der Bar?|für Weicheier|danach weißt du nichts mehr
+Was findest du am Morgen nach der Party in deinem Bett?|ganz normal|du rufst einen Anwalt an
+Wie erklärst du dem Türsteher, dass du noch nüchtern bist?|überzeugend|du fliegst sofort raus
+Was machst du auf der Tanzfläche?|unauffällig|alle filmen dich
+Welche Regel gilt bei eurem neuen Trinkspiel?|gemütlich|Notaufnahme
+Was sagst du der Polizei, als sie wegen Ruhestörung klingelt?|sehr höflich|du kommst mit aufs Revier
+Was tust du gegen den Kater?|vernünftig|verzweifelt
+Was passiert auf der Weihnachtsfeier der Firma?|langweilig|Montag gibt es Kündigungen
+Was bringst du als Gast zur WG-Party mit?|nett|man lädt dich nie wieder ein
+Welche Ausrede hast du, wenn du nicht mehr mittrinken willst?|glaubwürdig|lächerlich
+Was brüllst du nachts um vier vor dem Dönerladen?|freundlich|Hausverbot
+Was passiert beim Junggesellenabschied?|kaffeekranztauglich|die Hochzeit fällt aus
+Wo wachst du nach einer durchzechten Nacht auf?|zu Hause|unerklärlich
+Welches Foto von gestern Abend taucht in der Gruppe auf?|hübsch|sofort löschen
+Womit gewinnst du die Wette an der Theke?|Kinderkram|lebensmüde
+Was macht die Taxifahrt nach Hause unvergesslich?|nette Unterhaltung|der Fahrer kündigt danach
+Was rufst du beim Karaoke ins Mikrofon?|charmant|der Strom wird abgestellt
+Was sollte man auf einem Festival besser nicht tun?|kleiner Fehler|lebenslange Legende`,
+'Dating und Flirten':`Mit welchem Spruch sprichst du jemanden an der Bar an?|zuckersüß|du bekommst einen Drink ins Gesicht
+Was steht in deinem Dating-Profil?|sympathisch|sofort nach links
+Was passiert beim ersten Date?|romantisch|absolute Katastrophe
+Womit beendest du ein schlechtes Date?|elegant|gnadenlos
+Was findest du beim ersten Besuch in der Wohnung deines Dates?|aufgeräumt|du rennst
+Was ist beim Date ein Warnsignal?|kaum der Rede wert|sofort abhauen
+Welche erste Nachricht schickst du deinem Match?|höflich|wird gemeldet
+Was schenkst du zum ersten Jahrestag?|traumhaft|Trennungsgrund
+Was gestehst du nach drei Monaten Beziehung?|niedlich|Koffer packen
+Wie machst du Schluss?|einfühlsam|eiskalt
+Was sagst du, wenn du deinem Ex mit neuer Begleitung begegnest?|erwachsen|Szene des Jahres
+Was flüsterst du deinem Date beim Abendessen ins Ohr?|jugendfrei|die Rechnung, bitte, sofort
+Welche Frage stellst du beim Speed-Dating?|Small Talk|viel zu intim
+Wie zeigst du im Fitnessstudio, dass du jemanden gut findest?|dezent|Mitgliedschaft gekündigt
+Was sagst du beim Kennenlernen der Schwiegereltern?|Lieblingsmensch|enterbt
+Warum gehst du nach dem Date nicht noch mit nach oben?|triftiger Grund|unverschämt
+Wie versuchst du, deinen Ex zurückzugewinnen?|würdevoll|einstweilige Verfügung
+Was macht dich an anderen schwach?|ganz normal|das behältst du besser für dich
+Welchen Kosenamen gibst du deinem Schatz vor allen Leuten?|süß|alle schauen weg
+Was antwortest du auf „Wie viele waren es vor mir“?|diplomatisch|die Beziehung ist vorbei`,
+'Im Bett':`Was sagst du beim Sex auf keinen Fall?|etwas unpassend|Stimmung für immer tot
+Was liegt in der Nachttischschublade?|brav|frag lieber nicht
+Wo habt ihr es getan?|im Bett|Schlagzeilen
+Was stört euch mittendrin?|kleine Unterbrechung|ihr zieht um
+Welche Musik läuft beim Sex?|sinnlich|völliger Stimmungskiller
+Welches Rollenspiel schlägst du vor?|Klassiker|dafür gibt es keinen Namen
+Welche Vorliebe beichtest du deinem Partner?|harmlos|erst mal Schweigen
+Was hat man am besten nicht an, wenn es ernst wird?|kleiner Stilbruch|Abbruch
+Was sagst du direkt danach?|liebevoll|du schläfst auf dem Sofa
+Was hören die Nachbarn durch die Wand?|leises Kichern|sie ziehen aus
+Wie bringst du jemanden in Stimmung?|zärtlich|schamlos
+Welchen Gegenstand aus dem Haushalt benutzt ihr zweckentfremdet?|naheliegend|der kommt nie wieder in die Küche
+Was schreibst du, wenn du eine schmutzige Nachricht schicken willst?|zahm|knallrot im Bus
+Wie heißt der Erotikfilm über dein Leben?|Vorabendprogramm|nur nach Mitternacht
+Was erzählst du in der Notaufnahme, wie das passiert ist?|glaubhaft|die Ärztin holt Kollegen dazu
+Was kaufst du im Erotikshop?|Einsteiger|der Verkäufer staunt
+Warum hast du heute keine Lust?|Kopfschmerzen|verletzend ehrlich
+Welchen Titel trägt dein Ratgeber für besseren Sex?|Volkshochschule|sofort verboten
+Was macht einen One-Night-Stand unvergesslich?|schöne Erinnerung|Therapie
+Wie nennst du dein bestes Stück?|niedlich|größenwahnsinnig`,
+'Peinliche Momente':`Wobei erwischen dich deine Eltern?|bisschen rot werden|auswandern
+Was sieht dein Chef, als du aus Versehen den Bildschirm teilst?|privat, aber okay|Schreibtisch räumen
+Was landet aus Versehen in der Familiengruppe?|kurzes Schmunzeln|enterbt
+Was passiert dir in der Sauna?|kleines Missgeschick|Hausverbot im ganzen Bundesland
+Welche Suchanfrage in deinem Verlauf darf niemand sehen?|kleine Bildungslücke|Laptop verbrennen
+Was passiert auf der Toilette deines Dates?|unauffällig|du kletterst aus dem Fenster
+Was rutscht dir beim Bewerbungsgespräch heraus?|sympathisch|Security
+Was findet der Zoll in deinem Koffer?|erklärbar|alle in der Schlange lachen
+Was findet deine Oma beim Putzen in deiner Wohnung?|egal|sie braucht einen Schnaps
+Was passiert bei deiner Hochzeitsrede?|kleiner Versprecher|die Scheidung ist durch
+Welches Tattoo bereust du?|geht noch|nie wieder ohne Shirt
+Was sagst du beim Frauenarzt oder Urologen?|normal|Praxis erzählt es noch Jahre später
+Was passiert am FKK-Strand?|entspannt|du ziehst nie wieder etwas aus
+Was rufst du aus Versehen im vollen Zug?|Entschuldigung reicht|nächster Halt, aussteigen
+Was passiert dir bei der Massage?|leise peinlich|du wanderst aus
+Wen rufst du aus Versehen beim falschen Namen, und wann?|kaum schlimm|schlimmster denkbarer Moment
+Was hat dein Mitbewohner gehört?|nur ein bisschen|ihr schaut euch nie wieder an
+Welche Sprachnachricht geht an die falsche Person?|harmlos|neues Leben, neuer Name
+Was verrät dein Kumpel über dich vor deinem neuen Schwarm?|putzig|Freundschaft beendet
+Was reißt dir im ungünstigsten Moment?|ein Knopf|alle haben alles gesehen`,
+'Böse und schwarz':`Was steht auf deinem Grabstein?|würdevoll|die Trauergäste lachen
+Was sagst du auf einer Beerdigung lieber nicht?|leicht daneben|du musst sofort gehen
+Wie rächst du dich an deinem Ex?|kleiner Streich|filmreif
+Was schreibst du in die Bewertung deines Lebens?|vier Sterne|Geld zurück
+Welcher letzte Satz ist der schlechteste?|poetisch|unfassbar dumm
+Wie wirst du nervige Nachbarn los?|freundlicher Zettel|Netflix macht eine Serie daraus
+Was würdest du für eine Million Euro tun?|sofort und gern|nicht mal dafür, oder doch
+Welches Geheimnis nimmst du mit ins Grab?|Kleinigkeit|zum Glück
+Was sagst du dem Teufel, wenn er dich abholt?|höflich|sogar er ist schockiert
+Was steht in deinem Testament?|großzügig|Familienkrieg
+Wie redest du dich aus der Hölle heraus?|gute Argumente|es wird nur schlimmer
+Mit welcher Gemeinheit triffst du deinen besten Freund?|liebevoll gestichelt|unter der Gürtellinie
+Was wäre der schlechteste Zeitpunkt für einen Lachanfall?|etwas unhöflich|unverzeihlich
+Womit verdienst du Geld, wenn du ganz unten bist?|ehrlich|moralisch bankrott
+Was sagst du als schlechtester Therapeut der Welt?|wenig hilfreich|Zulassung weg
+Welche Durchsage willst du vom Piloten nicht hören?|leicht beunruhigend|Testament schreiben
+Womit ruinierst du eine Hochzeit?|kleine Panne|Scheidung vor der Torte
+Welche Lüge erzählst du, um früher Feierabend zu haben?|Notlüge|dafür kommst du in die Hölle
+Was macht dich zum schlechtesten Gast der Welt?|etwas anstrengend|Polizei
+Welche Schlagzeile über dich steht morgen in der Zeitung?|Lokalteil|Titelseite weltweit`,
+'Unter Freunden':`Was beichtest du dieser Runde?|geschenkt|ihr seht mich jetzt anders
+Was würdest du nachts mit jemandem aus dieser Runde anstellen?|Tee trinken|das bleibt unter uns
+Welche Mutprobe stellst du der Person links von dir?|kinderleicht|niemals
+Was würdest du nackt tun?|duschen|nicht mal für Geld
+Womit könnte man dich erpressen?|kaum|du zahlst jeden Preis
+Was hast du schon einmal heimlich gemacht?|macht doch jeder|bitte vergesst das wieder
+Was denkst du wirklich über die Person rechts von dir?|reizend|schonungslos
+Welche Pflicht würdest du bei Wahrheit oder Pflicht verteilen?|Kindergeburtstag|alle wollen nach Hause
+Was macht ihr zusammen im Whirlpool?|entspannen|das Wasser muss gewechselt werden
+Was würdest du tun, wenn du einen Tag unsichtbar wärst?|lieb|verboten
+Welcher Spitzname passt zu jemandem aus dieser Runde?|Kompliment|Beleidigung
+Was passiert im gemeinsamen Urlaub?|erholsam|darüber wird nie gesprochen
+Was machst du, wenn du endlich allein zu Hause bist?|aufräumen|nur mit geschlossenen Vorhängen
+Wofür würdest du dich vor allen ausziehen?|sehr gern|nur im Notfall
+Was gibst du auf dem Klassentreffen zu?|langweilig|Stille im Saal
+Welche Schwäche hast du?|sympathisch|gefährlich
+Was würdest du tun, wenn morgen die Welt untergeht?|ruhiger Abend|keine Hemmungen mehr
+Was ist dein peinlichster Fan-Moment?|Autogramm geholt|Kontaktverbot
+Welche Regel gilt ab heute in eurer WG?|vernünftig|völlig daneben
+Wie sieht dein geheimer Traumabend aus?|Sofa und Decke|nur für Erwachsene`
+};
+const TEN_CATS = Object.keys(TEN_THEMES), TEN_MIN = 3, TEN_MAX = 10;
+const tenList = cat => TEN_THEMES[cat].split('\n').map(l => { const [q, lo, hi] = l.split('|'); return { cat, q, lo, hi }; });
+const tenHere = () => { const on = onlineKeys(); return Object.keys(I.pl).filter(k => on.has(k)); };
+function tenStart(r){
+  I = { game:'ten', phase:'deal', round:0, rounds:r.rounds, step:0, cats:pickedCats('ten', r), pl:{}, order:[], nums:{}, seq:[], fails:0 };
+  partyJoiners();
+  // Eine Flamme pro Spieler wie im Original, schwer sind es halb so viele
+  const n = Math.min(tenHere().length, 8);
+  I.lives = I.full = r.hard ? Math.ceil(n / 2) : n;
+  tenRound();
+}
+function tenTheme(){
+  let pool = I.cats.flatMap(tenList);
+  if (!pool.length) pool = TEN_CATS.flatMap(tenList);
+  let used = store.get('tenUsed', []), free = pool.filter(x => !used.includes(x.q));
+  if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
+  I.q = free[rnd(free.length)];
+  store.set('tenUsed', [...used, I.q.q]);
+}
+// Kapitän wird, wer es bisher am seltensten war
+function tenCap(from){
+  const few = Math.min(...from.map(k => I.pl[k].caps || 0)), l = from.filter(k => (I.pl[k].caps || 0) === few);
+  I.cap = l[rnd(l.length)]; I.pl[I.cap].caps = few + 1;
+}
+function tenRound(){
+  partyJoiners();
+  const on = tenHere();
+  if (on.length < TEN_MIN) { toast('Für die nächste Runde braucht ihr mindestens ' + TEN_MIN + ' verbundene Spieler.'); return; }
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  for (const p of Object.values(I.pl)) Object.assign(p, { said:false, ready:false });
+  tenCap(on);
+  // Ab 9 Spielern sortiert der Kapitän nur. Mehr als zehn Zahlen gibt es nicht, der Rest schaut eine Runde zu.
+  const others = shuffle(on.filter(k => k !== I.cap)).sort((a, b) => (I.pl[a].nums || 0) - (I.pl[b].nums || 0)), solo = on.length >= 9;
+  const order = shuffle(solo ? others.slice(0, TEN_MAX) : [I.cap, ...others]), nums = shuffle(Array.from({ length:10 }, (_, i) => i + 1));
+  order.forEach(k => { I.pl[k].nums = (I.pl[k].nums || 0) + 1; });
+  Object.assign(I, { phase:'deal', round:I.round + 1, step:I.step + 1, order, nums:Object.fromEntries(order.map((k, i) => [k, nums[i]])), seq:[], fails:0, swapped:false });
+  tenTheme(); partyPush();
+}
+const tenLeft = () => I.order.filter(k => !I.seq.some(x => x.k === k));
+function tenSwap(){ if (!I || I.phase !== 'deal') return; I.swapped = true; for (const k of I.order) I.pl[k].said = false; I.step++; tenTheme(); partyPush(); }
+function tenOpen(k){
+  const n = I.nums[k], last = I.seq[I.seq.length - 1], bad = !!last && n < last.n;
+  I.seq.push({ k, n, bad }); I.step++;
+  if (bad) { I.fails++; I.lives--; }
+}
+function tenCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k));
+  if (I.phase === 'deal' && act.length > 1 && act.every(k => I.pl[k].said)) { I.phase = 'sort'; I.step++; }
+  if (I.phase === 'sort' && (I.lives < 1 || !tenLeft().length)) { I.phase = 'reveal'; if (I.lives < 1) { I.lost = true; I.rounds = I.round; } }
+  else if (I.phase === 'reveal') { const all = tenHere().filter(tenIn); if (all.length > 1 && all.every(k => I.pl[k].ready)) { tenNext(); return; } }
+  partyPush();
+}
+const tenIn = k => k === I.cap || I.order.includes(k);
+function tenNext(){ if (!I.lost && I.round < I.rounds) tenRound(); else tenOver(); }
+// Gewonnen und verloren wird zusammen: Brennt am Schluss noch eine Flamme, bekommen alle einen Punkt
+function tenOver(){
+  I.team = I.lives > 0 ? 'won' : 'lost';
+  for (const p of Object.values(I.pl)) p.score = I.team === 'won' ? 1 : 0;
+  partyOver();
+}
+function tenSync(){
+  partyJoiners();
+  const here = partyHere(), open = k => I.seq.some(x => x.k === k);
+  if (I.phase !== 'reveal') {
+    // Wer geht, bevor seine Zahl offen liegt, fällt aus der Runde
+    I.order = I.order.filter(k => here.has(k) || open(k));
+    const stay = I.order.filter(k => here.has(k));
+    if (stay.length < 2) { toast('Für Top Ten 18+ sind zu wenige Spieler da.'); I.team = 'gone'; for (const p of Object.values(I.pl)) p.score = 0; partyOver(); return; }
+    if (!here.has(I.cap)) { tenCap(stay); I.step++; }
+  }
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  tenCheck();
+}
+function tenAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || !tenIn(k)) return;
+  if (a.t === 'said' && I.phase === 'deal' && a.step === I.step && I.order.includes(k)) p.said = true;
+  else if (a.t === 'swap' && I.phase === 'deal' && k === I.cap && !I.swapped && a.step === I.step && !I.order.some(x => I.pl[x].said)) { tenSwap(); return; }
+  else if (a.t === 'open' && I.phase === 'sort' && k === I.cap && a.step === I.step && tenLeft().includes(a.who)) tenOpen(a.who);
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  tenCheck();
+}
+function tenForce(){
+  if (I.phase === 'reveal') { tenNext(); return; }
+  if (I.phase === 'deal') I.phase = 'sort';
+  else {
+    const on = onlineKeys(), l = I.order.filter(k => k !== I.cap && on.has(k));
+    if (!l.length) { toast('Es ist sonst niemand verbunden.'); return; }
+    tenCap(l);
+  }
+  I.step++; partyPush();
+}
+// Fremde Zahlen gehen erst an die Handys, wenn sie aufgedeckt sind
+function tenState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, said:!!p.said, ready:!!p.ready, on:on.has(k) };
+    if (!open && I.nums[k] && I.order.includes(k)) sec[k] = { n:I.nums[k] };
+  }
+  return { game:'ten', mode:'ten', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, cap:I.cap, pl, sec, cat:I.q.cat, q:I.q.q, lo:I.q.lo, hi:I.q.hi, swap:!I.swapped, seq:I.seq,
+    rest:open ? tenLeft().map(k => ({ k, n:I.nums[k] })).sort((a, b) => a.n - b.n) : null, fails:I.fails, lives:I.lives, full:I.full, lost:!!I.lost, team:I.team || null, winners:I.winners || null, kicked:room.kicked };
+}
+const TEN_FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 2c.6 3.600 5.500 6 5.500 12a6 6 0 0 1-12 0c0-2.600 1.300-4.300 2.600-5.600.2 1.600.9 2.600 1.900 3.100C10.200 8 10.500 4.500 12.500 2z" fill="currentColor"/></svg>';
+const tenFlames = st => '<div class="tflames" role="img" aria-label="' + st.lives + ' von ' + st.full + ' Flammen brennen noch">' + Array.from({ length:st.full }, (_, i) => '<i class="' + (i < st.lives ? 'on' : '') + '">' + TEN_FLAME + '</i>').join('') + '</div>';
+const tenCard = st => '<div class="gq tcard"><div class="brtop"><span><em class="t18">18+</em> ' + esc(st.cat) + '</span><small>' + esc(roundText(st)) + '</small></div><h2>' + esc(st.q) + '</h2>' +
+  '<div class="tscale"><p><b>1</b><span>' + esc(st.lo) + '</span></p><p><b>10</b><span>' + esc(st.hi) + '</span></p></div></div>';
+function tenHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), seq = (st.seq || []).filter(x => pl[x.k]), cap = st.cap === me && !!me, inGame = me && order.includes(me), mine = me && pl[me], sec = (st.sec || {})[me];
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : '');
+  const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const row = (k, right) => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + right + '</div>';
+  if (st.phase === 'over') {
+    if (st.team === 'gone') return headHtml('Abgebrochen', 'Es sind zu wenige Spieler da.') + eveBox(st.eve, me);
+    const won = st.team === 'won', left = st.lives + ' von ' + st.full + (st.full === 1 ? ' Flamme' : ' Flammen');
+    return whoHtml('Top Ten 18+', won ? 'Geschafft!' : 'Verloren', !won ? 'In Runde ' + st.round + ' ist eure letzte Flamme erloschen.' : st.lives === st.full ? 'Alle Flammen brennen noch. Ihr kennt euch viel zu gut.' : left + (st.lives === 1 ? ' brennt' : ' brennen') + ' noch.') + tenFlames(st) + eveBox(st.eve, me);
+  }
+  const watch = me && !inGame && !cap ? '<div class="result info">Diese Runde schaust du zu. In der nächsten bist du wieder dran.</div>' : '';
+  const secret = !sec ? '' : seat.unveil
+    ? '<button type="button" class="isec tnum open" data-act="peek"><small>Deine Zahl</small><b>' + sec.n + '</b><span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec tnum" data-act="peek">' + IMP_ICON + '<b>Deine Zahl ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  if (st.phase === 'deal') {
+    const on = order.filter(k => pl[k].on), none = !order.some(k => pl[k].said);
+    return watch + headHtml(cap ? 'Du bist Kapitän' : nm(st.cap) + ' ist Kapitän', cap && !inGame ? 'Hör gut zu. Danach bringst du die Antworten in die richtige Reihenfolge.' : cap ? 'Du antwortest zuerst. Merk dir, was die anderen sagen.' : inGame ? 'Sag laut eine Antwort, die zu deiner Zahl passt. Verrate die Zahl nicht.' : 'Alle sagen laut eine Antwort, die zu ihrer Zahl passt.', { pin:playerPin(st, st.cap) }) +
+      tenCard(st) + secret + (inGame ? '<div class="actions">' + (mine.said ? '<p class="status">Warte auf die anderen …</p>' : seat.looked === st.round ? btn('said', 'Ich habe geantwortet') : '') + (cap && st.swap && none ? btn('swap', 'Anderes Thema', false, 'secondary') : '') + '</div>'
+        : cap && st.swap && none ? '<div class="actions">' + btn('swap', 'Anderes Thema', false, 'secondary') + '</div>' : '') +
+      '<p class="status">' + on.filter(k => pl[k].said).length + ' von ' + on.length + ' haben geantwortet</p>' + tenFlames(st);
+  }
+  const opened = seq.map(x => row(x.k, '<span class="tn' + (x.bad ? ' bad' : '') + '">' + (x.bad ? '<small>zu klein</small>' : '') + x.n + '</span>')).join('');
+  if (st.phase === 'sort') {
+    const last = seq[seq.length - 1], left = order.filter(k => !seq.some(x => x.k === k)), pick = left.includes(seat.pick) ? seat.pick : null;
+    const news = !last ? '' : (last.k === me ? 'Du hattest' : nm(last.k) + ' hatte') + ' die ' + last.n + '. ' + (last.bad ? 'Zu klein, eine Flamme ist aus.' : seq.length > 1 ? 'Das passt.' : '');
+    return watch + headHtml(cap ? (last ? 'Wer kommt als Nächstes?' : 'Wer hat die kleinste Zahl?') : nm(st.cap) + ' sortiert', news || (cap ? 'Deck alle von klein nach groß auf' + (inGame ? ', auch dich selbst.' : '.') : 'Von der kleinsten zur größten Zahl. Lasst euch nichts anmerken.'), { pin:playerPin(st, st.cap), cls:last && last.bad ? 'no' : '' }) + tenFlames(st) +
+      (cap ? '<div class="ivote">' + left.map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(you(k)) + '</button>').join('') + '</div><div class="actions">' + btn('open', pick ? (pick === me ? 'Mich' : nm(pick)) + ' aufdecken' : 'Tippe auf einen Namen', !pick) + '</div>' : '') +
+      (opened || !cap ? '<div class="box plist">' + opened + (cap ? '' : left.map(k => row(k, '<span class="muted">verdeckt</span>')).join('')) + '</div>' : '') + tenCard(st) + (cap && inGame && left.includes(me) ? secret : '');
+  }
+  const title = st.lost ? 'Alle Flammen sind aus' : !st.fails ? 'Perfekt sortiert!' : st.fails === 1 ? 'Eine Flamme ist aus' : st.fails + ' Flammen sind aus';
+  return watch + headHtml(title, st.lost ? 'Damit ist das Spiel verloren.' : st.fails ? 'Rot ist, wer eine kleinere Zahl hatte als die Person davor.' : 'Jede Zahl lag richtig.', { cls:st.fails ? 'no' : 'good' }) + tenFlames(st) + tenCard(st) +
+    (inGame || cap ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Ergebnis')) + '</div>' : '') +
+    '<div class="box plist">' + opened + (st.rest || []).filter(x => pl[x.k]).map(x => row(x.k, '<span class="tn muted"><small>nicht aufgedeckt</small>' + x.n + '</span>')).join('') + '</div>';
+}
+function tenClick(act, v, st, b){
+  if (!['said', 'swap', 'open'].includes(act)) return false;
+  if (act === 'open' && !seat.pick) return true;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  const who = seat.pick; seat.pick = null;
+  if (act === 'said') { seat.unveil = false; drawParty(seat.room, st); }
+  send(act === 'open' ? { t:'open', who, step:st.step } : { t:act, step:st.step });
+  return true;
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 const PARTY = {
@@ -8909,7 +9215,14 @@ const PARTY = {
     rules:[['Werwölfe', 'wolves', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]], ['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]]],
     start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
     main:() => ['day', 'dusk'].includes(I.phase), label:() => ({ deal:'Nacht beginnen', night:'Weiter ohne zu warten', hunter:'Ohne Schuss weiter', day:'Abstimmung starten', vote:'Abstimmung beenden', dusk:'Nacht beginnen' })[I.phase] || 'Weiter',
-    extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null }
+    extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null },
+  ten:{ key:'tenMatch', store:'ten', min:TEN_MIN, adult:true, defaults:{ rounds:5, hard:false }, cats:TEN_CATS, catName:'Themen', short:'Nur für Erwachsene. Antwortet so heftig, wie eure geheime Zahl es verlangt. Ab 3 Spielern.', next:'Nächste Runde',
+    text:'Nur für Erwachsene ab 18: Es geht um Sex, Alkohol und schwarzen Humor. Jeder antwortet laut so harmlos oder so heftig, wie die eigene geheime Zahl es verlangt. Du brauchst kein Spotify.',
+    foot:'Ihr spielt zusammen. Zu Beginn brennt für jeden Spieler eine Flamme, höchstens acht. Deckt der Kapitän eine Zahl auf, die kleiner ist als die davor, geht eine Flamme aus. Brennt nach der letzten Runde noch eine, habt ihr gewonnen. Der Kapitän wechselt jede Runde und darf das Thema einmal tauschen. Ab 9 Spielern bekommt er keine eigene Zahl.',
+    how:'Ab 18. Jeder bekommt geheim eine Zahl von 1 bis 10 und sagt laut eine passende Antwort: 1 ist ganz harmlos, 10 ist richtig heftig. Danach deckt der Kapitän alle von der kleinsten bis zur größten Zahl auf.',
+    rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8']]], ['Flammen', 'hard', [[false, 'Eine pro Spieler'], [true, 'Schwer, halb so viele']]]],
+    start:tenStart, state:tenState, html:tenHtml, sync:tenSync, action:tenAction, force:tenForce, click:tenClick,
+    label:() => I.phase === 'deal' ? 'Alle haben geantwortet' : 'Anderer Kapitän', extra:() => I.phase === 'deal' ? ['Anderes Thema', tenSwap] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -13198,7 +13511,9 @@ const GAMES = [
   { name:'Markenquiz', desc:'Brettspiel mit Logos und Marken', cls:'gbrand', open:() => openParty('brand'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
   { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' },
+  { name:'Top Ten 18+', desc:'Nur für Erwachsene, ab 3 Spielern', cls:'gten', open:() => openParty('ten'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
