@@ -150,6 +150,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gbrand{background:linear-gradient(160deg,#3A4663,#1F2740 55%,#10152A)}
 .gcard.gbrand .gfoot{background:rgba(8,11,26,.86)}
 .gcard.gbrand .gart{height:150px;overflow:visible}
+.gcard.gwolf{background:linear-gradient(160deg,#4B4F8F,#262852 55%,#101128)}
+.gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
@@ -244,6 +246,20 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .iword{margin-top:1rem;padding:1rem;border-radius:22px;background:var(--surface);text-align:center}
 .iword small{display:block;color:var(--muted);font-size:.875rem}
 .iword b{font-family:var(--head);font-size:1.8rem;line-height:1.2;overflow-wrap:anywhere}
+/* Werwölfe: Nachts ist das ganze Handy dunkel, damit es im Raum niemanden verrät */
+html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:rgba(140,150,200,.2);--fill:rgba(140,150,200,.24);--text:#E6E9FA;--muted:#A3AACB;--line:#2A3050;--bar:rgba(5,7,15,.8);--accent:#B9C2FF;--accent-fill:#4A55B8;--ok:#5BD68A;--bad:#FF857E;color-scheme:dark}
+.wnight{padding:1.6rem 1.1rem;border-radius:26px;background:linear-gradient(170deg,#171D3D,#0B0F22);text-align:center}
+.wnight svg{width:3.4rem;height:3.4rem}
+.wnight h2{margin-top:.5rem;font-family:var(--head);font-size:1.8rem;font-weight:700}
+.wnight p{margin:.4rem 0 0;color:var(--muted);text-wrap:balance}
+.isec.wrole{background:linear-gradient(160deg,#4B4F8F,#1D1F44)}
+.ivote button small{display:block;font-size:.8125rem;font-weight:500;opacity:.85}
+.wnews div+div{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+.wnews b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
+.wnews span{color:var(--muted)}
+.wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
+.wmix{margin:.8rem 0 0;text-align:center}
+.wleft{font-variant-numeric:tabular-nums}
 /* Quizboard */
 .bbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:.4rem;margin-top:1rem}
 .bbar>div{padding:.45rem .6rem;border-radius:12px;color:#fff;min-width:0;text-align:center}
@@ -4421,7 +4437,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz', wolf:'Werwölfe' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4568,7 +4584,7 @@ function partyRules(g){
   const p = PARTY[g], r = { off:[], ...p.defaults, ...store.get(p.store, {}) };
   // Früher stand hier die Zahl der Teams
   if ((g === 'board' || g === 'brand') && r.mode !== 'solo') r.mode = 'team';
-  if (!Array.isArray(r.off) || !pickedCats(g, r).length) r.off = p.defaults.off || [];
+  if (!Array.isArray(r.off) || (p.leastCats !== 0 && !pickedCats(g, r).length)) r.off = p.defaults.off || [];
   return r;
 }
 // Laufendes Spiel aus PARTY. Es liegt auf dem Haupthandy, I.game sagt welches.
@@ -4601,13 +4617,13 @@ function renderPartyMenu(){
     for (const [v, t] of opts) { const b = txt('button', r[key] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(r[key] === v)); b.onclick = () => setRule(key, v); seg.append(b); }
     row.append(txt('span', '', label), seg); box.append(row);
   });
-    const cats = catsOf(g), picked = pickedCats(g, r).length, fold = el('details', 'fold'), chips = el('div', 'plchips'), sum = txt('summary', '', 'Kategorien');
+    const cats = catsOf(g), picked = pickedCats(g, r).length, fold = el('details', 'fold'), chips = el('div', 'plchips'), sum = txt('summary', '', p.catName || 'Kategorien');
   sum.append(txt('span', '', picked === cats.length ? 'alle ' + cats.length : picked + ' von ' + cats.length));
   fold.open = catsOpen === g; fold.ontoggle = () => { if (fold.isConnected) catsOpen = fold.open ? g : ''; };
   for (const c of cats) {
     const on = !r.off.includes(c), b = txt('button', 'plchip' + (on ? ' on' : ''), c); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
     b.onclick = () => {
-      const least = p.leastCats || 1;
+      const least = p.leastCats ?? 1;
       if (on && pickedCats(g, r).length <= least) { toast(least > 1 ? 'Mindestens ' + least + ' Kategorien müssen dabei sein.' : 'Mindestens eine Kategorie muss dabei sein.'); return; }
       setRule('off', on ? [...r.off, c] : r.off.filter(x => x !== c));
     };
@@ -4616,6 +4632,7 @@ function renderPartyMenu(){
     fold.append(sum, chips); box.append(fold);
   const own = OWN_UI[g] ? ownOf(g).length : 0, ob = txt('button', 'btn secondary', (OWN_UI[g] || {}).title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
   ob.onclick = () => ownSheet(g); if (OWN_UI[g]) box.append(ob);
+  if (p.menu) p.menu(box);
   const s = savedParty(g), n = room.code ? onlineKeys().size : 0;
   $('#pmResume').hidden = $('#pmDrop').hidden = !s;
   if (s) $('#pmResume').textContent = 'Weiterspielen: ' + roundText({ ...s, game:g });
@@ -4739,7 +4756,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4822,7 +4839,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -4966,7 +4983,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
+const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -4997,7 +5014,7 @@ function renderPartyAdmin(bar, end, nb){
 // Spielerhandy
 function drawParty(r, st){
   st.pl = st.pl || {};
-  const key = st.round + '|' + st.phase;
+  const key = st.round + '|' + st.phase + '|' + (st.call || '');
   if (seat.impKey !== key) { seat.impKey = key; seat.unveil = false; seat.pick = null; if (st.phase === 'deal') seat.looked = 0; }
   if (seat.view !== 'imp') {
     seat.view = 'imp'; seat.formKey = '';
@@ -5014,7 +5031,7 @@ function partyClick(e){
   const b = e.target.closest('[data-act]'), st = seat.room && seat.room.state;
   if (!b || !st || !PARTY[st.game]) return;
   const act = b.dataset.act, v = b.dataset.v, redraw = () => drawParty(seat.room, st);
-  if (act === 'peek') { seat.unveil = !seat.unveil; if (seat.unveil) seat.looked = st.round; redraw(); return; }
+  if (act === 'peek') { seat.unveil = !seat.unveil; if (seat.unveil) { seat.looked = st.round; seat.wolfLook = st.step; } redraw(); return; }
   if (act === 'pick') { seat.pick = v; redraw(); return; }
       if (PARTY[st.game].click && PARTY[st.game].click(act, v, st, b)) return;
   if (act === 'num' && !guessSend()) return;
@@ -8417,6 +8434,394 @@ function brandClick(act, v, st, b){
   send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
   return true;
 }
+/* ---------- Werwölfe ----------
+   Ein Spiel ohne Spielleiter: Das Haupthandy erzählt mit der Sprachausgabe des Geräts, wer wann aufwacht, und gewählt wird am eigenen Handy.
+   Der Ablauf steckt in wolfPlay: Jede Phase wird vorgelesen, wartet auf die Spieler und ruft danach die nächste auf.
+   Nach dem Neuladen fängt die laufende Phase einfach nochmal von vorn an. */
+const WOLF_ROLES = {
+  wolf:{ n:'Werwolf', many:'Werwölfe', d:'Nachts wählt ihr Wölfe gemeinsam ein Opfer. Am Tag darf euch niemand erkennen.' },
+  villager:{ n:'Dorfbewohner', many:'Dorfbewohner', d:'Du schläfst jede Nacht durch. Finde am Tag heraus, wer die Werwölfe sind.' },
+  seer:{ n:'Seherin', d:'Jede Nacht siehst du dir heimlich die Rolle einer Person an.' },
+  witch:{ n:'Hexe', d:'Du hast einen Heiltrank und einen Gifttrank. Jeder wirkt nur einmal im Spiel.' },
+  hunter:{ n:'Jäger', d:'Wenn du stirbst, reißt du noch jemanden mit in den Tod.' },
+  cupid:{ n:'Amor', d:'In der ersten Nacht verliebst du zwei Personen. Stirbt eine davon, stirbt auch die andere.' },
+  guard:{ n:'Leibwächter', d:'Jede Nacht beschützt du eine Person vor den Werwölfen, aber nie zweimal hintereinander dieselbe.' }
+};
+// Reihenfolge = wer bei wenigen Spielern zuerst dabei ist
+const WOLF_SPECIAL = ['seer', 'witch', 'hunter', 'cupid', 'guard'], WOLF_CATS = WOLF_SPECIAL.map(r => WOLF_ROLES[r].n);
+const WOLF_MIN = 4, WOLF_LIMIT = 60, WOLF_NIGHT = ['cupid', 'love', 'guard', 'seer', 'wolf', 'witch'];
+const WOLF_SAY = {
+  deal:['Willkommen in Düsterwald. Schaut euch jetzt verdeckt eure Rolle auf dem Handy an.'],
+  night:['Es wird Nacht in Düsterwald. Alle schließen die Augen.', 'Die Sonne geht unter. Das Dorf schläft ein. Alle schließen die Augen.', 'Nebel zieht durch die Gassen. Es ist Nacht. Alle schließen die Augen.'],
+  cupid:['Amor erwacht. Wähle auf deinem Handy zwei Personen aus, die sich verlieben.', 'Amor schließt die Augen.'],
+  love:['Alle öffnen kurz die Augen und schauen verdeckt auf ihr eigenes Handy. Dort steht, wen Amors Pfeil getroffen hat.', 'Alle schließen wieder die Augen.'],
+  guard:['Der Leibwächter erwacht. Wen möchtest du heute Nacht beschützen?', 'Der Leibwächter schließt die Augen.'],
+  seer:['Die Seherin erwacht. Wessen Rolle möchtest du sehen?', 'Die Seherin schließt die Augen.'],
+  wolf:['Die Werwölfe erwachen und suchen sich ein Opfer.', 'Die Werwölfe schließen die Augen und schlafen wieder ein.'],
+  witch:['Die Hexe erwacht. Auf deinem Handy siehst du, was heute Nacht passiert ist. Möchtest du einen Trank benutzen?', 'Die Hexe schließt die Augen.'],
+  calm:['Es wird Tag. Alle öffnen die Augen. Heute Nacht ist niemand gestorben.', 'Der Hahn kräht. Alle öffnen die Augen. Es war eine ruhige Nacht, alle leben noch.'],
+  dawn:['Es wird Tag. Alle öffnen die Augen.', 'Der Hahn kräht. Alle öffnen die Augen. Doch jemand fehlt.', 'Die Sonne geht auf. Alle öffnen die Augen. Das Dorf erwacht mit einem Schrecken.']
+};
+const WOLF_TEAMS = { village:'Das Dorf gewinnt', wolf:'Die Werwölfe gewinnen', love:'Das Liebespaar gewinnt', none:'Niemand überlebt' };
+const wolfLine = k => WOLF_SAY[k][rnd(WOLF_SAY[k].length)];
+const wolfCount = (n, want) => Math.min(Math.max(1, Math.floor((n - 1) / 2)), want || (n < 7 ? 1 : n < 12 ? 2 : n < 18 ? 3 : 4));
+// Rollen für n Spieler. Sonderrollen gibt es höchstens für knapp die Hälfte, sonst haben die Wölfe keine Chance.
+function wolfMix(n, want, special){
+  const w = wolfCount(n, want), s = special.slice(0, Math.min(n - w - 1, Math.max(1, Math.floor((n - 1) / 2))));
+  return [...Array(w).fill('wolf'), ...s, ...Array(n - w - s.length).fill('villager')];
+}
+const wolfMixText = roles => ['wolf', ...WOLF_SPECIAL, 'villager'].map(r => [r, roles.filter(x => x === r).length]).filter(([, n]) => n).map(([r, n]) => WOLF_SPECIAL.includes(r) ? WOLF_ROLES[r].n : n + ' ' + (n > 1 ? WOLF_ROLES[r].many : WOLF_ROLES[r].n)).join(', ');
+
+/* Stimme */
+let wolfOpen = false, wolfEnd = null, wolfUtter = null, wolfTok = 0;
+const wolfSynth = () => window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+const wolfVoices = () => { const s = wolfSynth(); return s ? s.getVoices().filter(v => /^de\b/i.test(v.lang)) : []; };
+function wolfVoice(){
+  const all = wolfVoices(), own = store.get('wolfVoice', ''), good = v => (/premium|enhanced|erweitert|natural|neural|siri/i.test(v.name) ? 4 : /google/i.test(v.name) ? 2 : 0) + (/^de[-_]DE/i.test(v.lang) ? 1 : 0);
+  return all.find(v => v.voiceURI === own) || [...all].sort((a, b) => good(b) - good(a))[0] || null;
+}
+// Browser erlauben Ton erst nach einem Tippen, deshalb wird die Stimme beim ersten Tippen freigeschaltet
+// Auf dem iPhone soll die Stimme auch im Stummmodus klingen. Danach wieder normal, sonst hält sie später Spotify an.
+const wolfSound = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch {} };
+function wolfUnlock(){
+  const s = wolfSynth();
+  if (wolfOpen || !s || (I ? I.game : curGame()) !== 'wolf' || (seat.code && !seat.admin)) return;
+  wolfOpen = true;
+  wolfSound(true);
+  try { s.speak(new SpeechSynthesisUtterance(' ')); } catch {}
+}
+function wolfHush(){
+  const s = wolfSynth(), end = wolfEnd;
+  try { if (s && (s.speaking || s.pending)) s.cancel(); } catch {}
+  if (end) end();
+}
+// Liest Satz für Satz vor. Ergebnis: ob wirklich etwas zu hören war
+function wolfSpeak(text){
+  wolfHush();
+  const s = wolfSynth(); if (!s) return Promise.resolve(false);
+  return new Promise(res => {
+    const parts = text.match(/[^.!?]+[.!?]*/g) || [text], voice = wolfVoice(); let heard = false, over = false, guard = null;
+    const end = () => { if (over) return; over = true; clearTimeout(guard); if (wolfEnd === end) wolfEnd = null; if (!I) wolfSound(false); res(heard); };
+    const next = () => {
+      if (over) return;
+      const t = (parts.shift() || '').trim(); if (!t) { end(); return; }
+      const u = wolfUtter = new SpeechSynthesisUtterance(t);
+      u.lang = 'de-DE'; if (voice) u.voice = voice; u.rate = .92; u.pitch = .9;
+      u.onstart = () => { heard = true; clearTimeout(guard); guard = setTimeout(end, 4000 + t.length * 160); };
+      u.onend = () => { if (u === wolfUtter) next(); }; u.onerror = () => { if (u === wolfUtter) end(); };
+      clearTimeout(guard); guard = setTimeout(end, 4000);
+      try { s.speak(u); } catch { end(); }
+    };
+    wolfSound(true); wolfEnd = end; next();
+  });
+}
+// Text auf alle Handys und vorlesen. Ohne Stimme bleibt Zeit zum Lesen.
+async function wolfSay(text){
+  const g = I, at = Date.now(); I.say = text; partyPush();
+  if (I.voice) {
+    const heard = await wolfSpeak(text);
+    if (I !== g) return;
+    // Beim Überspringen bricht der Satz ab, das ist kein Fehler
+    if (heard || I.go) { if (heard) I.mute = 0; return; }
+    I.mute = (I.mute || 0) + 1; if (I.mute === 2) partyPush();
+  }
+  while (I === g && !I.go && Date.now() - at < 1500 + text.length * 50) await sleep(150);
+}
+
+/* Ablauf */
+const wolfLive = () => I.order.filter(k => I.pl[k] && I.pl[k].alive), wolfHas = r => wolfLive().filter(k => I.pl[k].role === r);
+const wolfName = k => (I.pl[k] && I.pl[k].name) || '';
+const wolfReady = f => { const on = onlineKeys(), a = wolfLive().filter(k => on.has(k)); return a.length > 0 && a.every(k => f(I.pl[k])); };
+const wolfCross = () => { const l = I.love; return !!l && l.every(k => I.pl[k] && I.pl[k].alive) && (I.pl[l[0]].role === 'wolf') !== (I.pl[l[1]].role === 'wolf'); };
+function wolfStart(r){
+  I = { game:'wolf', phase:'deal', round:0, step:0, want:r.wolves, show:r.show, talk:r.talk, voice:r.voice, special:WOLF_SPECIAL.filter(x => pickedCats('wolf', r).includes(WOLF_ROLES[x].n)), pl:{}, order:[] };
+  wolfDeal();
+}
+function wolfDeal(){
+  partyJoiners();
+  const on = shuffle([...onlineKeys()].filter(k => I.pl[k])), roles = shuffle(wolfMix(on.length, I.want, I.special));
+  for (const p of Object.values(I.pl)) Object.assign(p, { role:null, alive:false, score:0 });
+  on.forEach((k, i) => Object.assign(I.pl[k], { role:roles[i], alive:true }));
+  Object.assign(I, { order:on, roles, love:null, heal:true, poison:true, guarded:null, news:[] });
+  wolfGo({ phase:'deal' });
+}
+function wolfGo(o){
+  Object.assign(I, { call:'', acted:false, go:false, look:null, end:0, votes:null, run:null }, o); I.step++;
+  for (const p of Object.values(I.pl)) { p.ready = false; p.vote = null; }
+  partyPush(); wolfPlay();
+}
+// Nächste Rolle dieser Nacht. Tote Rollen werden nur zum Schein aufgerufen, wenn ihr Tod die Rolle nicht verraten hat.
+function wolfNext(){
+  const at = WOLF_NIGHT.indexOf(I.call), c = WOLF_NIGHT.slice(at + 1).find(x => x === 'love' ? I.round === 1 && I.love : x === 'cupid' ? I.round === 1 && I.roles.includes(x) : I.roles.includes(x) && (!I.show || wolfHas(x).length));
+  if (c) wolfGo({ call:c }); else wolfMorning();
+}
+function wolfKill(k, why){
+  const p = I.pl[k]; if (!p || !p.alive) return;
+  p.alive = false; I.news.push({ k, why });
+  if (p.role === 'hunter' && why !== 'left') I.hunt = k;
+  if (!I.love || !I.love.includes(k)) return;
+  if (why === 'left') I.love = null; else wolfKill(I.love.find(x => x !== k), 'love');
+}
+function wolfMorning(){
+  I.news = []; I.hunt = null;
+  if (I.victim && !I.saved && I.victim !== I.safe) wolfKill(I.victim, 'night');
+  if (I.toxic) wolfKill(I.toxic, 'night');
+  // Wer nachts stirbt, wird in zufälliger Reihenfolge genannt, damit niemand auf die Hexe schließt
+  I.news = [...shuffle(I.news.filter(x => x.why === 'night')), ...I.news.filter(x => x.why !== 'night')];
+  wolfGo({ phase:'dawn' });
+}
+const wolfNewsText = list => list.map(({ k, why }) => wolfName(k) + (why === 'love' ? ' stirbt aus Liebeskummer.' : why === 'vote' ? ' wird vom Dorf verurteilt.' : why === 'shot' ? ' wird vom Jäger erschossen.' : ' ist tot.') + (I.show ? ' Die Rolle war ' + WOLF_ROLES[I.pl[k].role].n + '.' : '')).join(' ');
+function wolfTeam(){
+  const live = wolfLive(), w = wolfHas('wolf').length;
+  if (!live.length) return 'none';
+  if (wolfCross()) return live.length === 2 ? 'love' : null;
+  return !w ? 'village' : w >= live.length - w ? 'wolf' : null;
+}
+function wolfFinish(team){
+  wolfTok++;
+  const won = k => team === 'love' ? I.love.includes(k) : team === 'none' ? false : (I.pl[k].role === 'wolf') === (team === 'wolf');
+  for (const k of I.order) if (I.pl[k]) I.pl[k].score = !I.pl[k].gone && won(k) ? 1 : 0;
+  I.team = team; I.go = false; I.say = WOLF_TEAMS[team] + '.';
+  const text = I.say, voice = I.voice; partyOver(); if (voice) wolfSpeak(text);
+}
+function wolfTally(){
+  const n = {}; for (const k of wolfLive()) { const v = I.pl[k].vote; if (v && v !== '-') n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n)); return Object.keys(n).filter(k => n[k] === max);
+}
+async function wolfPlay(){
+  const g = I, tok = ++wolfTok, ok = () => I === g && tok === wolfTok;
+  const until = async (cond, secs, note, at) => {
+    const t0 = Date.now(); let said = false;
+    while (ok() && !I.go && !cond()) {
+      const s = (Date.now() - t0) / 1000;
+      if (secs && s >= secs) break;
+      if (note && !said && s >= at) { said = true; if (I.voice) wolfSpeak(note); }
+      await sleep(200);
+    }
+    return ok();
+  };
+  const pause = async ms => { await until(() => false, ms / 1000); return ok(); };
+  const news = I.news || [], after = async next => {
+    // Der Jäger schießt, bevor es weitergeht
+    if (I.hunt) { if (await pause(700)) wolfGo({ phase:'hunter', after:next, votes:I.votes }); return; }
+    const team = wolfTeam(); if (team) { if (await pause(1200)) wolfFinish(team); return; }
+    wolfGo({ phase:next, votes:I.votes });
+  };
+  if (I.phase === 'deal') {
+    await wolfSay(wolfLine('deal')); if (!ok()) return;
+    if (await until(() => wolfReady(p => p.ready))) wolfNight();
+  } else if (I.phase === 'night' && !I.call) {
+    await wolfSay(wolfLine('night')); if (await pause(3000)) wolfNext();
+  } else if (I.phase === 'night') {
+    const c = I.call;
+    await wolfSay(WOLF_SAY[c][0]); if (!ok()) return;
+    if (c !== 'love' && !wolfHas(c).length) { if (!(await pause(5000 + rnd(6000)))) return; }
+    else if (!(await until(() => c === 'love' ? wolfReady(p => p.ready) : I.acted, WOLF_LIMIT, 'Noch zwanzig Sekunden.', WOLF_LIMIT - 20))) return;
+    // Zeit um: Bei den Wölfen zählt, was sie bis dahin gewählt haben
+    if (c === 'wolf' && !I.acted) { const top = wolfTally(); I.victim = top.length ? top[rnd(top.length)] : null; }
+    I.acted = true; I.go = false; partyPush();
+    if (!(await pause(900))) return;
+    await wolfSay(WOLF_SAY[c][1]); if (await pause(2200)) wolfNext();
+  } else if (I.phase === 'dawn') {
+    await wolfSay(news.length ? wolfLine('dawn') + ' ' + wolfNewsText(news) : wolfLine('calm')); if (ok()) await after('day');
+  } else if (I.phase === 'verdict') {
+    await wolfSay(news.length ? 'Das Dorf hat entschieden. ' + wolfNewsText(news) : 'Das Dorf kann sich nicht einigen. Heute stirbt niemand.'); if (ok()) await after('dusk');
+  } else if (I.phase === 'hunter') {
+    const h = I.hunt, next = I.after; if (!h) { await after(next); return; }
+    await wolfSay(wolfName(h) + ' war der Jäger und darf noch einen letzten Schuss abgeben.'); if (!ok()) return;
+    if (!(await until(() => I.acted, WOLF_LIMIT))) return;
+    const n = news.length; I.hunt = null; I.go = false; if (I.shot) wolfKill(I.shot, 'shot'); I.shot = null; I.acted = true;
+    await wolfSay(news.length > n ? wolfNewsText(news.slice(n)) : 'Der Jäger schießt daneben.'); if (ok()) await after(next);
+  } else if (I.phase === 'day') {
+    if (I.talk) { I.end = fbNow() + I.talk * 60e3; partyPush(); }
+    await wolfSay('Sprecht miteinander. Wer könnte ein Werwolf sein?'); if (!ok()) return;
+    if (await until(() => wolfReady(p => p.ready) || (I.end && fbNow() >= I.end), I.talk * 60, 'Noch dreißig Sekunden.', I.talk * 60 - 34)) wolfGo({ phase:'vote' });
+  } else if (I.phase === 'vote') {
+    await wolfSay(I.run ? 'Gleichstand. Es gibt eine Stichwahl zwischen ' + listNames(I.run.map(wolfName)) + '.' : 'Es wird abgestimmt. Wählt auf eurem Handy, wen ihr verurteilen wollt.'); if (!ok()) return;
+    if (!(await until(() => wolfReady(p => p.vote)))) return;
+    const top = wolfTally(), votes = Object.fromEntries(wolfLive().map(k => [k, I.pl[k].vote || '-']));
+    if (top.length > 1 && !I.run) { wolfGo({ phase:'vote', run:top }); return; }
+    I.news = []; I.hunt = null; if (top.length === 1) wolfKill(top[0], 'vote');
+    wolfGo({ phase:'verdict', votes });
+  } else if (I.phase === 'dusk') {
+    await wolfSay('Seid ihr bereit für die Nacht? Tippt auf euer Handy.'); if (!ok()) return;
+    if (await until(() => wolfReady(p => p.ready))) wolfNight();
+  }
+}
+function wolfNight(){
+  I.round++; Object.assign(I, { victim:null, saved:false, toxic:null, safe:null, shot:null });
+  wolfGo({ phase:'night' });
+}
+function wolfSync(){
+  partyJoiners();
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  if (I.phase === 'deal') {
+    // Bis zur ersten Nacht darf noch jemand dazukommen oder gehen, dann werden die Rollen neu verteilt
+    if (I.order.some(k => !here.has(k)) || [...onlineKeys()].some(k => !I.order.includes(k))) {
+      if (onlineKeys().size >= WOLF_MIN) { wolfDeal(); return; }
+      for (const k of I.order) if (!here.has(k)) { wolfTok++; wolfHush(); toast('Für Werwölfe braucht ihr mindestens ' + WOLF_MIN + ' Spieler.'); I.team = 'gone'; partyOver(); return; }
+    }
+  } else {
+    const left = wolfLive().filter(k => !here.has(k)), news = I.news;
+    if (left.length) {
+      I.news = []; for (const k of left) { wolfKill(k, 'left'); I.pl[k].gone = true; toast(wolfName(k) + ' hat den Raum verlassen.'); } I.news = news;
+      if (I.phase === 'night' && I.call === 'wolf') wolfAgree();
+      const team = ['day', 'vote', 'dusk'].includes(I.phase) && wolfTeam(); if (team) { wolfHush(); wolfFinish(team); return; }
+      for (const p of Object.values(I.pl)) if (left.includes(p.vote)) p.vote = null;
+    }
+    if (I.hunt && !here.has(I.hunt)) I.acted = true;
+  }
+  // Nach dem Neuladen des Haupthandys läuft noch nichts
+  if (wolfRuns !== I) { wolfRuns = I; wolfPlay(); }
+  partyPush();
+}
+let wolfRuns = null;
+// Alle wachen Wölfe müssen dasselbe Opfer wählen
+function wolfAgree(){
+  const on = onlineKeys(), w = wolfHas('wolf').filter(k => on.has(k)), v = w.length && I.pl[w[0]].vote;
+  if (v && w.every(k => I.pl[k].vote === v)) { I.victim = v; I.acted = true; }
+}
+function wolfAction(k, a){
+  const p = I.pl[k], who = typeof a.who === 'string' ? a.who : '', on = x => wolfLive().includes(x);
+  if (!p || !I.order.includes(k) || a.step !== I.step) return;
+  if (I.phase === 'hunter') { if (I.hunt !== k || I.acted || a.t !== 'act' || !on(who)) return; I.shot = who; I.acted = true; partyPush(); return; }
+  if (!p.alive) return;
+  if (a.t === 'ready' && (['deal', 'day', 'dusk'].includes(I.phase) || I.call === 'love')) p.ready = true;
+  else if (a.t === 'ready' && I.call === 'seer' && p.role === 'seer' && I.look) I.acted = true;
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && (who === '-' || (who !== k && on(who) && (!I.run || I.run.includes(who))))) p.vote = who;
+  else if (a.t === 'act' && I.phase === 'night' && p.role === I.call && !I.acted) {
+    if (I.call === 'cupid') { const two = String(a.two || ''); if (!on(who) || !on(two) || who === two) return; I.love = [who, two]; I.acted = true; }
+    else if (I.call === 'guard') { if (!on(who) || who === I.guarded) return; I.safe = I.guarded = who; I.acted = true; }
+    else if (I.call === 'seer') { if (!I.look && on(who) && who !== k) I.look = { k:who, role:I.pl[who].role }; else return; }
+    else if (I.call === 'wolf') { if (!on(who) || I.pl[who].role === 'wolf') return; p.vote = who; wolfAgree(); }
+    else {
+      if (who && (!on(who) || !I.poison || who === k)) return;
+      if (a.heal && I.heal && I.victim) { I.heal = false; I.saved = true; }
+      if (who) { I.poison = false; I.toxic = who; }
+      I.acted = true;
+    }
+  }
+  else return;
+  partyPush();
+}
+// „Weiter“ am Haupthandy: Satz abbrechen und nicht länger warten
+function wolfForce(){ I.go = true; wolfHush(); }
+/* Zustand für die Handys. Rollen stehen bis zum Schluss nur im eigenen Eintrag unter „sec“, Tote sehen alle. */
+function wolfState(){
+  const over = I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), asleep = I.phase === 'night', live = wolfLive();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score || 0, alive:!!p.alive, on:on.has(k), role:over || (!p.alive && p.role && I.show) || (k === I.hunt && I.phase === 'hunter') ? p.role : null,
+      done:!asleep && (I.phase === 'vote' ? !!p.vote : !!p.ready), vote:I.votes ? I.votes[k] || null : null };
+    if (over || !p.role) continue;
+    const s = sec[k] = { role:p.role, mates:p.role === 'wolf' ? I.order.filter(x => x !== k && I.pl[x] && I.pl[x].role === 'wolf').map(wolfName) : [], love:I.love && I.love.includes(k) && (I.phase !== 'night' || I.call !== 'cupid') ? wolfName(I.love.find(x => x !== k)) : '' };
+    if (!p.alive && k !== I.hunt) s.all = Object.fromEntries(I.order.filter(x => I.pl[x]).map(x => [x, I.pl[x].role]));
+    if (I.phase === 'hunter' && k === I.hunt && !I.acted) s.act = { c:'hunter' };
+    if (asleep && I.call === 'love' && p.alive) s.act = { c:'love', done:!!p.ready };
+    if (asleep && p.alive && p.role === I.call && !I.acted) s.act = { c:I.call, no:I.call === 'guard' ? I.guarded : null, look:I.look,
+      votes:I.call === 'wolf' ? Object.fromEntries(live.filter(x => I.pl[x].role === 'wolf' && I.pl[x].vote).map(x => [x, I.pl[x].vote])) : null,
+      ...(I.call === 'witch' ? { heal:I.heal, poison:I.poison, victim:I.heal ? I.victim : null } : {}) };
+  }
+  return { game:'wolf', mode:'wolf', phase:I.phase, round:I.round, step:I.step, order:I.order, pl, sec, say:I.say || '', voice:I.voice, mute:!!(I.voice && I.mute > 1), call:asleep ? I.call : I.run ? 'run' : '', mix:wolfMixText(I.roles || []),
+    news:I.news || [], show:I.show, end:I.end || 0, run:I.run, hunt:I.phase === 'hunter' ? I.hunt : null, team:over ? I.team : null, love:over ? I.love : null, winners:I.winners || null, kicked:room.kicked };
+}
+
+/* Anzeige */
+const WOLF_MOON = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M42 6a27 27 0 1 0 16 38A24 24 0 0 1 42 6z" fill="#F6E7B0"/></svg>';
+const wolfRow = (name, right) => '<div class="drow"><span class="dn">' + esc(name) + '</span>' + right + '</div>';
+function wolfHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), mine = me && order.includes(me) ? pl[me] : null, sec = (mine && (st.sec || {})[me]) || {}, live = !!(mine && mine.alive), role = r => (WOLF_ROLES[r] || {}).n || '';
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), alive = order.filter(k => pl[k].alive), pick = seat.pick;
+  const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const grid = (keys, on, sub) => '<div class="ivote">' + keys.map(k => '<button type="button" class="' + (on(k) ? 'on' : '') + '" aria-pressed="' + on(k) + '" data-act="' + (sub && sub.act || 'pick') + '" data-v="' + esc(k) + '">' + esc(you(k)) + (sub && sub.text && sub.text(k) ? '<small>' + esc(sub.text(k)) + '</small>' : '') + '</button>').join('') + '</div>';
+  const mute = st.mute && (!me || seat.admin) ? '<div class="result no">Die Stimme ist auf diesem Handy nicht zu hören. Tippe auf „Nochmal vorlesen“ und prüfe Lautstärke und Stummschaltung.</div>' : '';
+  const watch = me && !mine ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
+  const card = !sec.role ? '' : seat.unveil
+    ? '<button type="button" class="isec wrole open" data-act="peek"><small>Du bist</small><b>' + esc(role(sec.role)) + '</b><small>' + esc(WOLF_ROLES[sec.role].d) + '</small>' + ((sec.mates || []).length ? '<small>Mit dir: ' + esc(listNames(sec.mates)) + '</small>' : '') + (sec.love ? '<small>Verliebt in ' + esc(sec.love) + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec wrole" data-act="peek">' + IMP_ICON + '<b>Deine Rolle ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const list = () => '<div class="box done"><h2>' + alive.length + ' von ' + order.length + ' leben noch</h2>' + [...alive, ...order.filter(k => !pl[k].alive)].map(k => {
+    const r = pl[k].role || (sec.all || {})[k], v = pl[k].vote;
+    return wolfRow(you(k), '<span class="muted">' + esc([v ? v === '-' ? 'enthalten' : 'gegen ' + nm(v) : '', r ? role(r) : '', pl[k].alive ? '' : 'tot'].filter(Boolean).join(', ')) + '</span>'); }).join('') + '</div>';
+  const count = word => { const a = alive.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const ready = label => !live ? '' : '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('wready', label)) + '</div>';
+  const why = { love:'stirbt aus Liebeskummer', vote:'wurde verurteilt', shot:'wurde vom Jäger erschossen', night:'hat die Nacht nicht überlebt' };
+  const news = none => (st.news || []).length ? '<div class="box wnews">' + st.news.map(x => '<div><b>' + esc(you(x.k)) + '</b><span>' + esc(why[x.why] || '') + (pl[x.k] && pl[x.k].role ? ', Rolle: ' + esc(role(pl[x.k].role)) : '') + '</span></div>').join('') + '</div>' : '<div class="result info">' + none + '</div>';
+  const dead = mine && !live && st.hunt !== me ? '<div class="result info">Du bist tot. Du siehst alle Rollen, verrate aber nichts.</div>' : '';
+
+  if (st.phase === 'over') {
+    if (st.team === 'gone') return whoHtml('Werwölfe', 'Abgebrochen', 'Es sind zu wenige Spieler da.') + eveBox(st.eve, me);
+    const won = me && (st.winners || []).includes(me);
+    return whoHtml('Spiel vorbei', WOLF_TEAMS[st.team] || '', st.team === 'none' ? 'Alle sind tot.' : '') + (mine ? '<div class="result ' + (won ? 'good">Du hast gewonnen!' : 'no">Du hast verloren.') + '</div>' : '') +
+      '<div class="box done"><h2>Alle Rollen</h2>' + order.map(k => wolfRow(you(k) + ((st.love || []).includes(k) ? ' ♥' : ''), '<span class="' + ((st.winners || []).includes(k) ? 'ok' : 'muted') + '">' + esc(role(pl[k].role) + (pl[k].alive ? '' : ', tot')) + '</span>')).join('') + '</div>' + eveBox(st.eve, me);
+  }
+  if (st.phase === 'deal') return mute + watch + whoHtml('Werwölfe', mine ? 'Schau deine Rolle an' : 'Rollen sind verteilt', me ? '' : 'Jeder sieht am eigenen Handy nach') + card +
+    (live ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.wolfLook === st.step ? btn('wready', 'Gemerkt') : '') + '</div>' : '') + count('sind bereit') + '<p class="muted small wmix">Im Spiel: ' + esc(st.mix) + '</p>';
+  if (st.phase === 'night') {
+    const a = sec.act, box = (title, text, inner) => mute + '<div class="wnight">' + WOLF_MOON + '<h2>' + esc(title) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + '</div>' + (inner || '');
+    if (!a) return box(dead ? 'Du bist tot' : live && st.voice ? 'Augen zu' : 'Nacht ' + st.round, dead ? 'Du darfst zuschauen, aber nichts verraten.' : live && !st.voice ? 'Warte, bis du dran bist. ' + st.say : st.say, dead ? list() : watch);
+    if (a.c === 'love') return box(sec.love ? 'Du bist verliebt' : 'Kein Pfeil für dich', sec.love ? 'Dein Herz gehört ' + sec.love + '. Stirbt einer von euch, stirbt auch der andere. Seid ihr am Ende nur noch zu zweit, gewinnt ihr zusammen.' : 'Amor hat zwei andere getroffen. Lass dir nichts anmerken.', '<div class="actions">' + (a.done ? '<p class="status">Augen zu</p>' : btn('wready', 'Gemerkt, Augen zu')) + '</div>');
+    if (a.c === 'cupid') { const d = wolfDuo(st); return box('Amor', 'Wen verliebst du? Du darfst dich auch selbst wählen.', grid(alive, k => d.includes(k), { act:'wduo' }) + '<div class="actions">' + btn('wact', d.length === 2 ? 'Verlieben' : 'Wähle zwei Personen', d.length !== 2) + '</div>'); }
+    if (a.c === 'guard') return box('Leibwächter', a.no && alive.includes(a.no) ? nm(a.no) + ' war letzte Nacht dran und geht heute nicht.' : 'Wen beschützt du heute Nacht?', grid(alive.filter(k => k !== a.no), k => k === pick) + '<div class="actions">' + btn('wact', pick ? nm(pick) + ' beschützen' : 'Tippe auf einen Namen', !pick) + '</div>');
+    if (a.c === 'seer') return a.look ? box(nm(a.look.k), 'Rolle: ' + role(a.look.role), '<div class="actions">' + btn('wready', 'Gemerkt, Augen zu') + '</div>')
+      : box('Seherin', 'Wessen Rolle möchtest du sehen?', grid(alive.filter(k => k !== me), k => k === pick) + '<div class="actions">' + btn('wact', pick ? 'Rolle von ' + nm(pick) + ' ansehen' : 'Tippe auf einen Namen', !pick) + '</div>');
+    if (a.c === 'wolf') {
+      const v = a.votes || {}, mates = sec.mates || [], sent = v[me], from = k => Object.keys(v).filter(x => v[x] === k && x !== me).map(nm);
+      return box('Werwölfe', mates.length ? 'Einigt euch leise auf ein Opfer. Mit dir: ' + listNames(mates) + '.' : 'Wen frisst du heute Nacht?', grid(alive.filter(k => k !== me && !mates.includes(nm(k))), k => k === (pick || sent), { text:k => from(k).length ? 'gewählt von ' + listNames(from(k)) : '' }) +
+        '<div class="actions">' + (sent && (!pick || pick === sent) ? '<p class="status">Warte auf die anderen Wölfe. Du kannst noch umentscheiden.</p>' : btn('wact', pick ? nm(pick) + ' fressen' : 'Tippe auf einen Namen', !pick)) + '</div>');
+    }
+    const healed = a.victim && seat.wolfHeal === st.step, end = healed || pick ? 'Bestätigen, Augen zu' : 'Nichts tun, Augen zu';
+    return box('Hexe', !a.heal && !a.poison ? 'Deine Tränke sind aufgebraucht.' : a.victim ? 'Die Werwölfe haben ' + (a.victim === me ? 'dich' : nm(a.victim)) + ' angegriffen.' : a.heal ? 'Die Werwölfe haben niemanden angegriffen.' : 'Der Heiltrank ist aufgebraucht, deshalb erfährst du das Opfer nicht.',
+      (a.victim ? '<div class="actions">' + btn('wheal', healed ? '✓ Heiltrank wird benutzt' : (a.victim === me ? 'Dich selbst' : nm(a.victim)) + ' heilen', false, healed ? 'primary' : 'secondary') + '</div>' : '') +
+      (a.poison ? '<h2 class="wsub">Gifttrank</h2>' + grid(alive.filter(k => k !== me), k => k === pick, { act:'wtox' }) : '') + '<div class="actions">' + btn('wact', end) + '</div>');
+  }
+  if (st.phase === 'hunter') return mute + watch + dead + (sec.act ? whoHtml('Du bist der Jäger', 'Letzter Schuss', 'Wen reißt du mit?') + grid(alive, k => k === pick) + '<div class="actions">' + btn('wact', pick ? 'Auf ' + nm(pick) + ' schießen' : 'Tippe auf einen Namen', !pick) + '</div>'
+    : whoHtml('Der Jäger', nm(st.hunt), 'gibt den letzten Schuss ab')) + news('') + list();
+  if (st.phase === 'dawn') return mute + watch + whoHtml('Nacht ' + st.round + ' ist vorbei', 'Es wird Tag', '') + dead + news('Heute Nacht ist niemand gestorben.') + list();
+  if (st.phase === 'day') return mute + watch + whoHtml('Tag ' + st.round, 'Wer ist der Werwolf?', '') + (st.end ? '<p class="status wleft" data-end="' + st.end + '"></p>' : '') + dead + news('Heute Nacht ist niemand gestorben.') + ready('Bereit zur Abstimmung') + count('sind bereit') + (live ? card : '') + list();
+  if (st.phase === 'vote') {
+    const can = (st.run || alive).filter(k => k !== me && pl[k] && pl[k].alive);
+    return mute + watch + whoHtml(st.run ? 'Stichwahl' : 'Abstimmung', 'Wer soll sterben?', live && !mine.done ? 'Deine Stimme sehen alle erst am Ende.' : '') + dead +
+      (!live ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : grid(can, k => k === pick) + '<div class="actions">' + btn('wvote', pick ? nm(pick) + ' verurteilen' : 'Tippe auf einen Namen', !pick) + btn('wskip', 'Enthalten', false, 'secondary') + '</div>') + count('haben abgestimmt');
+  }
+  return mute + watch + whoHtml('Tag ' + st.round, 'Das Urteil', '') + dead + news('Keine Mehrheit. Heute stirbt niemand.') + (st.phase === 'dusk' ? ready('Bereit für die Nacht') + count('sind bereit') : '') + list();
+}
+const wolfDuo = st => seat.duo && seat.duo.step === st.step ? seat.duo.l : [];
+let wolfTick = null;
+function wolfAfter(){
+  const draw = () => { const e = document.querySelectorAll('.wleft'); if (!e.length) { clearInterval(wolfTick); wolfTick = null; return; }
+    e.forEach(x => { const s = Math.max(0, Math.ceil((Number(x.dataset.end) - fbNow()) / 1000)), t = s ? 'Noch ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : 'Zeit um'; if (x.textContent !== t) x.textContent = t; }); };
+  draw(); if (!wolfTick && document.querySelector('.wleft')) wolfTick = setInterval(draw, 500);
+}
+function wolfClick(act, v, st, b){
+  const redraw = () => drawParty(seat.room, st), go = a => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); send({ ...a, step:st.step }); };
+  if (act === 'wready') { seat.unveil = false; go({ t:'ready' }); }
+  else if (act === 'wduo') { const d = wolfDuo(st); seat.duo = { step:st.step, l:d.includes(v) ? d.filter(x => x !== v) : [...d, v].slice(-2) }; redraw(); }
+  else if (act === 'wheal') { seat.wolfHeal = seat.wolfHeal === st.step ? 0 : st.step; redraw(); }
+  else if (act === 'wtox') { seat.pick = seat.pick === v ? null : v; redraw(); }
+  else if (act === 'wvote') go({ t:'vote', who:seat.pick });
+  else if (act === 'wskip') go({ t:'vote', who:'-' });
+  else if (act === 'wact') { const d = wolfDuo(st); if (st.call === 'cupid') { go({ t:'act', who:d[0], two:d[1] }); } else go({ t:'act', who:seat.pick || '', heal:st.call === 'witch' && seat.wolfHeal === st.step }); }
+  else return false;
+  return true;
+}
+// Im Spielmenü: Stimme aussuchen und anhören
+function wolfMenu(box){
+  const n = room.code ? onlineKeys().size : 0, r = partyRules('wolf');
+  if (n >= WOLF_MIN) box.append(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + wolfMixText(wolfMix(n, r.wolves, WOLF_SPECIAL.filter(x => !r.off.includes(WOLF_ROLES[x].n)))) + '.'));
+  if (!r.voice) return;
+  const all = wolfVoices(), cur = wolfVoice();
+  if (all.length > 1) {
+    const row = el('div', 'row2'), s = el('select'); s.id = 'wolfVoice'; s.setAttribute('aria-label', 'Stimme');
+    for (const v of all) { const o = txt('option', '', v.name.replace(/\s*\(.*$/, '').slice(0, 28)); o.value = v.voiceURI; o.selected = v === cur; s.append(o); }
+    s.onchange = () => store.set('wolfVoice', s.value); row.append(txt('span', '', 'Stimme'), s); box.append(row);
+  }
+  const b = txt('button', 'btn secondary', 'Stimme anhören'); b.type = 'button'; b.id = 'wolfTest'; b.style.marginTop = '.6rem';
+  b.onclick = async () => { if (!(await wolfSpeak('Es wird Nacht in Düsterwald. Alle schließen die Augen.'))) toast('Auf diesem Gerät ist keine Stimme zu hören. Prüfe Lautstärke und Stummschaltung.'); };
+  box.append(b);
+}
+const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
+if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
+document.addEventListener('click', wolfUnlock, true);
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 const PARTY = {
@@ -8460,7 +8865,15 @@ const PARTY = {
     rules:[['Wer spielt', 'mode', [['solo', 'Jeder gegen jeden'], ['team', 'In Teams']]], ['Spielbrett', 'len', [['full', 'Ganzer Weg'], ['half', 'Nur innen, kürzer']]], ['Wer wertet', 'judge', [['qm', 'Quizmaster'], ['auto', 'Die App'], ['mod', 'Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[30, '30 s'], [45, '45 s'], [90, '90 s'], [0, 'Ohne']]]],
     start:brandStart, state:brandState, html:brandHtml, sync:brandSync, action:brandAction, force:brandForce, keep:boardKeep, after:boardAfter, click:brandClick, host:brandHost,
     main:() => I.phase !== 'answer', label:() => ({ teams:'Los geht’s', card:'Karte ziehen', answer:brandMod() && !brandQm() ? 'Falsch' : seat.admin && brandQm() === seat.key ? '' : 'Als falsch werten' })[I.phase] ?? 'Weiter',
-    extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null }
+    extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null },
+  wolf:{ key:'wolfMatch', store:'wolf', min:WOLF_MIN, unit:'Nacht', defaults:{ wolves:0, show:true, talk:3, voice:true, off:[WOLF_ROLES.guard.n] }, cats:WOLF_CATS, catName:'Sonderrollen', leastCats:0, short:'Nachts jagen die Werwölfe, am Tag sucht das Dorf nach ihnen. Ab 4 Spielern, am besten ab 6.', next:'Weiter',
+    text:'Das Haupthandy erzählt die Geschichte, deshalb spielen alle mit. Stellt es laut und legt es in die Mitte. Du brauchst kein Spotify.',
+    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Lasst die Handys nachts leise und schaltet am Haupthandy den Stummmodus aus.',
+    how:'Jeder bekommt heimlich eine Rolle. Nachts sind alle Augen zu, und das Haupthandy ruft auf, wer aufwacht und am eigenen Handy wählt. Am Tag stimmt ihr ab, wer ein Werwolf sein könnte.',
+    rules:[['Werwölfe', 'wolves', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]], ['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]]],
+    start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
+    main:() => ['day', 'dusk'].includes(I.phase), label:() => ({ deal:'Nacht beginnen', night:'Weiter ohne zu warten', hunter:'Ohne Schuss weiter', day:'Abstimmung starten', vote:'Abstimmung beenden', dusk:'Nacht beginnen' })[I.phase] || 'Weiter',
+    extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -12746,7 +13159,9 @@ const GAMES = [
   { name:'Wer lügt?', desc:'Ab 2 Spielern', cls:'glie', open:() => openParty('lie'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' },
   { name:'Markenquiz', desc:'Brettspiel mit Logos und Marken', cls:'gbrand', open:() => openParty('brand'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
+  { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
