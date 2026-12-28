@@ -154,6 +154,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gbrand .gart{height:150px;overflow:visible}
 .gcard.gwolf{background:linear-gradient(160deg,#4B4F8F,#262852 55%,#101128)}
 .gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
+.gcard.gagent{background:linear-gradient(160deg,#D0A02C,#80590E 55%,#362506)}
+.gcard.gagent .gfoot{background:rgba(40,26,2,.84)}
 .gcard.gten{background:linear-gradient(160deg,#4A4A52,#232327 55%,#0E0E10)}
 .gcard.gten .gfoot{background:rgba(8,8,10,.84)}
 .gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
@@ -542,6 +544,34 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 .wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
 .wmix{margin:.8rem 0 0;text-align:center}
 .wleft{font-variant-numeric:tabular-nums}
+/* Secret Agents */
+.atrack{display:flex;justify-content:center;gap:.55rem;margin:.2rem 0 1rem}
+.atrack i{position:relative;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--surface);color:var(--muted);font-style:normal;font-weight:700;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.atrack .now i{color:var(--text);box-shadow:0 0 0 2.5px var(--accent-fill)}
+.atrack .ok i{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+.atrack .bad i{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+.atrack sup{position:absolute;right:-.35rem;top:-.3rem;padding:.12rem .3rem;border-radius:99px;background:var(--text);color:var(--bg);font-size:.6875rem;line-height:1.2}
+.ajob p{margin:.45rem 0 0}
+.ajob .brtop small{flex:none}
+.agrid>div+div>.ajob:first-child{margin-top:1rem}
+.isec.arole{background:linear-gradient(160deg,#8A6414,#33240A)}
+.isec.arole.small{min-height:0;padding:.9rem;border-radius:22px}
+.isec.arole.small svg{width:1.8rem;height:1.8rem}
+.isec.arole.small b{font-size:1.0625rem}
+.isec.arole.small.open b{font-size:1.6rem}
+.avotes{margin-top:.4rem}
+.acards button{min-height:112px;border-radius:22px;font-size:1.25rem}
+.brtries h2{margin:.7rem 0 .2rem}
+.brturn .brpin.mk{color:inherit}
+.brturn.good .brpin.mk{color:var(--ok)}
+.brturn.no .brpin.mk{color:var(--bad)}
+#tvBody>.iplay:has(.agrid){max-width:none}
+#tvBody .agrid{display:grid;grid-template-columns:1.2fr 1fr;gap:0 2.5rem;align-items:start}
+#tvBody .agrid:not(:has(>div:last-child>*)){grid-template-columns:minmax(0,46rem);justify-content:center}
+#tvBody .agrid>div:last-child>:first-child{margin-top:0}
+#tvBody .atrack i{width:4rem;height:4rem;font-size:1.6rem}
+#tvBody .atrack sup{font-size:1rem}
+#tvBody .ajob p{font-size:1.3rem}
 /* Top Ten 18+ */
 .t18{display:inline-block;vertical-align:.08em;margin-right:.15rem;padding:.1rem .4rem;border-radius:7px;background:#B3261E;color:#fff;font-style:normal;font-weight:700;font-size:.8125rem;line-height:1.3}
 .tscale{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}
@@ -4585,7 +4615,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4910,7 +4940,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4993,7 +5023,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('agent') ? ' Secret Agents geht ab ' + AGENT_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -9495,6 +9525,247 @@ function wolfMenu(box){
 const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
 if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
 document.addEventListener('click', wolfUnlock, true);
+/* ---------- Secret Agents ----------
+   Ein Team gegen heimliche Verräter: Reihum stellt jemand ein Team auf, alle stimmen darüber ab, dann gibt jeder im Team verdeckt eine Karte ab.
+   Eine Sabotage lässt die Mission scheitern. Wer zuerst die Mehrheit der Missionen für sich entscheidet, gewinnt.
+   Zeilen: Titel|Auftrag|wenn es klappt|wenn es scheitert. Die Missionen sind selbst geschrieben. */
+const AGENT_MISSIONS = {
+'Großstadt':`Der vertauschte Koffer|Am Hauptbahnhof steht ein Koffer im falschen Schließfach. Holt ihn, bevor es jemand merkt.|Der Koffer ist da. Darin liegt sogar noch ein belegtes Brötchen.|Im Koffer liegen nur Socken. Jemand war schneller.
+Dönerbude Nummer 7|In der Knoblauchsoße steckt ein Mikrochip. Bestellt unauffällig und kaut vorsichtig.|Der Chip ist gesichert. Ihr riecht noch drei Tage danach.|Jemand hat „mit alles“ gerufen. Der Chip ist verschluckt.
+Stromausfall um Mitternacht|Schaltet im Rathaus für genau 60 Sekunden das Licht aus.|Eine Minute Dunkelheit, und niemand hat etwas bemerkt.|Statt dem Licht ging die Sirene an.
+Der Mann mit dem Dackel|Im Stadtpark übergibt ein Mann mit Dackel geheime Pläne. Findet den richtigen Dackel.|Der Dackel hieß Waldi, die Pläne sind echt.|Falscher Dackel. Er hat die Pläne gefressen.
+Dach über der Oper|Seilt euch während der Vorstellung ab und fotografiert die Gästeliste.|Das Publikum hielt euch für einen Teil des Stücks.|Jemand hat das Seil gelockert. Ihr hängt jetzt im Kronleuchter.
+Linie 13|In der letzten Straßenbahn fährt ein Kurier mit. Tauscht seine Zeitung gegen unsere.|Der Kurier liest jetzt den Wetterbericht von gestern.|Der Kurier wurde gewarnt und ist eine Station früher ausgestiegen.
+Der falsche Paketbote|Gebt euch als Paketdienst aus und bringt ein Abhörgerät ins Hochhaus.|Zugestellt, und der Nachbar hat sogar unterschrieben.|Das Gerät liegt jetzt in einer Packstation. In welcher, weiß niemand.
+Graffiti mit Botschaft|An einer Brücke steht ein verschlüsselter Spruch. Schreibt ihn ab, bevor die Stadtreinigung kommt.|Der Code ist geknackt, der Spruch war trotzdem hässlich.|Jemand hat die Wand überstrichen. Die Farbe ist noch nass.`,
+'Feine Gesellschaft':`Champagner und Lügen|Schleicht euch auf die Gala und kopiert den Tresorschlüssel der Gastgeberin.|Der Schlüssel ist kopiert, die Häppchen waren auch gut.|Jemand hat die Security eingeweiht. Ihr wurdet vor dem Dessert hinausbegleitet.
+Der gefälschte Meister|Tauscht im Museum das echte Gemälde gegen die Fälschung aus.|Der Museumsdirektor lobt die Pinselführung der Fälschung.|Die Fälschung hing verkehrt herum. Der Alarm hing richtig.
+Das letzte Gebot|Ersteigert bei der Auktion die hässliche Vase. Darin steckt der Datenträger.|Zum Ersten, zum Zweiten, zum Dritten: Die Vase gehört euch.|Jemand hat immer weiter überboten. Die Vase gehört jetzt der Gegenseite.
+Maskenball im Schloss|Findet unter 200 Masken die Person mit dem silbernen Ring.|Ring gefunden, Walzer überlebt.|Jemand hat vorher die Ringe verteilt. Plötzlich hatten alle einen.
+Schach mit dem Baron|Lenkt den Baron beim Schach ab, während das Team sein Arbeitszimmer durchsucht.|Schachmatt, und der Ordner ist in der Tasche.|Ein leises Husten zu viel. Der Baron hat das Spiel durchschaut.
+Pferderennen|Einer der Jockeys schmuggelt Mikrofilme. Findet heraus, welcher.|Es war Startnummer 4. Ihr habt nebenbei sogar gewonnen.|Jemand hat die Startnummern vertauscht. Ihr habt ein Pferd verhört.
+Dinner mit acht Gängen|Mischt dem Minister das Wahrheitsserum in die Suppe.|Er redet. Leider auch sehr viel über seine Ehe.|Die Teller wurden vertauscht. Jetzt redet ihr.
+Die Yacht des Reeders|Befestigt vor dem Auslaufen einen Peilsender am Rumpf.|Der Sender funkt klar und deutlich.|Der Sender hängt an einem Tretboot.`,
+'Auf Reisen':`Schlafwagen nach Osten|In Abteil 9 schläft jemand mit einem Aktenkoffer am Handgelenk. Öffnet ihn, ohne zu wecken.|Er schnarcht noch immer, der Koffer ist leer.|Jemand hat die Notbremse gezogen.
+Hütte über den Wolken|Fahrt mit der Seilbahn zur Berghütte und findet den Funker.|Der Funker ist enttarnt. Der Kaiserschmarrn war hervorragend.|Die Gondel blieb auf halber Strecke stehen. Sicher kein Zufall.
+Oase ohne Namen|Trefft in der Wüste eine Informantin. Sie erkennt euch am Losungswort.|Das Losungswort stimmte, die Karte ist echt.|Jemand hat das Losungswort geändert. Sie ist weggeritten.
+Grenze bei Nebel|Bringt eine Wissenschaftlerin unbemerkt über die Grenze.|Sie ist in Sicherheit und fragt nach dem WLAN.|Am Schlagbaum wartete schon ein Empfangskomitee.
+Handgepäck|Schmuggelt den Prototyp durch die Sicherheitskontrolle am Flughafen.|Alle haben nur auf die Wasserflasche geachtet.|Jemand hat „Schaut mal in die Tasche“ geflüstert.
+Hotel am Hafen|Zimmer 312 wird abgehört. Findet alle Wanzen vor dem Frühstück.|Sechs Wanzen gefunden, eine davon war echt.|Die siebte Wanze lief die ganze Zeit mit.
+Kreuzfahrt mit Kapitänsdinner|Findet heraus, was wirklich in Rettungsboot 5 liegt.|Goldbarren, sauber gestapelt und jetzt fotografiert.|Rettungsboot 5 war plötzlich auf See. Ohne euch.
+Expedition ins Eis|In einer verlassenen Forschungsstation läuft noch ein Computer. Sichert die Daten.|Daten gesichert, Finger noch dran.|Jemand hat die Heizung abgestellt. Die Festplatte ist eingefroren.`,
+'Labor und Technik':`Die Formel im Kühlschrank|Im Labor steht die Formel auf einem Joghurtbecher. Bringt ihn ungeöffnet mit.|Formel gesichert, Haltbarkeit bis Freitag.|Jemand hatte Hunger.
+Roter oder blauer Draht|Entschärft den Störsender im Keller. Es gibt zwei Drähte und keine Anleitung.|Der blaue war richtig. Glück gehört dazu.|Jemand hat beide Drähte rot angemalt.
+Satellit im Ruhestand|Übernehmt für zehn Minuten einen alten Satelliten und richtet ihn neu aus.|Ihr habt gestochen scharfe Bilder. Und einmal Sportschau.|Der Satellit fotografiert jetzt nur noch den Mond.
+Passwort: Passwort|Knackt den Rechner des Geheimdienstes, ohne den dritten Fehlversuch auszulösen.|Es war der Name seiner Katze.|Drei Fehlversuche in drei Sekunden. Das war Absicht.
+Der Roboterhund|Ein Wachroboter bewacht das Lager. Bringt ihm „Sitz“ bei.|Er sitzt. Er gibt sogar Pfote.|Jemand hat ihm „Fass“ beigebracht.
+Fingerabdruck gesucht|Besorgt einen Abdruck der Chefin vom Kaffeebecher und öffnet damit die Tür.|Die Tür ist offen, der Kaffee war kalt.|Der Becher wurde vorher gespült.
+Funkstille|Legt für fünf Minuten das Funknetz der Gegenseite lahm.|Fünf Minuten herrliche Ruhe.|Lahmgelegt wurde nur euer eigenes.
+Testlauf im Windkanal|Tauscht den Bauplan der Drohne gegen einen für einen Papierflieger.|Die Gegenseite baut jetzt sehr teure Papierflieger.|Der echte Plan flog durch den Windkanal davon.`
+};
+const AGENT_CATS = Object.keys(AGENT_MISSIONS), AGENT_MIN = 5, AGENT_TRIES = 5;
+const AGENT_ROLES = { agent:['Agent', 'Finde heraus, wer die Verräter sind, und bring die Missionen durch.'], bad:['Verräter', 'Sabotiere Missionen, ohne aufzufliegen.'] };
+// Wie viele Verräter mitspielen. Sie müssen immer in der Unterzahl sein.
+const agentBad = (n, want) => Math.max(1, Math.min(Math.floor((n - 1) / 2), want || Math.ceil(n / 3)));
+// Teamgröße je Mission
+const agentSizes = (n, len) => (n < 6 ? [2, 3, 2, 3, 3] : n === 6 ? [2, 3, 4, 3, 4] : n === 7 ? [2, 3, 3, 4, 4] : n < 11 ? [3, 4, 4, 5, 5] : [4, 5, 5, 6, 6]).slice(0, len);
+const agentGoal = len => Math.floor(len / 2) + 1;
+// In großen Runden braucht die vierte Mission zwei Sabotagen, sonst hätten es die Verräter zu leicht
+const agentNeed = (st, i) => st.dbl && i === 3 ? 2 : 1;
+const agentMix = (n, bad) => (n - bad) + ' Agenten und ' + (bad === 1 ? '1 Verräter' : bad + ' Verräter');
+const agentHere = () => I.order.filter(k => I.pl[k] && !I.pl[k].gone);
+const agentSize = () => Math.min(I.sizes[I.round - 1], agentHere().length);
+function agentStart(r){
+  I = { game:'agent', phase:'deal', round:1, rounds:r.len, step:0, want:r.bad, cats:pickedCats('agent', r), pl:{}, order:[], log:[] };
+  partyJoiners(); agentDeal(); partyPush();
+}
+function agentGo(o){
+  Object.assign(I, o); I.step++;
+  for (const p of Object.values(I.pl)) Object.assign(p, { ready:false, vote:null, card:null });
+}
+function agentDeal(){
+  const on = shuffle([...onlineKeys()].filter(k => I.pl[k])), bad = agentBad(on.length, I.want), traitors = shuffle([...on]).slice(0, bad);
+  for (const [k, p] of Object.entries(I.pl)) Object.assign(p, { role:!on.includes(k) ? null : traitors.includes(k) ? 'bad' : 'agent', gone:false });
+  agentGo({ phase:'deal', order:on, sizes:agentSizes(on.length, I.rounds), dbl:on.length > 6 && bad > 2, bad, lead:on[0], tries:1, team:[], last:null, log:[] });
+}
+function agentMission(){
+  const pool = I.cats.flatMap(cat => AGENT_MISSIONS[cat].split('\n').map(l => { const [name, text, good, fail] = l.split('|'); return { cat, name, text, good, fail }; }));
+  let used = store.get('agentUsed', []), free = pool.filter(x => !used.includes(x.name));
+  if (!free.length) { const all = new Set(pool.map(x => x.name)); used = used.filter(x => !all.has(x)); free = pool.filter(x => !I.log.some(l => l.name === x.name)); }
+  I.job = free[rnd(free.length)];
+  store.set('agentUsed', [...used, I.job.name]);
+}
+// Reihum, Leute ohne Verbindung werden übersprungen
+function agentLead(){
+  const on = onlineKeys(), at = I.order.indexOf(I.lead), ring = I.order.map((_, i) => I.order[(at + 1 + i) % I.order.length]).filter(k => !I.pl[k].gone);
+  I.lead = ring.find(k => on.has(k)) || ring[0];
+}
+function agentBegin(){ agentMission(); agentGo({ phase:'pick', team:[], last:null, tries:1 }); }
+function agentTeam(team){
+  // Der letzte Vorschlag gilt ohne Abstimmung, sonst könnte eine Mission nie beginnen
+  if (I.tries >= AGENT_TRIES) agentGo({ phase:'mission', team, last:null }); else agentGo({ phase:'vote', team });
+}
+function agentVotes(){
+  const votes = Object.fromEntries(agentHere().filter(k => I.pl[k].vote).map(k => [k, I.pl[k].vote])), yes = Object.values(votes).filter(v => v === 'yes').length, ok = yes > Object.keys(votes).length - yes, last = { lead:I.lead, team:I.team, votes, ok };
+  if (ok) { agentGo({ phase:'mission', last }); return; }
+  agentLead(); agentGo({ phase:'pick', team:[], last, tries:I.tries + 1 });
+}
+function agentResult(){
+  const sab = I.team.filter(k => I.pl[k].card === 'sab').length, ok = sab < agentNeed(I, I.round - 1);
+  I.log.push({ team:I.team, lead:I.lead, sab, ok, name:I.job.name });
+  agentGo({ phase:'report' });
+}
+const agentWinner = () => { const goal = agentGoal(I.rounds), good = I.log.filter(l => l.ok).length; return good >= goal ? 'agent' : I.log.length - good >= goal ? 'bad' : null; };
+function agentNext(){
+  const team = agentWinner();
+  if (team) { agentOver(team); return; }
+  I.round++; agentLead(); agentBegin(); partyPush();
+}
+function agentOver(team){
+  I.side = team; I.step++;
+  for (const p of Object.values(I.pl)) p.score = p.role && !p.gone && p.role === team ? 1 : 0;
+  partyOver();
+}
+function agentCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), here = agentHere(), act = here.filter(k => on.has(k)), all = f => act.length > 1 && act.every(k => f(I.pl[k]));
+  if (I.phase === 'deal' && all(p => p.ready)) agentBegin();
+  else if (I.phase === 'vote' && all(p => p.vote)) agentVotes();
+  // Auf die Karten wird immer gewartet, auch wenn ein Handy kurz gesperrt ist: Eine fehlende Karte würde die Mission entscheiden
+  else if (I.phase === 'mission' && I.team.every(k => I.pl[k].card || I.pl[k].gone)) agentResult();
+  else if (I.phase === 'report' && all(p => p.ready)) { agentNext(); return; }
+  partyPush();
+}
+function agentSync(){
+  partyJoiners();
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  if (I.phase === 'deal') {
+    // Vor der ersten Mission darf noch jemand dazukommen oder gehen, dann werden die Rollen neu verteilt
+    if (I.order.some(k => !here.has(k)) || [...onlineKeys()].some(k => !I.order.includes(k))) {
+      if (onlineKeys().size >= AGENT_MIN) agentDeal();
+      else if (I.order.some(k => !here.has(k))) { toast('Für Secret Agents braucht ihr mindestens ' + AGENT_MIN + ' Spieler.'); agentOver('gone'); return; }
+    }
+  } else {
+    for (const k of I.order) { const p = I.pl[k], gone = !here.has(k); if (gone && !p.gone) toast(p.name + ' hat den Raum verlassen.'); p.gone = gone; }
+    const live = agentHere(), bad = live.filter(k => I.pl[k].role === 'bad').length;
+    // Fehlen alle Verräter oder sind sie nicht mehr in der Unterzahl, geht das Spiel nicht mehr auf
+    if (!bad || bad * 2 >= live.length) { agentOver('gone'); return; }
+    if (['pick', 'vote'].includes(I.phase)) {
+      const lost = I.pl[I.lead].gone;
+      if (lost) agentLead();
+      if (lost || I.team.some(k => I.pl[k].gone)) agentGo({ phase:'pick', team:[] });
+    }
+  }
+  agentCheck();
+}
+function agentAction(k, a){
+  const p = I.pl[k];
+  if (!p || p.gone || a.step !== I.step || !I.order.includes(k)) return;
+  if (a.t === 'ready' && ['deal', 'report'].includes(I.phase)) p.ready = true;
+  else if (a.t === 'team' && I.phase === 'pick' && k === I.lead) {
+    const team = [...new Set(kinoIds(a.ids))].map(i => I.order[i]);
+    if (team.length !== agentSize() || team.some(x => !x || I.pl[x].gone)) return;
+    agentTeam(I.order.filter(x => team.includes(x)));
+  }
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && ['yes', 'no'].includes(a.v)) p.vote = a.v;
+  else if (a.t === 'card' && I.phase === 'mission' && I.team.includes(k) && !p.card && (a.v === 'ok' || (a.v === 'sab' && p.role === 'bad'))) p.card = a.v;
+  else return;
+  agentCheck();
+}
+// „Weiter“ am Haupthandy, wenn jemand fehlt
+function agentForce(){
+  if (I.phase === 'report') { agentNext(); return; }
+  if (I.phase === 'deal') agentBegin();
+  else if (I.phase === 'pick') { agentLead(); agentGo({ team:[] }); }
+  else if (I.phase === 'vote') agentVotes();
+  else agentResult();
+  partyPush();
+}
+// Rollen stehen bis zum Schluss nur im eigenen Eintrag unter „sec“. Wer sabotiert hat, erfährt niemand.
+function agentState(){
+  const over = I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), n = agentHere().length;
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score || 0, on:on.has(k), gone:!!p.gone, role:over && I.order.includes(k) ? p.role : null, done:I.phase === 'vote' ? !!p.vote : I.phase === 'mission' ? !!p.card : !!p.ready };
+    if (!over && p.role && I.order.includes(k)) sec[k] = { role:p.role, mates:p.role === 'bad' ? I.order.filter(x => x !== k && I.pl[x].role === 'bad').map(partyName) : [] };
+  }
+  const job = I.job && I.phase !== 'deal' ? { cat:I.job.cat, name:I.job.name, text:I.job.text } : null;
+  return { game:'agent', mode:'agent', phase:I.phase, call:String(I.step), round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, sec, lead:I.lead, team:I.team, size:Math.min(I.sizes[I.round - 1], n), sizes:I.sizes, dbl:I.dbl, tries:I.tries, bad:I.bad,
+    last:I.last, log:I.log, job, end:I.phase === 'report' ? (I.log[I.log.length - 1].ok ? I.job.good : I.job.fail) : null, side:I.side || null, winners:I.winners || null, kicked:room.kicked };
+}
+/* Anzeige */
+const agentPicks = st => seat.agents && seat.agents.step === st.step ? seat.agents.l : [];
+// Eine Reihe mit allen Missionen: Zahl = Teamgröße, danach Haken oder Kreuz
+function agentTrack(st){
+  const log = st.log || [], now = ['deal', 'over'].includes(st.phase) ? -1 : st.round - 1;
+  return '<div class="atrack" role="list" aria-label="Missionen">' + st.sizes.map((n, i) => { const l = log[i], two = agentNeed(st, i) > 1;
+    return '<div role="listitem" class="' + (l ? l.ok ? 'ok' : 'bad' : i === now ? 'now' : '') + '" aria-label="Mission ' + (i + 1) + ': ' + (l ? l.ok ? 'geglückt' : 'gescheitert' : n + ' Personen' + (two ? ', scheitert erst bei zwei Sabotagen' : '')) + '"><i>' + (l ? l.ok ? '✓' : '✗' : n + (two ? '<sup>2×</sup>' : '')) + '</i></div>'; }).join('') + '</div>';
+}
+const agentSab = n => n ? n + (n === 1 ? ' Sabotage' : ' Sabotagen') : 'keine Sabotage';
+function agentHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), mine = me && order.includes(me) ? pl[me] : null, sec = (mine && (st.sec || {})[me]) || {}, team = st.team || [], log = st.log || [], lead = !!me && st.lead === me, on = team.includes(me), live = order.filter(k => !pl[k].gone);
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), names = l => listNames(l.map(you)), need = agentNeed(st, st.round - 1);
+  const btn = (act, label, off, cls, v) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const row = (k, right) => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + right + '</div>';
+  const count = word => { const a = live.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const ready = label => !mine ? '' : '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('aready', label)) + '</div>';
+  const watch = me && !mine ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
+  const role = AGENT_ROLES[sec.role], small = st.phase === 'deal' ? '' : ' small';
+  const card = !role ? '' : seat.unveil
+    ? '<button type="button" class="isec arole open' + small + '" data-act="peek"><small>Du bist</small><b>' + esc(role[0]) + '</b><small>' + esc(role[1]) + '</small>' + (sec.role === 'bad' ? '<small>' + esc((sec.mates || []).length ? 'Mit dir: ' + listNames(sec.mates) : 'Du bist der einzige Verräter.') + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec arole' + small + '" data-act="peek">' + IMP_ICON + '<b>Deine Rolle ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const job = sol => !st.job ? '' : '<div class="gq ajob"><div class="brtop"><span>' + esc(st.job.cat) + '</span><small>' + esc(roundText(st)) + '</small></div><h2>' + esc(st.job.name) + '</h2><p>' + esc(sol || st.job.text) + '</p>' + (!sol && need > 1 ? '<p class="muted">Diese Mission scheitert erst bei zwei Sabotagen.</p>' : '') + '</div>';
+  const last = st.last, side = v => order.filter(k => last && (last.votes || {})[k] === v);
+  const votes = !last ? '' : '<div class="box"><h2>' + (last.ok ? 'So habt ihr abgestimmt' : 'Abgelehnt: das Team von ' + esc(you(last.lead))) + '</h2><div class="avotes">' + (last.ok ? '' : '<div class="lrow"><b>' + esc(names(last.team || [])) + '</b><span>waren vorgeschlagen</span></div>') +
+    [['yes', 'dafür'], ['no', 'dagegen']].map(([v, t]) => side(v).length ? '<div class="lrow"><b>' + esc(names(side(v))) + '</b><span>' + t + '</span></div>' : '').join('') + '</div></div>';
+  const past = !log.length ? '' : '<div class="box brtries"><h2>Bisherige Missionen</h2>' + log.map(l => tryHtml(l.ok, l.name, names(l.team || []) + ', ' + agentSab(l.sab), '')).join('') + '</div>';
+  const page = (head, main, side) => watch + head + '<div class="agrid"><div>' + main + '</div><div>' + side + '</div></div>';
+  const crew = f => '<div class="box plist">' + team.filter(k => pl[k]).map(k => row(k, '<span class="muted">' + (f ? f(k) : k === st.lead ? 'stellt das Team auf' : '') + '</span>')).join('') + '</div>';
+
+  if (st.phase === 'over') {
+    if (st.side === 'gone') return headHtml('Abgebrochen', 'Jemand ist gegangen, deshalb geht das Spiel nicht mehr auf.') + (order.some(k => pl[k].role) ? '<div class="box plist">' + order.map(k => row(k, '<span class="muted">' + esc((AGENT_ROLES[pl[k].role] || [''])[0]) + '</span>')).join('') + '</div>' : '') + eveBox(st.eve, me);
+    const won = (st.winners || []).includes(me), good = log.filter(l => l.ok).length;
+    return page(headHtml(st.side === 'bad' ? 'Die Verräter gewinnen' : 'Die Agenten gewinnen', good + ' von ' + log.length + ' Missionen geglückt.' + (!mine ? '' : won ? ' Du hast gewonnen!' : ' Du hast verloren.'), { cls:!mine ? '' : won ? 'good' : 'no', pin:mine ? playerPin(st, me) : '' }),
+      agentTrack(st) + '<div class="box plist">' + ['bad', 'agent'].flatMap(r => order.filter(k => pl[k].role === r)).map(k => row(k, '<span class="' + (pl[k].role === 'bad' ? 'bad' : 'muted') + '">' + esc(AGENT_ROLES[pl[k].role][0]) + '</span>')).join('') + '</div>', past + eveBox(st.eve, me));
+  }
+  if (st.phase === 'deal') return watch + headHtml(mine ? 'Schau deine Rolle an' : 'Rollen sind verteilt', me ? 'Zeig sie niemandem.' : 'Jeder sieht am eigenen Handy nach.') + card +
+    (mine ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.wolfLook === st.step ? btn('aready', 'Gemerkt') : '') + '</div>' : '') + count('sind bereit') +
+    '<p class="muted small wmix">Im Spiel: ' + agentMix(order.length, st.bad) + '. Die Agenten brauchen ' + agentGoal(st.rounds) + ' geglückte Missionen, die Verräter ' + agentGoal(st.rounds) + ' gescheiterte.</p>';
+  if (st.phase === 'pick') {
+    const d = agentPicks(st), full = d.length === st.size, end = st.tries >= AGENT_TRIES, tip = end ? 'Letzter Vorschlag: Dieses Team geht ohne Abstimmung los.' : 'Vorschlag ' + st.tries + ' von ' + AGENT_TRIES + '. Beratet euch laut.';
+    return page(headHtml(lead ? 'Stell dein Team auf' : nm(st.lead) + ' stellt das Team auf', tip, { pin:playerPin(st, st.lead) }), agentTrack(st) + job() +
+      (lead ? '<div class="ivote">' + live.map(k => '<button type="button" class="' + (d.includes(k) ? 'on' : '') + '" aria-pressed="' + d.includes(k) + '" data-act="aduo" data-v="' + order.indexOf(k) + '">' + esc(you(k)) + '</button>').join('') + '</div><div class="actions stick">' +
+        btn('ateam', full ? (end ? 'Team losschicken' : 'Team vorschlagen') : 'Wähle ' + st.size + ' Personen (' + d.length + ' von ' + st.size + ')', !full) + '</div>' : '<p class="status">' + st.size + ' Personen gehen auf diese Mission.</p>'), votes + (mine ? card : '') + past);
+  }
+  if (st.phase === 'vote') return page(headHtml('Soll dieses Team los?', 'Vorschlag ' + st.tries + ' von ' + AGENT_TRIES + ' von ' + (lead ? 'dir' : nm(st.lead)) + '. Bei Gleichstand ist es abgelehnt.', { pin:playerPin(st, st.lead) }), agentTrack(st) + crew() +
+    (!mine ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : '<div class="actions two">' + btn('avote', 'Dafür', false, 'good', 'yes') + btn('avote', 'Dagegen', false, 'no', 'no') + '</div>') + count('haben abgestimmt'), job() + (mine ? card : '') + past);
+  if (st.phase === 'mission') {
+    // Beide Karten sehen gleich aus und liegen mal links, mal rechts. So verrät ein Blick auf den Finger nichts.
+    const pick = seat.pick, two = [['ok', 'Erfolg'], ['sab', 'Sabotage']]; if ((st.step * 7 + order.indexOf(me) * 5 + st.round) % 3 % 2) two.reverse();
+    const wait = team.filter(k => pl[k] && !pl[k].done && !pl[k].gone);
+    return page(headHtml(on ? 'Du bist auf Mission' : 'Das Team ist unterwegs', on && !mine.done ? 'Wähle verdeckt deine Karte. Niemand erfährt, von wem sie kam.' : wait.length ? 'Es ' + (wait.length === 1 ? 'fehlt' : 'fehlen') + ' noch ' + names(wait) + '.' : ''), agentTrack(st) +
+      (on && !mine.done ? '<div class="ivote acards">' + two.map(([v, t]) => '<button type="button" class="' + (pick === v ? 'on' : '') + '" aria-pressed="' + (pick === v) + '" data-act="pick" data-v="' + v + '">' + t + '</button>').join('') + '</div><div class="actions">' +
+        btn('acard', !pick ? 'Wähle eine Karte' : pick === 'sab' && sec.role !== 'bad' ? 'Das dürfen nur Verräter' : 'Verdeckt abgeben', !pick || (pick === 'sab' && sec.role !== 'bad')) + '</div>' : on ? '<div class="result info">Deine Karte ist abgegeben.</div>' : '') +
+      crew(k => pl[k].done ? 'fertig' : pl[k].gone ? 'hat den Raum verlassen' : pl[k].on ? 'unterwegs' : 'nicht verbunden'), job() + votes + (mine ? card : '') + past);
+  }
+  const l = log[log.length - 1] || {}, goal = agentGoal(st.rounds), end = log.filter(x => x.ok).length >= goal || log.filter(x => !x.ok).length >= goal;
+  return page(headHtml(l.ok ? 'Mission geglückt!' : 'Mission gescheitert!', upFirst(agentSab(l.sab)) + (l.ok && l.sab ? ', das reicht hier nicht.' : ' bei ' + team.length + ' Karten.'), { cls:l.ok ? 'good' : 'no', pin:'<i class="brpin mk ' + (l.ok ? 'ok' : 'bad') + '" aria-hidden="true">' + (l.ok ? '✓' : '✗') + '</i>' }),
+    agentTrack(st) + job(st.end) + ready(end ? 'Zum Ergebnis' : 'Nächste Mission') + count('sind bereit'), past);
+}
+function agentClick(act, v, st, b){
+  const go = a => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); send({ ...a, step:st.step }); };
+  if (act === 'aready') { seat.unveil = false; drawParty(seat.room, st); go({ t:'ready' }); }
+  else if (act === 'aduo') { const k = st.order[Number(v)], d = agentPicks(st); seat.agents = { step:st.step, l:d.includes(k) ? d.filter(x => x !== k) : d.length < st.size ? [...d, k] : st.size === 1 ? [k] : d }; if (!d.includes(k) && d.length >= st.size) toast('Das Team ist voll. Tippe zuerst jemanden an, der nicht mitkommt.'); drawParty(seat.room, st); }
+  else if (act === 'ateam') go({ t:'team', ids:agentPicks(st).map(k => st.order.indexOf(k)).join(',') });
+  else if (act === 'avote') go({ t:'vote', v });
+  else if (act === 'acard') go({ t:'card', v:seat.pick });
+  else return false;
+  return true;
+}
+function agentMenu(box){
+  const n = room.code ? onlineKeys().size : 0;
+  if (n >= AGENT_MIN) box.append(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + agentMix(n, agentBad(n, partyRules('agent').bad)) + '.'));
+}
 /* ---------- Top Ten 18+ ----------
    Ein Spiel miteinander: Jeder hat geheim eine Zahl von 1 bis 10 und sagt laut eine Antwort, die so harmlos oder so heftig ist wie die Zahl.
    Der Kapitän deckt die anderen und sich selbst von klein nach groß auf. Jede Zahl, die kleiner ist als die davor, löscht eine Flamme.
@@ -11150,6 +11421,13 @@ const PARTY = {
     start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
     main:() => ['day', 'dusk'].includes(I.phase), label:() => ({ deal:'Nacht beginnen', night:'Weiter ohne zu warten', hunter:'Ohne Schuss weiter', day:'Abstimmung starten', vote:'Abstimmung beenden', dusk:'Nacht beginnen' })[I.phase] || 'Weiter',
     extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null },
+  agent:{ key:'agentMatch', store:'agent', min:AGENT_MIN, unit:'Mission', defaults:{ len:5, bad:0 }, cats:AGENT_CATS, catName:'Einsatzorte', short:'Schickt Teams auf Missionen, aber einige von euch sind Verräter. Ab 5 Spielern, am besten zu sechst bis acht.', next:'Nächste Mission',
+    text:'Ihr seid ein Geheimdienst mit undichten Stellen. Reihum stellt jemand ein Team auf, alle stimmen ab, und auf der Mission können die Verräter heimlich sabotieren. Du brauchst kein Spotify.',
+    foot:'Die Agenten gewinnen, wenn die Mehrheit der Missionen glückt, die Verräter, wenn die Mehrheit scheitert. Schon eine Sabotage lässt eine Mission scheitern. Nur bei der vierten Mission braucht es ab 7 Spielern und 3 Verrätern zwei. Die Verräter kennen sich. Wie abgestimmt wurde, sehen danach alle. Bei Gleichstand ist ein Team abgelehnt. Nach vier abgelehnten Teams geht das fünfte ohne Abstimmung los.',
+    how:'Jeder ist heimlich Agent oder Verräter. Reihum stellt jemand ein Team für die nächste Mission auf, dann stimmen alle darüber ab. Wer mitgeht, gibt verdeckt eine Karte ab, und Verräter dürfen sabotieren. Findet heraus, wem ihr trauen könnt.',
+    rules:[['Missionen', 'len', [[3, '3, zwei entscheiden'], [5, '5, drei entscheiden']]], ['Verräter', 'bad', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]]],
+    start:agentStart, state:agentState, html:agentHtml, sync:agentSync, action:agentAction, force:agentForce, click:agentClick, menu:agentMenu,
+    main:() => I.phase === 'report', label:() => ({ deal:'Alle haben geschaut', pick:'Jemand anderes stellt auf', vote:'Abstimmung beenden', mission:'Fehlende Karten als Erfolg werten' })[I.phase] || 'Weiter', extra:() => null },
   ten:{ key:'tenMatch', store:'ten', min:TEN_MIN, adult:true, defaults:{ rounds:5, hard:false }, cats:TEN_CATS, catName:'Themen', short:'Nur für Erwachsene. Antwortet so heftig, wie eure geheime Zahl es verlangt. Ab 3 Spielern.', next:'Nächste Runde',
     text:'Nur für Erwachsene ab 18: Es geht um Sex, Alkohol und schwarzen Humor. Jeder antwortet laut so harmlos oder so heftig, wie die eigene geheime Zahl es verlangt. Du brauchst kein Spotify.',
     foot:'Ihr spielt zusammen. Zu Beginn brennt für jeden Spieler eine Flamme, höchstens acht. Deckt der Kapitän eine Zahl auf, die kleiner ist als die davor, geht eine Flamme aus. Brennt nach der letzten Runde noch eine, habt ihr gewonnen. Der Kapitän wechselt jede Runde und darf das Thema einmal tauschen. Ab 9 Spielern bekommt er keine eigene Zahl.',
@@ -15474,6 +15752,8 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
   { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' },
+  { name:'Secret Agents', desc:'Ab 5 Spielern, mit Verrätern', cls:'gagent', open:() => openParty('agent'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 46) scale(.74)"><path d="M-40 230V74c0-14 18-24 40-24s40 10 40 24v156z" fill="#1E1503"/><path d="M-34-8h68v32c0 22-15 38-34 38s-34-16-34-38z" fill="#FFE3B8"/><path d="M-37-16c0-28 7-40 19-40 7 0 11 5 18 5s11-5 18-5c12 0 19 12 19 40z" fill="#1E1503"/><path d="M-37-26h74v10h-74z" fill="#C1272D"/><path d="M-68-12c18-7 118-7 136 0-20 9-116 9-136 0z" fill="#1E1503"/><path d="M-29 3h25v7c0 8-5 13-12 13s-13-5-13-13zM4 3h25v7c0 8-6 13-13 13S4 18 4 10z" fill="#1E1503"/><path d="M-5 5H5v4H-5z" fill="#1E1503"/></g></svg>' },
   { name:'Top Ten 18+', desc:'Nur für Erwachsene, ab 3 Spielern', cls:'gten', open:() => openParty('ten'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' },
   { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
