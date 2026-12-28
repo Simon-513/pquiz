@@ -141,6 +141,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard .record i::after{content:"";width:15%;height:15%;border-radius:50%;background:#15081b}
 .gcard.glie{background:linear-gradient(160deg,#5FA834,#2F6E1C 55%,#143A0E)}
 .gcard.glie .gfoot{background:rgba(9,36,6,.82)}
+.gcard.gdumb{background:linear-gradient(160deg,#E0559B,#9C1F63 55%,#4E0A31)}
+.gcard.gdumb .gfoot{background:rgba(52,4,31,.8)}
 .gcard.gimp{background:linear-gradient(160deg,#6B57F5,#3A24A8 55%,#1D1060)}
 .gcard.gimp .gfoot{background:rgba(20,10,66,.8)}
 .gcard.ggue{background:linear-gradient(160deg,#0E9C8A,#0A5F5C 55%,#063A3C)}
@@ -152,6 +154,10 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gbrand .gart{height:150px;overflow:visible}
 .gcard.gwolf{background:linear-gradient(160deg,#4B4F8F,#262852 55%,#101128)}
 .gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
+.gcard.gten{background:linear-gradient(160deg,#4A4A52,#232327 55%,#0E0E10)}
+.gcard.gten .gfoot{background:rgba(8,8,10,.84)}
+.gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
+.gcard.gkino .gfoot{background:rgba(48,6,42,.84)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
@@ -503,6 +509,15 @@ html:not(.tv) .sres+.sres{margin-top:0;border-top:1px solid var(--line);border-t
 
 
 
+/* Der Dümmste fliegt */
+.hearts{color:color-mix(in srgb,var(--muted) 45%,transparent);letter-spacing:.12em;white-space:nowrap}
+.hearts i{font-style:normal;color:var(--bad)}
+.hearts[aria-label=ausgeschieden]{color:var(--muted);letter-spacing:0}
+.dans{padding:.3rem 1rem}
+.dans h2{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .3rem;font-size:1.0625rem}
+#tvBody>.iplay:has(.dgrid){max-width:none}
+#tvBody .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(24rem,1fr));gap:0 1rem}
+.rrow .dnote{color:var(--muted);font-size:.9375rem;font-weight:500}
 /* Werwölfe: Nachts ist das ganze Handy dunkel, damit es im Raum niemanden verrät */
 html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:rgba(140,150,200,.2);--fill:rgba(140,150,200,.24);--text:#E6E9FA;--muted:#A3AACB;--line:#2A3050;--bar:rgba(5,7,15,.8);--accent:#B9C2FF;--accent-fill:#4A55B8;--ok:#5BD68A;--bad:#FF857E;color-scheme:dark}
 .wnight{padding:1.6rem 1.1rem;border-radius:26px;background:linear-gradient(170deg,#171D3D,#0B0F22);text-align:center}
@@ -525,6 +540,54 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 .wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
 .wmix{margin:.8rem 0 0;text-align:center}
 .wleft{font-variant-numeric:tabular-nums}
+/* Top Ten 18+ */
+.t18{display:inline-block;vertical-align:.08em;margin-right:.15rem;padding:.1rem .4rem;border-radius:7px;background:#B3261E;color:#fff;font-style:normal;font-weight:700;font-size:.8125rem;line-height:1.3}
+.tscale{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}
+.tscale p{margin:0;padding:.6rem .75rem;border-radius:14px;background:var(--fill)}
+.tscale p:last-child{text-align:right}
+.tscale b{display:block;font-size:1.25rem;font-weight:700;line-height:1.2}
+.tscale span{display:block;font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}
+.tcard{margin-top:1rem}
+.brturn+.tcard{margin-top:0}
+.isec.tnum{min-height:150px;background:linear-gradient(160deg,#C2410C,#7A1226)}
+.isec.tnum.open b{font-size:4rem;line-height:1}
+.tflames{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin:.9rem 0 0}
+.tflames i{display:block;width:1.75rem;height:1.75rem;color:var(--muted);opacity:.3}
+.tflames i.on{color:#F0620F;opacity:1}
+.tflames svg{display:block;width:100%;height:100%}
+.tn{font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tn small{margin-right:.6rem;font-size:.875rem;font-weight:500}
+#tvBody .tflames i{width:3rem;height:3rem}
+#tvBody .tscale b{font-size:2rem}
+#tvBody .tscale span{font-size:1.3rem}
+/* Kopfkino */
+.kbig{margin:.9rem auto 0;width:min(66%,34dvh);min-width:11rem}
+.kbig img,.kgrid img,.kstrip img{display:block;width:100%;aspect-ratio:2/3;background:var(--fill);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.kbig img{border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.18),0 10px 28px rgba(0,0,0,.18)}
+.kstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.9rem}
+.kstrip button{position:relative;min-width:0;min-height:44px;padding:0;border:0;border-radius:11px;background:none}
+.kstrip img{border-radius:9px;opacity:.72}
+.kstrip .on img{opacity:1;outline:3px solid var(--accent-fill);outline-offset:1px}
+.kstrip small{display:block;margin-top:.3rem;font-size:.8125rem;font-weight:500;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+.kstrip .on small{color:var(--text);font-weight:600}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem .7rem;margin-top:1rem}
+.kgrid.many{grid-template-columns:repeat(3,1fr)}
+.kgrid figure{margin:0;min-width:0}
+.kgrid img{border-radius:14px}
+.kgrid .real img{outline:4px solid var(--ok);outline-offset:1px}
+.kgrid figcaption{margin-top:.45rem;font-size:.9375rem;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.kgrid figcaption b{display:block;font-weight:600}
+.kgrid figcaption span{display:block;color:var(--muted)}
+.kgrid figcaption .ok{color:var(--ok)}
+.ksub{margin:.9rem .15rem 0;text-align:center;text-wrap:balance}
+.knote{margin:.5rem .15rem 0}
+#tvBody>.iplay:has(.kgrid){max-width:none}
+#tvBody .kgrid,#tvBody .kgrid.many{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem 1.2rem}
+#tvBody .kgrid figure{width:12rem}
+#tvBody>.iplay:has(>.gq~.kgrid~.rank){grid-template-columns:2.4fr 1fr}
+#tvBody .iplay:has(.rank) .kgrid figure{width:10.5rem}
+#tvBody .kgrid.many figure{width:9.5rem}
+#tvBody .ksub{font-size:1.4rem}
 /* Hauptmenü */
 
 .musicbtn{display:block;width:100%;text-align:left}
@@ -4463,7 +4526,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', brand:'Markenquiz', wolf:'Werwölfe' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4655,7 +4718,7 @@ function renderPartyMenu(){
     };
     chips.append(b);
   }
-    fold.append(sum, chips); box.append(fold);
+    fold.append(sum, chips); if (cats.length) box.append(fold);
   const own = OWN_UI[g] ? ownOf(g).length : 0, ob = txt('button', 'btn secondary', (OWN_UI[g] || {}).title + (own ? ' bearbeiten (' + own + ')' : ' anlegen')); ob.type = 'button'; ob.id = 'pmOwn'; ob.style.marginTop = '.9rem';
   ob.onclick = () => ownSheet(g); if (OWN_UI[g]) box.append(ob);
   if (p.menu) p.menu(box);
@@ -4668,6 +4731,12 @@ let partyBusy = false;
 async function partyStart(g){
   if (partyBusy) return;
   if (anyRunning()) { showGame(); return; }
+  // Einmal pro Gerät fragen, denn die App ist für alle im Netz erreichbar
+  if (PARTY[g].adult && !store.get('adult', false)) {
+    if (!(await ask(GAME_NAMES[g] + ' ist nur für Erwachsene. Sind alle, die mitspielen, mindestens 18 Jahre alt?', 'Ja, alle ab 18'))) return;
+    store.set('adult', true);
+    if (partyBusy || anyRunning()) return;
+  }
   const min = PARTY[g].min;
   if (selfPlay() && !selfActive()) { openParty(g); toast('Gib unter „Haupthandy“ zuerst deinen Namen ein.'); const f = $('#selfName'); if (f) f.focus(); return; }
   if (!room.code || onlineKeys().size < min) { if (room.code) toast('Für ' + GAME_NAMES[g] + ' braucht ihr mindestens ' + min + ' Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
@@ -4782,7 +4851,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4865,7 +4934,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -5019,7 +5088,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
+const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -8498,6 +8567,485 @@ function brandClick(act, v, st, b){
   send(act === 'fix' ? { t:'fix', i:Number(v), step:st.step } : { t:act, step:st.step });
   return true;
 }
+/* ---------- Der Dümmste fliegt ----------
+   Reihum bekommt jeder eigene Wissensfragen. Danach stimmt die Runde ab, wer am dümmsten geantwortet hat, und der verliert ein Leben.
+   Die letzten zwei spielen ein Finale ohne Abstimmung: Dort kostet jede falsche Antwort ein Leben.
+   Eine Zeile je Frage: Frage|Antwort;weitere Schreibweisen. */
+const DUMB_QS = {
+  'Grundschulwissen':`Wie viele Minuten hat eine Stunde?|60;sechzig
+Welcher Monat kommt nach Juli?|August
+Wie viele Ecken hat ein Dreieck?|3;drei
+Welche Farbe entsteht, wenn man Blau und Gelb mischt?|Grün
+Wie viele Tage hat der Februar in einem Schaltjahr?|29;neunundzwanzig
+Wie viel ist 7 mal 8?|56;sechsundfünfzig
+Wie heißt das Gegenteil von „minus“?|Plus
+Wie viele Buchstaben hat das Alphabet, ohne Umlaute und ß?|26;sechsundzwanzig
+Wie viele Sekunden hat eine Minute?|60;sechzig
+Wie viel ist die Hälfte von 90?|45;fünfundvierzig
+Wie viele Zentimeter hat ein Meter?|100;hundert;einhundert
+Wie viele Gramm hat ein Kilogramm?|1000;1.000;tausend;eintausend
+Wie viele Jahre hat ein Jahrhundert?|100;hundert;einhundert
+Welche Farbe entsteht, wenn man Rot und Blau mischt?|Lila;Violett
+Wie viel ist 12 mal 12?|144;hundertvierundvierzig
+Wie viele Seiten hat ein Sechseck?|6;sechs
+Wie heißt die Mehrzahl von „Kaktus“?|Kakteen;Kaktusse
+Welche Jahreszeit kommt nach dem Herbst?|Winter
+Wie viel ist ein Viertel von 100?|25;fünfundzwanzig
+Wie viele Stunden hat ein Tag?|24;vierundzwanzig
+Wie viel ist 100 minus 37?|63;dreiundsechzig
+Welcher Wochentag kommt vor Donnerstag?|Mittwoch
+Welche römische Zahl steht für 10?|X
+Wie viele Monate haben 31 Tage?|7;sieben`,
+  'Fangfragen':`Wie viele Monate haben mindestens 28 Tage?|12;zwölf;alle
+Was ist schwerer: ein Kilo Federn oder ein Kilo Eisen?|Beides gleich;Gleich;Gleich schwer;Beide gleich;Beide gleich schwer;Keins;Keines
+Du überholst beim Rennen den Zweiten. Auf welchem Platz bist du jetzt?|Zweiter;2;zwei;Platz 2;Zweite;Platz zwei;Auf dem zweiten;Zweiten
+Wie viele Tiere von jeder Art nahm Mose mit auf die Arche?|Keine;Keins;0;null;kein einziges;Das war Noah;Noah
+Welche Farbe hat die Blackbox im Flugzeug?|Orange
+Ein Bauer hat 17 Schafe. Alle bis auf 9 laufen weg. Wie viele hat er noch?|9;neun
+Welche Farbe hat die Milch einer schwarzen Kuh?|Weiß
+Wie oft kann man 5 von 25 abziehen, bevor es keine 25 mehr sind?|Einmal;1;eins;ein Mal;1 mal
+Toms Mutter hat drei Kinder: Tick, Trick und wie heißt das dritte?|Tom
+Wie viele Geburtstage hat ein Mensch, streng genommen?|Einen;1;eins;ein;einer
+Was wiegt mehr: ein Liter Wasser oder ein Liter Speiseöl?|Wasser;Ein Liter Wasser;Das Wasser
+Zwei Väter und zwei Söhne teilen sich drei Brote, jeder bekommt ein ganzes. Wie viele Personen sind es?|3;drei
+Was gehört dir, wird aber von anderen viel öfter benutzt?|Dein Name;Mein Name;Name;Der Name
+Was wird beim Trocknen immer nasser?|Handtuch;Ein Handtuch
+Was ist 30 geteilt durch ein halb?|60;sechzig
+Wie viele Eier kann man auf nüchternen Magen essen?|Eins;1;ein;ein einziges
+Was hat Zähne, kann aber nicht beißen?|Kamm;Säge;Zahnrad;Reißverschluss;Gabel
+Wie heißt das Meerestier mit acht Armen, dessen Name auf Griechisch „Achtfüßer“ bedeutet?|Oktopus;Krake;Octopus
+Welches Wort wird immer falsch geschrieben?|falsch
+Womit endet alles?|s;Mit s;Buchstabe s;Mit dem Buchstaben s;dem s
+Welcher Vogel legt keine Eier: Pinguin, Strauß oder Hahn?|Hahn;Der Hahn
+In welchem Meer gibt es keine Fische: Totes Meer oder Rotes Meer?|Totes Meer;Tote Meer`,
+  'Geografie':`Wie heißt die Hauptstadt von Deutschland?|Berlin
+Wie viele Bundesländer hat Deutschland?|16;sechzehn
+Wie heißt die Hauptstadt von Italien?|Rom
+Auf welchem Kontinent liegt Brasilien?|Südamerika;Amerika
+Wie heißt die Hauptstadt von Österreich?|Wien
+Welches Nachbarland Deutschlands liegt im Norden?|Dänemark
+In welchem Land steht der Eiffelturm?|Frankreich
+Wie heißt die Landeshauptstadt von Bayern?|München
+In welchem Land liegt die Stadt Barcelona?|Spanien
+Auf welchem Kontinent liegt China?|Asien
+Zu welchem Land gehört die Insel Mallorca?|Spanien
+Wie heißt die Hauptstadt der Schweiz?|Bern
+Welche Himmelsrichtung liegt gegenüber von Osten?|Westen;West
+In welcher Himmelsrichtung geht die Sonne auf?|Osten;Ost;Im Osten
+In welchem Land liegt die Stadt Istanbul?|Türkei
+Wie heißt die Hauptstadt der USA?|Washington;Washington D.C.;Washington DC
+Welcher Ozean liegt zwischen Europa und Amerika?|Atlantik;Atlantischer Ozean
+Wie heißt die Hauptstadt der Niederlande?|Amsterdam
+Wie heißt die Landeshauptstadt von Nordrhein-Westfalen?|Düsseldorf
+In welchem Land liegt die Stadt Prag?|Tschechien;Tschechische Republik
+Wie heißt die Hauptstadt von Polen?|Warschau
+Welches ist das kleinste Land der Welt?|Vatikanstadt;Vatikan;Der Vatikan
+Wie heißt die Landeshauptstadt von Hessen?|Wiesbaden
+Wie heißt die Hauptstadt der Türkei?|Ankara
+Wie heißt die Hauptstadt von Kanada?|Ottawa`,
+  'Tiere':`Wie heißt das Junge vom Huhn?|Küken
+Wie viele Beine hat eine Spinne?|8;acht
+Wie viele Beine hat eine Ameise?|6;sechs
+Welches Tier gibt Wolle und macht „Mäh“?|Schaf
+Wie heißt das männliche Schwein?|Eber
+Welches ist das größte Tier der Welt?|Blauwal
+Welches Tier hat einen Rüssel und große Ohren?|Elefant
+Wie nennt man ein junges Pferd?|Fohlen
+Welche Farbe hat ein Flamingo?|Rosa;Pink
+Was fressen Pandas fast nur?|Bambus
+Welches Tier baut Dämme in Flüssen?|Biber
+Welches Insekt macht Honig?|Biene;Honigbiene;Bienen
+Wie heißt das weibliche Rind, das Milch gibt?|Kuh
+Welches Tier trägt sein Junges in einem Beutel und hüpft durch Australien?|Känguru
+Welcher Vogel kann seinen Kopf fast ganz nach hinten drehen?|Eule;Uhu;Kauz
+Wie heißt das Junge vom Schaf?|Lamm
+Ist der Wal ein Fisch oder ein Säugetier?|Säugetier;Ein Säugetier
+Welches Tier ist auf dem deutschen Wappen zu sehen?|Adler;Bundesadler
+Wie heißt das männliche Huhn?|Hahn
+Welches ist das schnellste Landtier?|Gepard
+Wie heißt das weibliche Tier beim Hirsch?|Hirschkuh;Kuh;Tier
+In welchem Körperteil speichert das Kamel sein Fett?|Höcker;Im Höcker
+Was wird aus einer Kaulquappe?|Frosch;Kröte;Ein Frosch
+Welches Tier hat schwarze und weiße Streifen und sieht aus wie ein Pferd?|Zebra`,
+  'Essen und Trinken':`Aus welchem Gemüse macht man Pommes?|Kartoffel;Kartoffeln
+Aus welcher Frucht macht man Wein?|Trauben;Weintrauben;Traube;Weintraube
+Welche Farbe hat eine reife Banane?|Gelb
+Aus welchem Land kommt die Pizza?|Italien
+Aus welchem Gemüse macht man Sauerkraut?|Weißkohl;Kohl;Weißkraut;Kraut
+Was ist die Hauptzutat von Guacamole?|Avocado;Avocados
+Aus welchem Land kommt Sushi?|Japan
+Welches Getreide steckt in Popcorn?|Mais
+Womit süßt man einen Kuchen normalerweise?|Zucker
+Aus welcher Bohne macht man Schokolade?|Kakaobohne;Kakao
+Wie heißt eine getrocknete Weintraube?|Rosine;Rosinen;Sultanine
+Wie heißt eine getrocknete Pflaume?|Backpflaume;Dörrpflaume;Trockenpflaume
+Woraus wird Butter gemacht?|Milch;Sahne;Rahm;Kuhmilch
+Aus welchem Land kommt der Gouda?|Niederlande;Holland
+Aus welchem Land kommen Tacos?|Mexiko
+Welches Gewürz ist das teuerste der Welt?|Safran
+Wie viele Eier sind ein Dutzend?|12;zwölf
+Welches Milchprodukt ist auf Käsespätzle?|Käse
+Aus welchen Früchten macht man Olivenöl?|Oliven;Olive
+Wächst die Erdnuss über oder unter der Erde?|Unter;Unter der Erde;Darunter
+Welcher Alkohol gehört in einen Mojito?|Rum;Weißer Rum
+Aus welchem Land kommt Feta?|Griechenland
+Welche Farbe hat das Innere einer Kiwi meistens?|Grün
+Wie heißt die Kartoffel auf Österreichisch?|Erdapfel`,
+  'Alltag':`Welche Farbe zeigt die Ampel, wenn man stehen bleiben muss?|Rot
+Welche Notrufnummer hat die Polizei in Deutschland?|110
+Unter welcher Nummer ruft man in Deutschland die Feuerwehr?|112
+Wie viele Karten hat ein Skatspiel?|32;zweiunddreißig
+Welche Farbe hat in Deutschland die Tonne für Altpapier meistens?|Blau
+Wie viele Cent hat ein Euro?|100;hundert;einhundert
+Welcher ist der größte Euro-Schein, der heute noch gedruckt wird?|200;200 Euro;Zweihundert
+Ab wie viel Jahren darf man in Deutschland den Bundestag wählen?|18;achtzehn;ab 18
+Wie viele Augen hat ein Würfel insgesamt?|21;einundzwanzig
+Wie viele Räder hat ein Dreirad?|3;drei
+In welche Tonne gehören Bananenschalen?|Biotonne;Biomüll;Bio;Braune Tonne;Biomülltonne
+Bei wie viel Grad kocht Wasser?|100;hundert;100 Grad
+Bei wie viel Grad gefriert Wasser?|0;null;0 Grad
+Wie viele Stundenkilometer darf man in Deutschland innerorts normalerweise fahren?|50;fünfzig
+Auf welcher Straßenseite fährt man in England?|Links;Auf der linken Seite;Linke Seite;linken
+Am wie vielten Dezember ist Heiligabend?|24;24.;vierundzwanzigsten;24. Dezember
+In welchem Monat ist Silvester?|Dezember
+Wie viele Kerzen hat ein Adventskranz?|4;vier
+Welche Farbe haben die Taxis in Deutschland meistens?|Beige;Hellelfenbein;Elfenbein
+Wofür steht die Abkürzung „z. B.“?|Zum Beispiel
+Wofür steht die Abkürzung „WG“?|Wohngemeinschaft
+Wofür steht die Abkürzung „PLZ“?|Postleitzahl
+Wie viele Ziffern hat eine deutsche Postleitzahl?|5;fünf
+Wie viele weiße Tasten hat ein normales Klavier: 52 oder 88?|52;zweiundfünfzig`,
+  'Natur und Technik':`Um welchen Himmelskörper kreist die Erde?|Sonne;Die Sonne
+Welcher Himmelskörper kreist um die Erde?|Mond;Der Mond
+Was braucht ein Feuer aus der Luft zum Brennen?|Sauerstoff
+Welche Form hat die Erde: Kugel oder Scheibe?|Kugel;Eine Kugel;rund
+Woraus besteht Eis?|Wasser;Gefrorenes Wasser;Gefrorenem Wasser
+Welcher Planet ist der Sonne am nächsten?|Merkur
+Welcher Planet ist für seine Ringe bekannt?|Saturn
+Wie heißt der Planet, auf dem wir leben?|Erde;Die Erde
+Welches Gas atmen Menschen vermehrt aus?|Kohlendioxid;CO2;Kohlenstoffdioxid
+Was zeigt ein Kompass an?|Norden;Himmelsrichtung;Himmelsrichtungen;Die Himmelsrichtung;Nord
+Womit misst man die Temperatur?|Thermometer
+Aus wie vielen Farben besteht ein Regenbogen laut der üblichen Zählung?|7;sieben
+Was ist schneller: Licht oder Schall?|Licht;Das Licht
+Wie heißt das Metall, das bei Zimmertemperatur flüssig ist?|Quecksilber
+Welches Metall zieht ein Magnet an: Gold oder Eisen?|Eisen
+Wie heißt der Teil der Pflanze, der in der Erde steckt?|Wurzel;Wurzeln
+An welchem Baum wachsen Eicheln?|Eiche;An der Eiche
+Welcher Nadelbaum wirft im Winter seine Nadeln ab?|Lärche
+Welches chemische Zeichen hat Sauerstoff?|O;O2
+Wofür steht das „W“ in „WWW“?|World;Wide;Web;World Wide Web;Welt
+Wie viele Nullen hat eine Million?|6;sechs
+Wie viele Nullen hat eine Milliarde?|9;neun
+Welche Taste löscht am Computer das Zeichen links vom Cursor?|Rücktaste;Backspace;Rückschritttaste;Löschtaste
+Was misst man mit einem Barometer?|Luftdruck;Den Luftdruck`,
+  'Geschichte und Politik':`Welche Stadt war durch eine Mauer in Ost und West geteilt?|Berlin
+In welchem Jahr endete der Zweite Weltkrieg?|1945
+Welches Volk baute die Pyramiden von Gizeh?|Ägypter;Die Ägypter;Alte Ägypter
+Wie heißt das deutsche Parlament?|Bundestag;Deutscher Bundestag
+Welche Farbe steht auf der deutschen Flagge ganz unten?|Gold;Gelb
+Welche Farbe steht auf der deutschen Flagge ganz oben?|Schwarz
+In welchem Jahr begann der Erste Weltkrieg?|1914
+Wer war der erste Bundeskanzler der Bundesrepublik?|Konrad Adenauer;Adenauer
+Aus welchem Land kam Napoleon als Kaiser?|Frankreich
+Wer war von 2005 bis 2021 Bundeskanzlerin?|Angela Merkel;Merkel
+An welchem Tag feiert man die Deutsche Einheit?|3. Oktober;Dritter Oktober;3 Oktober;3.10.;Am dritten Oktober
+Wofür steht „DDR“?|Deutsche Demokratische Republik
+Wer war der erste Präsident der USA?|George Washington;Washington
+Wie viele Jahre dauerte der Dreißigjährige Krieg?|30;dreißig
+Wie hieß das Schiff, das 1912 einen Eisberg rammte?|Titanic
+Wie heißt das Gebäude, in dem der US-Präsident wohnt?|Weißes Haus;Das Weiße Haus;White House;Weiße Haus
+Wie heißt das Gebäude, in dem der Bundestag tagt?|Reichstag;Reichstagsgebäude
+In welcher Stadt lebten die Gladiatoren im Kolosseum?|Rom
+Welche Währung gab es in Deutschland vor dem Euro?|D-Mark;Deutsche Mark;Mark;DM
+Wie hieß der letzte deutsche Kaiser mit Vornamen?|Wilhelm;Wilhelm II.;Wilhelm der Zweite
+Welcher Seefahrer kam 1492 in Amerika an?|Kolumbus;Christoph Kolumbus;Columbus;Christopher Columbus
+Welche Königin von Ägypten war mit Cäsar zusammen?|Kleopatra;Cleopatra
+Wer erfand den Buchdruck mit beweglichen Lettern in Europa?|Johannes Gutenberg;Gutenberg
+Wie heißt die Verfassung von Deutschland?|Grundgesetz;Das Grundgesetz`,
+  'Film, Musik und Promis':`Welches Tier ist Micky Maus?|Maus;Eine Maus
+Wie heißt der Zauberschüler mit der Blitznarbe?|Harry Potter;Harry
+Welche Farbe haben die Schlümpfe?|Blau
+Wie heißt der beste Freund von SpongeBob?|Patrick;Patrick Star
+Welche Band sang „We Will Rock You“?|Queen
+Wie heißt der grüne Oger, der im Sumpf wohnt?|Shrek
+Wie heißt der Clownfisch, der gesucht wird?|Nemo
+Wer sang „Atemlos durch die Nacht“?|Helene Fischer
+Welcher Geheimagent hat die Nummer 007?|James Bond;Bond
+Wie viele Zwerge leben bei Schneewittchen?|7;sieben
+Welche Prinzessin verliert auf dem Ball einen Schuh?|Aschenputtel;Cinderella;Aschenbrödel
+Wer frisst Rotkäppchens Großmutter?|Der Wolf;Wolf;Der böse Wolf
+Wie heißen die zwei Kinder, die ein Lebkuchenhaus finden?|Hänsel und Gretel
+Wie heißt der Freund von Asterix, der Hinkelsteine trägt?|Obelix
+Wie heißt der Schneemann aus „Die Eiskönigin“?|Olaf
+In welcher Stadt wohnt Batman?|Gotham City;Gotham
+Welche Farbe hat das Krümelmonster?|Blau
+Was isst das Krümelmonster am liebsten?|Kekse;Keks;Cookies
+Wie heißt Homer Simpsons Sohn?|Bart;Bart Simpson
+Aus welcher Stadt kamen die Beatles?|Liverpool
+Wie viele Saiten hat eine normale Gitarre?|6;sechs
+Wie viele Musiker hat ein Quartett?|4;vier
+Wie heißt der Hund von Tim aus „Tim und Struppi“?|Struppi
+Welcher Pirat wird von Johnny Depp gespielt?|Jack Sparrow;Captain Jack Sparrow;Käptn Jack Sparrow;Sparrow`,
+  'Sport':`Wie viele Spieler einer Mannschaft stehen beim Fußball auf dem Feld?|11;elf
+Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?|90;neunzig
+In welcher Sportart gibt es einen Aufschlag und Spielsätze mit Filzball?|Tennis
+Welche Karte zeigt der Schiedsrichter beim Platzverweis?|Rot;Rote Karte;Rote
+Wie viele Ringe hat das olympische Zeichen?|5;fünf
+Aus wie vielen Kilometern besteht ein Marathon, abgerundet?|42;zweiundvierzig
+Wie viele Punkte gibt es im Fußball für einen Sieg?|3;drei
+Alle wie viele Jahre gibt es Olympische Sommerspiele?|4;vier;Alle vier;Alle 4 Jahre
+Welche Medaille gibt es für den zweiten Platz?|Silber;Silbermedaille
+Wie viele Kegel gibt es beim Kegeln?|9;neun
+Wie viele Pins stehen beim Bowling?|10;zehn
+Welches Land gewann die Fußball-WM 2014?|Deutschland
+Wie viele Felder hat ein Schachbrett?|64;vierundsechzig
+Welche Figur darf im Schach nicht geschlagen werden?|König;Der König
+In welchem Land wurde Judo erfunden?|Japan
+Wie viele Spieler einer Mannschaft stehen beim Volleyball auf dem Feld?|6;sechs
+In welcher Sportart wurde Michael Schumacher Weltmeister?|Formel 1;Formel eins;Autorennen;Motorsport;Rennfahren
+In welcher Sportart wurde Steffi Graf weltberühmt?|Tennis
+In welcher Stadt spielt der FC Bayern?|München
+Welche Farbe hat das Trikot des Führenden bei der Tour de France?|Gelb
+Welche Farbe hat die Mitte einer Dartscheibe?|Rot
+Wie heißt der Bereich, in dem ein Torwart den Ball in die Hand nehmen darf?|Strafraum;Sechzehner;Sechzehnmeterraum
+Wie viele Spieler einer Mannschaft stehen beim Basketball auf dem Feld?|5;fünf
+Womit spielt man Eishockey: Ball oder Puck?|Puck`
+};
+const DUMB_CATS = Object.keys(DUMB_QS), DUMB_MIN = 3;
+const dumbList = cat => DUMB_QS[cat].split('\n').map(l => { const [q, a] = l.split('|'); return { cat, q, a:splitAnswers(a) }; });
+const dumbLive = () => I.order.filter(k => I.pl[k].lives > 0), dumbMod = () => I.judge === 'mod' && !selfActive();
+// Ausgeschiedene stimmen auf Wunsch weiter mit ab
+const dumbVoters = () => I.ghost ? I.order.filter(k => !I.pl[k].gone) : dumbLive();
+const dumbLeft = () => I.phase === 'ask' && !dumbMod() ? I.time : 0;
+let dumbTimer = null;
+function dumbStart(r){
+  I = { game:'dumb', phase:'ask', round:0, step:0, full:r.lives, laps:r.laps, judge:r.judge, time:r.time, ghost:r.ghost, cats:pickedCats('dumb', r), pl:{}, order:[], out:[], att:[], queue:[], turn:null, first:null, fin:false, q:null, run:null, note:'' };
+  partyJoiners();
+  I.order = shuffle([...onlineKeys()].filter(k => I.pl[k]));
+  for (const k of I.order) I.pl[k].lives = I.full;
+  dumbRound(); partyPush();
+}
+function dumbGo(o){
+  clearTimeout(dumbTimer); dumbTimer = null;
+  Object.assign(I, o); I.step++;
+  for (const p of Object.values(I.pl)) p.ready = false;
+  dumbWait();
+}
+// Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit die letzte Eingabe noch ankommt.
+function dumbWait(){
+  const left = dumbLeft(), step = I.step;
+  if (!left || dumbTimer) return;
+  dumbTimer = setTimeout(() => {
+    dumbTimer = null;
+    if (!I || I.game !== 'dumb' || I.step !== step || !dumbLeft()) return;
+    dumbJudge(false, ''); partyPush();
+  }, left * 1000 + 1500);
+}
+function dumbQ(){
+  const pool = I.cats.flatMap(dumbList);
+  let used = store.get('dumbUsed', []), free = pool.filter(x => !used.includes(x.q));
+  if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
+  const q = free[rnd(free.length)];
+  store.set('dumbUsed', [...used, q.q]);
+  return q;
+}
+// Jede Runde beginnt jemand anderes
+function dumbRound(){
+  const at = I.order.indexOf(I.first), ring = I.order.map((_, i) => I.order[(at + 1 + i) % I.order.length]).filter(k => I.pl[k].lives > 0);
+  I.round++; I.first = ring[0]; I.att = []; I.note = '';
+  I.queue = Array.from({ length:I.laps }, () => ring).flat();
+  dumbNext();
+}
+function dumbDuel(){
+  const live = dumbLive();
+  I.first = I.fin ? live.find(k => k !== I.first) : live[rnd(2)];
+  I.fin = true; I.att = []; I.queue = [I.first, live.find(k => k !== I.first)];
+  dumbNext();
+}
+const dumbUp = () => I.queue.find(k => I.pl[k].lives > 0) || null;
+function dumbNext(){
+  const k = dumbUp();
+  if (!k) { if (I.fin) dumbGo({ phase:'check' }); else dumbVote(null); return; }
+  I.queue = I.queue.slice(I.queue.indexOf(k) + 1);
+  dumbGo({ phase:'ask', turn:k, q:dumbQ() });
+}
+// „Island“ ist kein Tippfehler für „Irland“: Was genau zu einer anderen Frage der Kategorie passt, gilt nicht
+function dumbRight(w){
+  w = String(w || '').trim().replace(/km\/h/i, 'kmh');
+  const x = slfPlain(slfBare(w)), is = a => slfPlain(slfBare(a)) === x;
+  return !!x && boardFits(w, I.q.a) && (I.q.a.some(is) || !dumbList(I.q.cat).some(q => q.a.some(is)));
+}
+function dumbJudge(ok, w){
+  I.att.push({ k:I.turn, q:I.q.q, sol:I.q.a[0], w:String(w || '').slice(0, 60), ok, no:[] });
+  // Im Finale zeigt die Auswertung beide Antworten auf einmal
+  if (I.fin && !dumbUp()) dumbGo({ phase:'check' }); else dumbGo({ phase:'shown' });
+}
+// Einspruch: Stimmt mehr als die Hälfte der anderen zu, dreht sich die Wertung
+function dumbMarks(){
+  const on = onlineKeys();
+  return I.att.map(a => {
+    const others = I.order.filter(k => k !== a.k && on.has(k)), no = a.no.filter(k => others.includes(k)), need = Math.floor(others.length / 2) + 1;
+    return { ...a, no, need, ok:no.length >= need ? !a.ok : a.ok };
+  });
+}
+const dumbWrong = k => dumbMarks().filter(m => m.k === k && !m.ok).length;
+function dumbVote(run){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  dumbGo({ phase:'vote', run });
+}
+function dumbTally(){
+  const n = {}, live = dumbLive();
+  for (const k of dumbVoters()) { const v = I.pl[k].vote; if (live.includes(v)) n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n));
+  let top = Object.keys(n).filter(k => n[k] === max), why = 'vote';
+  if (top.length > 1 && !I.run) { dumbVote(top); return; }
+  // Auch die Stichwahl endet gleich: Dann zählen die falschen Antworten, zuletzt das Los
+  if (top.length > 1) { const most = Math.max(...top.map(dumbWrong)); top = top.filter(k => dumbWrong(k) === most); why = 'wrong'; }
+  if (top.length > 1) { top = [top[rnd(top.length)]]; why = 'lot'; }
+  if (top.length) dumbLose(top[0]);
+  dumbGo({ phase:'loss', loser:top[0] || null, why, run:null });
+}
+function dumbLose(k){ if (--I.pl[k].lives <= 0) { I.pl[k].lives = 0; I.out.push(k); } }
+// Nach der Abstimmung: nächste Runde oder Finale
+function dumbOn(){ if (dumbLive().length === 2) dumbDuel(); else dumbRound(); }
+function dumbCheck(){
+  const live = dumbLive(), bad = live.filter(dumbWrong), last = bad.length === live.length && bad.every(k => I.pl[k].lives === 1);
+  // Niemand gewinnt, wenn beide gleichzeitig rausfliegen, deshalb geht es dann einfach weiter
+  if (!last) bad.forEach(dumbLose);
+  if (dumbLive().length < 2) { dumbOver(); return; }
+  I.note = last ? 'Beide lagen falsch, deshalb geht es weiter.' : !bad.length ? 'Beide lagen richtig.' : bad.length > 1 ? 'Beide verlieren ein Leben.' : partyName(bad[0]) + ' verliert ein Leben.';
+  dumbDuel(); partyPush();
+}
+function dumbOver(){
+  clearTimeout(dumbTimer); dumbTimer = null;
+  // Punkte nach Platzierung: Wer länger durchhält, steht weiter oben. Wer gegangen ist, bekommt keine.
+  I.order.forEach(k => { const at = I.out.indexOf(k); I.pl[k].score = I.pl[k].gone ? 0 : at < 0 ? I.order.length : at + 1; });
+  I.step++; partyOver();
+}
+const dumbAll = (keys, f) => { const on = onlineKeys(), a = keys.filter(k => on.has(k)); return a.length > 0 && a.every(k => f(I.pl[k])); };
+function dumbTest(){
+  if (!partyRunning()) return;
+  if (I.phase === 'vote' && dumbAll(dumbVoters(), p => p.vote)) dumbTally();
+  else if (I.phase === 'loss' && dumbAll(dumbVoters(), p => p.ready)) dumbOn();
+  else if (I.phase === 'check' && dumbAll(dumbLive(), p => p.ready)) { dumbCheck(); return; }
+  partyPush();
+}
+function dumbSync(){
+  partyJoiners();
+  const here = partyHere(), left = dumbLive().filter(k => !here.has(k));
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) { if (I.order.includes(k)) I.pl[k].gone = true; else delete I.pl[k]; }
+  for (const k of left) { I.pl[k].lives = 0; I.out.push(k); toast(partyName(k) + ' hat den Raum verlassen.'); }
+  const live = dumbLive();
+  if (live.length < 2) { dumbOver(); return; }
+  if (left.length) {
+    for (const p of Object.values(I.pl)) if (left.includes(p.vote)) p.vote = null;
+    if (I.phase === 'vote' && live.length === 2) dumbDuel();
+    else if (I.phase === 'vote' && I.run) { const run = I.run.filter(k => live.includes(k)); if (run.length < I.run.length) dumbVote(run.length > 1 ? run : null); }
+    else if (I.phase === 'ask' && left.includes(I.turn)) { if (live.length === 2) dumbDuel(); else dumbNext(); }
+  }
+  dumbWait(); dumbTest();
+}
+// Wer nach einer Antwort weiterdrücken darf: die nächste Person, nie die, die gerade geantwortet hat. So bleibt Zeit für einen Einspruch.
+function dumbGate(k){
+  if (k === I.turn || !I.order.includes(k)) return false;
+  const n = dumbUp(); return !n || n === I.turn || !onlineKeys().has(n) || n === k;
+}
+function dumbAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.step !== I.step || !I.order.includes(k)) return;
+  if (I.phase === 'ask' && a.t === 'ans' && k === I.turn && !dumbMod()) dumbJudge(dumbRight(a.w), a.w);
+  else if (I.phase === 'shown' && a.t === 'next' && dumbGate(k)) dumbNext();
+  else if (a.t === 'flip' && ['shown', 'vote', 'check'].includes(I.phase) && !dumbMod() && I.att[a.i] && I.att[a.i].k !== k) {
+    const m = I.att[a.i]; m.no = m.no.includes(k) ? m.no.filter(x => x !== k) : [...m.no, k];
+    // Ändert sich im Finale eine Wertung, bestätigen beide nochmal
+    if (I.phase === 'check') for (const x of Object.values(I.pl)) x.ready = false;
+  }
+  else if (I.phase === 'vote' && a.t === 'vote' && !p.vote && dumbVoters().includes(k) && a.who !== k && (I.run || dumbLive()).includes(a.who)) p.vote = a.who;
+  else if (a.t === 'ready' && ['loss', 'check'].includes(I.phase)) p.ready = true;
+  else return;
+  dumbTest();
+}
+function dumbForce(){
+  if (I.phase === 'ask') dumbJudge(false, '');
+  else if (I.phase === 'shown') dumbNext();
+  else if (I.phase === 'vote') dumbTally();
+  else if (I.phase === 'loss') dumbOn();
+  else { dumbCheck(); return; }
+  partyPush();
+}
+function dumbHost(act, v){
+  if (act !== 'flip' || !partyRunning() || !I.att[v] || !['shown', 'vote', 'check'].includes(I.phase)) return;
+  I.att[v].ok = !dumbMarks()[v].ok; I.att[v].no = [];
+  if (I.phase === 'check') for (const x of Object.values(I.pl)) x.ready = false;
+  partyPush();
+}
+// Lösung und Stimmen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
+function dumbState(){
+  const on = onlineKeys(), pl = {}, voters = dumbVoters(), up = I.phase === 'shown' ? dumbUp() : null;
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, score:p.score || 0, lives:p.lives || 0, on:on.has(k), gone:!!p.gone, voter:voters.includes(k), done:I.phase === 'vote' ? !!p.vote : !!p.ready, vote:I.phase === 'loss' ? p.vote || null : null };
+  return { game:'dumb', mode:'dumb', phase:I.phase, round:I.round, step:I.step, order:I.order, pl, full:I.full, fin:I.fin, turn:I.turn, next:up && on.has(up) && up !== I.turn ? up : null, mod:dumbMod(), left:dumbLeft(), note:I.note || '', call:I.run ? 'run' : '',
+    q:I.q ? { cat:I.q.cat, text:I.q.q, sol:I.phase === 'shown' ? I.q.a[0] : null } : null, att:JSON.stringify(dumbMarks()), run:I.run || null, loser:I.loser || null, why:I.why || '', out:JSON.stringify(I.out), winners:I.winners || null, kicked:room.kicked };
+}
+const dumbHearts = (n, full) => '<span class="hearts" role="img" aria-label="' + (n ? n + ' von ' + full + ' Leben' : 'ausgeschieden') + '">' + (n ? '<i>' + '♥\uFE0E'.repeat(n) + '</i>' + '♥\uFE0E'.repeat(Math.max(0, full - n)) : 'raus') + '</span>';
+function dumbHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), inGame = me && order.includes(me), mine = inGame ? pl[me] : null, live = order.filter(k => pl[k].lives > 0), marks = JSON.parse(st.att || '[]');
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), boss = !tv.code && !!I, pick = seat.pick;
+  const btn = (act, label, off) => '<button type="button" class="btn primary" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  if (st.phase === 'over') {
+    const out = JSON.parse(st.out || '[]'), rank = [...order.filter(k => !out.includes(k)), ...[...out].reverse()].filter(k => pl[k]), ws = st.winners || [];
+    return winHtml(ws.map(nm), ws.length === 1 && ws[0] === me, nm(me), 'Nicht rausgeflogen') +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + rank.map((k, i) => '<div class="rrow' + (ws.includes(k) ? ' w' : '') + '"><span class="rk">' + (i + 1) + '.</span><span class="rn">' + esc(you(k)) + '</span><span class="rs dnote">' + (pl[k].gone ? 'gegangen' : i === rank.length - 1 ? 'zuerst raus' : '') + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  const watch = me && !inGame ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
+  const lives = '<div class="box plist dlives">' + [...live, ...order.filter(k => !pl[k].lives)].map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + dumbHearts(pl[k].lives, st.full) + '</div>').join('') + '</div>';
+  const count = (keys, word) => { const a = keys.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const row = (m, i, full) => tryHtml(m.ok, m.w || (st.mod ? (m.ok ? 'Richtig' : 'Falsch') : 'Keine Antwort'), (full ? m.q + ' Richtig: ' + m.sol : nm(m.k)) + (m.no.length >= m.need ? ' (per Einspruch)' : m.no.length ? ' (Einspruch ' + m.no.length + ' von ' + m.need + ')' : ''),
+    boss ? flipBtn('flip', i, m.ok) : inGame && !st.mod && m.k !== me ? objBtn(i, m.no.includes(me)) : '');
+  // Alle Antworten der Runde, nach Personen sortiert
+  const answers = keys => '<div class="dgrid">' + keys.map(k => { const l = marks.map((m, i) => [m, i]).filter(([m]) => m.k === k); return !l.length ? '' : '<div class="box dans"><h2>' + playerPin(st, k) + esc(you(k)) + '</h2>' + l.map(([m, i]) => row(m, i, true)).join('') + '</div>'; }).join('') + '</div>';
+  if (st.phase === 'ask') {
+    const my = st.turn === me, host = !me && boss && st.mod;
+    return watch + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + headHtml(my ? 'Du bist dran' : nm(st.turn) + ' ist dran', st.fin ? 'Eine falsche Antwort kostet ein Leben.' : 'Am Ende der Runde wird abgestimmt.', { pin:playerPin(st, st.turn), left:st.left }) +
+      askHtml(st, st.q.cat, st.q.text, 'Lösung, nur für dich', host ? I.q.a.join(', ') : undefined) +
+      (my ? st.mod ? '<div class="result info">Sag deine Antwort laut. Das Haupthandy wertet.</div>' : answerForm(st, 'Deine Antwort') : '') + lives;
+  }
+  if (st.phase === 'shown') {
+    const i = marks.length - 1, m = marks[i], can = inGame && me !== st.turn && (!st.next || st.next === me);
+    return watch + headHtml(m.ok ? 'Richtig!' : 'Falsch!', (m.k === me ? 'Du hast' : nm(m.k) + ' hat') + (m.w ? ' „' + m.w + '“ geantwortet.' : st.mod ? ' geantwortet.' : ' nichts geantwortet.'), { cls:m.ok ? 'good' : 'no', pin:playerPin(st, m.k) }) + askHtml(st, st.q.cat, st.q.text, 'Richtig ist', st.q.sol) +
+      '<div class="box dans">' + row(m, i) + '</div>' + (can ? '<div class="actions">' + btn('next', 'Weiter') + '</div>' : me ? '<p class="status">' + (st.next ? esc(nm(st.next)) + ' macht weiter …' : 'Gleich geht es weiter …') + '</p>' : '') + lives;
+  }
+  if (st.phase === 'vote') {
+    const run = st.run || live, can = mine && mine.voter && !mine.done, voters = order.filter(k => pl[k].voter), score = k => { const l = marks.filter(m => m.k === k); return l.filter(m => m.ok).length + ' von ' + l.length + ' richtig'; };
+    return watch + headHtml(st.run ? 'Stichwahl' : 'Wer war am dümmsten?', st.run ? 'Gleichstand. Stimmt nochmal ab.' : 'Wer die meisten Stimmen bekommt, verliert ein Leben.') +
+      (can ? '<div class="ivote">' + run.filter(k => k !== me && pl[k]).map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(nm(k)) + '<small>' + score(k) + '</small></button>').join('') + '</div><div class="actions">' + btn('dvote', pick ? nm(pick) + ' wählen' : 'Tippe auf einen Namen', !pick) + '</div>'
+        : mine && mine.voter ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : mine ? '<div class="result info">Du bist raus und schaust zu.</div>' : '') + count(voters, 'haben abgestimmt') + answers(run);
+  }
+  if (st.phase === 'loss') {
+    const k = st.loser, dead = k && !pl[k].lives, du = k === me, voters = order.filter(x => pl[x].voter), got = order.map(x => [x, order.filter(y => pl[y].vote === x)]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+    const why = { vote:du ? 'Die Runde hat dich gewählt.' : 'So hat die Runde entschieden.', wrong:'Gleichstand. Die falschen Antworten haben entschieden.', lot:'Gleichstand. Das Los hat entschieden.' }[st.why] || '';
+    return watch + headHtml(!k ? 'Niemand verliert ein Leben' : du ? (dead ? 'Du fliegst raus!' : 'Du verlierst ein Leben') : nm(k) + (dead ? ' fliegt raus!' : ' verliert ein Leben'), k ? why : 'Es gab keine Stimmen.', { cls:du ? 'no' : '', pin:k ? playerPin(st, k) : '' }) +
+      (mine && mine.voter ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('dready', live.length === 2 ? 'Zum Finale' : 'Nächste Runde')) + '</div>' : '') +
+      (got.length ? '<div class="box brtries">' + got.map(([x, l]) => '<div class="brtry">' + playerPin(st, x) + '<span><b>' + esc(you(x)) + '</b><small>gewählt von ' + esc(listNames(l.map(y => y === me ? 'dir' : nm(y)))) + '</small></span><em>' + l.length + '</em></div>').join('') + '</div>' : '') + lives;
+  }
+  // Auswertung im Finale
+  return watch + headHtml('Auswertung', mine && mine.lives ? 'Prüft die Antworten. Weiter geht es, wenn ihr beide bestätigt.' : 'Wer falsch lag, verliert ein Leben.') + answers(live) +
+    (mine && mine.lives ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf ' + esc(nm(live.find(k => k !== me))) + ' …</p>' : btn('dready', 'Stimmt so')) + '</div>' : '') + lives;
+}
+// Wer gerade tippt, behält sein Eingabefeld
+const dumbKeep = st => { const f = $('#bAns'); return !!(f && st.phase === 'ask' && !st.mod && st.turn === seat.key && f.dataset.q === String(st.step)); };
+function dumbClick(act, v, st, b){
+  // Spielt das Haupthandy mit, entscheidet es hier direkt, alle anderen erheben Einspruch
+  if (act === 'flip' && I) { dumbHost('flip', v); return true; }
+  if (!['flip', 'ans', 'skip', 'next', 'dvote', 'dready'].includes(act)) return false;
+  if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  if (act === 'flip') send({ t:'flip', i:Number(v), step:st.step });
+  else if (act === 'ans' || act === 'skip') send({ t:'ans', w:act === 'ans' ? $('#bAns').value.trim() : '', step:st.step });
+  else if (act === 'dvote') send({ t:'vote', who:seat.pick, step:st.step });
+  else send({ t:act === 'dready' ? 'ready' : 'next', step:st.step });
+  return true;
+}
 /* ---------- Werwölfe ----------
    Ein Spiel ohne Spielleiter: Das Haupthandy erzählt mit der Sprachausgabe des Geräts, wer wann aufwacht, und gewählt wird am eigenen Handy.
    Der Ablauf steckt in wolfPlay: Jede Phase wird vorgelesen, wartet auf die Spieler und ruft danach die nächste auf.
@@ -8888,6 +9436,684 @@ function wolfMenu(box){
 const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
 if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
 document.addEventListener('click', wolfUnlock, true);
+/* ---------- Top Ten 18+ ----------
+   Ein Spiel miteinander: Jeder hat geheim eine Zahl von 1 bis 10 und sagt laut eine Antwort, die so harmlos oder so heftig ist wie die Zahl.
+   Der Kapitän deckt die anderen und sich selbst von klein nach groß auf. Jede Zahl, die kleiner ist als die davor, löscht eine Flamme.
+   Zeilen: Aufgabe|Antwort bei 1|Antwort bei 10. Die Themen sind selbst geschrieben. */
+const TEN_THEMES = {
+'Party und Alkohol':`Womit endet eine Partynacht?|brav|völlig eskaliert
+Was steht in der Nachricht, die du betrunken abschickst?|harmlos|morgen wechselst du die Nummer
+Welchen Drink bestellst du an der Bar?|für Weicheier|danach weißt du nichts mehr
+Was findest du am Morgen nach der Party in deinem Bett?|ganz normal|du rufst einen Anwalt an
+Wie erklärst du dem Türsteher, dass du noch nüchtern bist?|überzeugend|du fliegst sofort raus
+Was machst du auf der Tanzfläche?|unauffällig|alle filmen dich
+Welche Regel gilt bei eurem neuen Trinkspiel?|gemütlich|Notaufnahme
+Was sagst du der Polizei, als sie wegen Ruhestörung klingelt?|sehr höflich|du kommst mit aufs Revier
+Was tust du gegen den Kater?|vernünftig|verzweifelt
+Was passiert auf der Weihnachtsfeier der Firma?|langweilig|Montag gibt es Kündigungen
+Was bringst du als Gast zur WG-Party mit?|nett|man lädt dich nie wieder ein
+Welche Ausrede hast du, wenn du nicht mehr mittrinken willst?|glaubwürdig|lächerlich
+Was brüllst du nachts um vier vor dem Dönerladen?|freundlich|Hausverbot
+Was passiert beim Junggesellenabschied?|kaffeekranztauglich|die Hochzeit fällt aus
+Wo wachst du nach einer durchzechten Nacht auf?|zu Hause|unerklärlich
+Welches Foto von gestern Abend taucht in der Gruppe auf?|hübsch|sofort löschen
+Womit gewinnst du die Wette an der Theke?|Kinderkram|lebensmüde
+Was macht die Taxifahrt nach Hause unvergesslich?|nette Unterhaltung|der Fahrer kündigt danach
+Was rufst du beim Karaoke ins Mikrofon?|charmant|der Strom wird abgestellt
+Was sollte man auf einem Festival besser nicht tun?|kleiner Fehler|lebenslange Legende`,
+'Dating und Flirten':`Mit welchem Spruch sprichst du jemanden an der Bar an?|zuckersüß|du bekommst einen Drink ins Gesicht
+Was steht in deinem Dating-Profil?|sympathisch|sofort nach links
+Was passiert beim ersten Date?|romantisch|absolute Katastrophe
+Womit beendest du ein schlechtes Date?|elegant|gnadenlos
+Was findest du beim ersten Besuch in der Wohnung deines Dates?|aufgeräumt|du rennst
+Was ist beim Date ein Warnsignal?|kaum der Rede wert|sofort abhauen
+Welche erste Nachricht schickst du deinem Match?|höflich|wird gemeldet
+Was schenkst du zum ersten Jahrestag?|traumhaft|Trennungsgrund
+Was gestehst du nach drei Monaten Beziehung?|niedlich|Koffer packen
+Wie machst du Schluss?|einfühlsam|eiskalt
+Was sagst du, wenn du deinem Ex mit neuer Begleitung begegnest?|erwachsen|Szene des Jahres
+Was flüsterst du deinem Date beim Abendessen ins Ohr?|jugendfrei|die Rechnung, bitte, sofort
+Welche Frage stellst du beim Speed-Dating?|Small Talk|viel zu intim
+Wie zeigst du im Fitnessstudio, dass du jemanden gut findest?|dezent|Mitgliedschaft gekündigt
+Was sagst du beim Kennenlernen der Schwiegereltern?|Lieblingsmensch|enterbt
+Warum gehst du nach dem Date nicht noch mit nach oben?|triftiger Grund|unverschämt
+Wie versuchst du, deinen Ex zurückzugewinnen?|würdevoll|einstweilige Verfügung
+Was macht dich an anderen schwach?|ganz normal|das behältst du besser für dich
+Welchen Kosenamen gibst du deinem Schatz vor allen Leuten?|süß|alle schauen weg
+Was antwortest du auf „Wie viele waren es vor mir“?|diplomatisch|die Beziehung ist vorbei`,
+'Im Bett':`Was sagst du beim Sex auf keinen Fall?|etwas unpassend|Stimmung für immer tot
+Was liegt in der Nachttischschublade?|brav|frag lieber nicht
+Wo habt ihr es getan?|im Bett|Schlagzeilen
+Was stört euch mittendrin?|kleine Unterbrechung|ihr zieht um
+Welche Musik läuft beim Sex?|sinnlich|völliger Stimmungskiller
+Welches Rollenspiel schlägst du vor?|Klassiker|dafür gibt es keinen Namen
+Welche Vorliebe beichtest du deinem Partner?|harmlos|erst mal Schweigen
+Was hat man am besten nicht an, wenn es ernst wird?|kleiner Stilbruch|Abbruch
+Was sagst du direkt danach?|liebevoll|du schläfst auf dem Sofa
+Was hören die Nachbarn durch die Wand?|leises Kichern|sie ziehen aus
+Wie bringst du jemanden in Stimmung?|zärtlich|schamlos
+Welchen Gegenstand aus dem Haushalt benutzt ihr zweckentfremdet?|naheliegend|der kommt nie wieder in die Küche
+Was schreibst du, wenn du eine schmutzige Nachricht schicken willst?|zahm|knallrot im Bus
+Wie heißt der Erotikfilm über dein Leben?|Vorabendprogramm|nur nach Mitternacht
+Was erzählst du in der Notaufnahme, wie das passiert ist?|glaubhaft|die Ärztin holt Kollegen dazu
+Was kaufst du im Erotikshop?|Einsteiger|der Verkäufer staunt
+Warum hast du heute keine Lust?|Kopfschmerzen|verletzend ehrlich
+Welchen Titel trägt dein Ratgeber für besseren Sex?|Volkshochschule|sofort verboten
+Was macht einen One-Night-Stand unvergesslich?|schöne Erinnerung|Therapie
+Wie nennst du dein bestes Stück?|niedlich|größenwahnsinnig`,
+'Peinliche Momente':`Wobei erwischen dich deine Eltern?|bisschen rot werden|auswandern
+Was sieht dein Chef, als du aus Versehen den Bildschirm teilst?|privat, aber okay|Schreibtisch räumen
+Was landet aus Versehen in der Familiengruppe?|kurzes Schmunzeln|enterbt
+Was passiert dir in der Sauna?|kleines Missgeschick|Hausverbot im ganzen Bundesland
+Welche Suchanfrage in deinem Verlauf darf niemand sehen?|kleine Bildungslücke|Laptop verbrennen
+Was passiert auf der Toilette deines Dates?|unauffällig|du kletterst aus dem Fenster
+Was rutscht dir beim Bewerbungsgespräch heraus?|sympathisch|Security
+Was findet der Zoll in deinem Koffer?|erklärbar|alle in der Schlange lachen
+Was findet deine Oma beim Putzen in deiner Wohnung?|egal|sie braucht einen Schnaps
+Was passiert bei deiner Hochzeitsrede?|kleiner Versprecher|die Scheidung ist durch
+Welches Tattoo bereust du?|geht noch|nie wieder ohne Shirt
+Was sagst du beim Frauenarzt oder Urologen?|normal|Praxis erzählt es noch Jahre später
+Was passiert am FKK-Strand?|entspannt|du ziehst nie wieder etwas aus
+Was rufst du aus Versehen im vollen Zug?|Entschuldigung reicht|nächster Halt, aussteigen
+Was passiert dir bei der Massage?|leise peinlich|du wanderst aus
+Wen rufst du aus Versehen beim falschen Namen, und wann?|kaum schlimm|schlimmster denkbarer Moment
+Was hat dein Mitbewohner gehört?|nur ein bisschen|ihr schaut euch nie wieder an
+Welche Sprachnachricht geht an die falsche Person?|harmlos|neues Leben, neuer Name
+Was verrät dein Kumpel über dich vor deinem neuen Schwarm?|putzig|Freundschaft beendet
+Was reißt dir im ungünstigsten Moment?|ein Knopf|alle haben alles gesehen`,
+'Böse und schwarz':`Was steht auf deinem Grabstein?|würdevoll|die Trauergäste lachen
+Was sagst du auf einer Beerdigung lieber nicht?|leicht daneben|du musst sofort gehen
+Wie rächst du dich an deinem Ex?|kleiner Streich|filmreif
+Was schreibst du in die Bewertung deines Lebens?|vier Sterne|Geld zurück
+Welcher letzte Satz ist der schlechteste?|poetisch|unfassbar dumm
+Wie wirst du nervige Nachbarn los?|freundlicher Zettel|Netflix macht eine Serie daraus
+Was würdest du für eine Million Euro tun?|sofort und gern|nicht mal dafür, oder doch
+Welches Geheimnis nimmst du mit ins Grab?|Kleinigkeit|zum Glück
+Was sagst du dem Teufel, wenn er dich abholt?|höflich|sogar er ist schockiert
+Was steht in deinem Testament?|großzügig|Familienkrieg
+Wie redest du dich aus der Hölle heraus?|gute Argumente|es wird nur schlimmer
+Mit welcher Gemeinheit triffst du deinen besten Freund?|liebevoll gestichelt|unter der Gürtellinie
+Was wäre der schlechteste Zeitpunkt für einen Lachanfall?|etwas unhöflich|unverzeihlich
+Womit verdienst du Geld, wenn du ganz unten bist?|ehrlich|moralisch bankrott
+Was sagst du als schlechtester Therapeut der Welt?|wenig hilfreich|Zulassung weg
+Welche Durchsage willst du vom Piloten nicht hören?|leicht beunruhigend|Testament schreiben
+Womit ruinierst du eine Hochzeit?|kleine Panne|Scheidung vor der Torte
+Welche Lüge erzählst du, um früher Feierabend zu haben?|Notlüge|dafür kommst du in die Hölle
+Was macht dich zum schlechtesten Gast der Welt?|etwas anstrengend|Polizei
+Welche Schlagzeile über dich steht morgen in der Zeitung?|Lokalteil|Titelseite weltweit`,
+'Unter Freunden':`Was beichtest du dieser Runde?|geschenkt|ihr seht mich jetzt anders
+Was würdest du nachts mit jemandem aus dieser Runde anstellen?|Tee trinken|das bleibt unter uns
+Welche Mutprobe stellst du der Person links von dir?|kinderleicht|niemals
+Was würdest du nackt tun?|duschen|nicht mal für Geld
+Womit könnte man dich erpressen?|kaum|du zahlst jeden Preis
+Was hast du schon einmal heimlich gemacht?|macht doch jeder|bitte vergesst das wieder
+Was denkst du wirklich über die Person rechts von dir?|reizend|schonungslos
+Welche Pflicht würdest du bei Wahrheit oder Pflicht verteilen?|Kindergeburtstag|alle wollen nach Hause
+Was macht ihr zusammen im Whirlpool?|entspannen|das Wasser muss gewechselt werden
+Was würdest du tun, wenn du einen Tag unsichtbar wärst?|lieb|verboten
+Welcher Spitzname passt zu jemandem aus dieser Runde?|Kompliment|Beleidigung
+Was passiert im gemeinsamen Urlaub?|erholsam|darüber wird nie gesprochen
+Was machst du, wenn du endlich allein zu Hause bist?|aufräumen|nur mit geschlossenen Vorhängen
+Wofür würdest du dich vor allen ausziehen?|sehr gern|nur im Notfall
+Was gibst du auf dem Klassentreffen zu?|langweilig|Stille im Saal
+Welche Schwäche hast du?|sympathisch|gefährlich
+Was würdest du tun, wenn morgen die Welt untergeht?|ruhiger Abend|keine Hemmungen mehr
+Was ist dein peinlichster Fan-Moment?|Autogramm geholt|Kontaktverbot
+Welche Regel gilt ab heute in eurer WG?|vernünftig|völlig daneben
+Wie sieht dein geheimer Traumabend aus?|Sofa und Decke|nur für Erwachsene`
+};
+const TEN_CATS = Object.keys(TEN_THEMES), TEN_MIN = 3, TEN_MAX = 10;
+const tenList = cat => TEN_THEMES[cat].split('\n').map(l => { const [q, lo, hi] = l.split('|'); return { cat, q, lo, hi }; });
+const tenHere = () => { const on = onlineKeys(); return Object.keys(I.pl).filter(k => on.has(k)); };
+function tenStart(r){
+  I = { game:'ten', phase:'deal', round:0, rounds:r.rounds, step:0, cats:pickedCats('ten', r), pl:{}, order:[], nums:{}, seq:[], fails:0 };
+  partyJoiners();
+  // Eine Flamme pro Spieler wie im Original, schwer sind es halb so viele
+  const n = Math.min(tenHere().length, 8);
+  I.lives = I.full = r.hard ? Math.ceil(n / 2) : n;
+  tenRound();
+}
+function tenTheme(){
+  let pool = I.cats.flatMap(tenList);
+  if (!pool.length) pool = TEN_CATS.flatMap(tenList);
+  let used = store.get('tenUsed', []), free = pool.filter(x => !used.includes(x.q));
+  if (!free.length) { const all = new Set(pool.map(x => x.q)); used = used.filter(q => !all.has(q)); free = pool; }
+  I.q = free[rnd(free.length)];
+  store.set('tenUsed', [...used, I.q.q]);
+}
+// Kapitän wird, wer es bisher am seltensten war
+function tenCap(from){
+  const few = Math.min(...from.map(k => I.pl[k].caps || 0)), l = from.filter(k => (I.pl[k].caps || 0) === few);
+  I.cap = l[rnd(l.length)]; I.pl[I.cap].caps = few + 1;
+}
+function tenRound(){
+  partyJoiners();
+  const on = tenHere();
+  if (on.length < TEN_MIN) { toast('Für die nächste Runde braucht ihr mindestens ' + TEN_MIN + ' verbundene Spieler.'); return; }
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  for (const p of Object.values(I.pl)) Object.assign(p, { said:false, ready:false });
+  tenCap(on);
+  // Ab 9 Spielern sortiert der Kapitän nur. Mehr als zehn Zahlen gibt es nicht, der Rest schaut eine Runde zu.
+  const others = shuffle(on.filter(k => k !== I.cap)).sort((a, b) => (I.pl[a].nums || 0) - (I.pl[b].nums || 0)), solo = on.length >= 9;
+  const order = shuffle(solo ? others.slice(0, TEN_MAX) : [I.cap, ...others]), nums = shuffle(Array.from({ length:10 }, (_, i) => i + 1));
+  order.forEach(k => { I.pl[k].nums = (I.pl[k].nums || 0) + 1; });
+  Object.assign(I, { phase:'deal', round:I.round + 1, step:I.step + 1, order, nums:Object.fromEntries(order.map((k, i) => [k, nums[i]])), seq:[], fails:0, swapped:false });
+  tenTheme(); partyPush();
+}
+const tenLeft = () => I.order.filter(k => !I.seq.some(x => x.k === k));
+function tenSwap(){ if (!I || I.phase !== 'deal') return; I.swapped = true; for (const k of I.order) I.pl[k].said = false; I.step++; tenTheme(); partyPush(); }
+function tenOpen(k){
+  const n = I.nums[k], last = I.seq[I.seq.length - 1], bad = !!last && n < last.n;
+  I.seq.push({ k, n, bad }); I.step++;
+  if (bad) { I.fails++; I.lives--; }
+}
+function tenCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k));
+  if (I.phase === 'deal' && act.length > 1 && act.every(k => I.pl[k].said)) { I.phase = 'sort'; I.step++; }
+  if (I.phase === 'sort' && (I.lives < 1 || !tenLeft().length)) { I.phase = 'reveal'; if (I.lives < 1) { I.lost = true; I.rounds = I.round; } }
+  else if (I.phase === 'reveal') { const all = tenHere().filter(tenIn); if (all.length > 1 && all.every(k => I.pl[k].ready)) { tenNext(); return; } }
+  partyPush();
+}
+const tenIn = k => k === I.cap || I.order.includes(k);
+function tenNext(){ if (!I.lost && I.round < I.rounds) tenRound(); else tenOver(); }
+// Gewonnen und verloren wird zusammen: Brennt am Schluss noch eine Flamme, bekommen alle einen Punkt
+function tenOver(){
+  I.team = I.lives > 0 ? 'won' : 'lost';
+  for (const p of Object.values(I.pl)) p.score = I.team === 'won' ? 1 : 0;
+  partyOver();
+}
+function tenSync(){
+  partyJoiners();
+  const here = partyHere(), open = k => I.seq.some(x => x.k === k);
+  if (I.phase !== 'reveal') {
+    // Wer geht, bevor seine Zahl offen liegt, fällt aus der Runde
+    I.order = I.order.filter(k => here.has(k) || open(k));
+    const stay = I.order.filter(k => here.has(k));
+    if (stay.length < 2) { toast('Für Top Ten 18+ sind zu wenige Spieler da.'); I.team = 'gone'; for (const p of Object.values(I.pl)) p.score = 0; partyOver(); return; }
+    if (!here.has(I.cap)) { tenCap(stay); I.step++; }
+  }
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  tenCheck();
+}
+function tenAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || !tenIn(k)) return;
+  if (a.t === 'said' && I.phase === 'deal' && a.step === I.step && I.order.includes(k)) p.said = true;
+  else if (a.t === 'swap' && I.phase === 'deal' && k === I.cap && !I.swapped && a.step === I.step && !I.order.some(x => I.pl[x].said)) { tenSwap(); return; }
+  else if (a.t === 'open' && I.phase === 'sort' && k === I.cap && a.step === I.step && tenLeft().includes(a.who)) tenOpen(a.who);
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  tenCheck();
+}
+function tenForce(){
+  if (I.phase === 'reveal') { tenNext(); return; }
+  if (I.phase === 'deal') I.phase = 'sort';
+  else {
+    const on = onlineKeys(), l = I.order.filter(k => k !== I.cap && on.has(k));
+    if (!l.length) { toast('Es ist sonst niemand verbunden.'); return; }
+    tenCap(l);
+  }
+  I.step++; partyPush();
+}
+// Fremde Zahlen gehen erst an die Handys, wenn sie aufgedeckt sind
+function tenState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, said:!!p.said, ready:!!p.ready, on:on.has(k) };
+    if (!open && I.nums[k] && I.order.includes(k)) sec[k] = { n:I.nums[k] };
+  }
+  return { game:'ten', mode:'ten', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, cap:I.cap, pl, sec, cat:I.q.cat, q:I.q.q, lo:I.q.lo, hi:I.q.hi, swap:!I.swapped, seq:I.seq,
+    rest:open ? tenLeft().map(k => ({ k, n:I.nums[k] })).sort((a, b) => a.n - b.n) : null, fails:I.fails, lives:I.lives, full:I.full, lost:!!I.lost, team:I.team || null, winners:I.winners || null, kicked:room.kicked };
+}
+const TEN_FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 2c.6 3.600 5.500 6 5.500 12a6 6 0 0 1-12 0c0-2.600 1.300-4.300 2.600-5.600.2 1.600.9 2.600 1.900 3.100C10.200 8 10.500 4.500 12.500 2z" fill="currentColor"/></svg>';
+const tenFlames = st => '<div class="tflames" role="img" aria-label="' + st.lives + ' von ' + st.full + ' Flammen brennen noch">' + Array.from({ length:st.full }, (_, i) => '<i class="' + (i < st.lives ? 'on' : '') + '">' + TEN_FLAME + '</i>').join('') + '</div>';
+const tenCard = st => '<div class="gq tcard"><div class="brtop"><span><em class="t18">18+</em> ' + esc(st.cat) + '</span><small>' + esc(roundText(st)) + '</small></div><h2>' + esc(st.q) + '</h2>' +
+  '<div class="tscale"><p><b>1</b><span>' + esc(st.lo) + '</span></p><p><b>10</b><span>' + esc(st.hi) + '</span></p></div></div>';
+function tenHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), seq = (st.seq || []).filter(x => pl[x.k]), cap = st.cap === me && !!me, inGame = me && order.includes(me), mine = me && pl[me], sec = (st.sec || {})[me];
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : '');
+  const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const row = (k, right) => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + right + '</div>';
+  if (st.phase === 'over') {
+    if (st.team === 'gone') return headHtml('Abgebrochen', 'Es sind zu wenige Spieler da.') + eveBox(st.eve, me);
+    const won = st.team === 'won', left = st.lives + ' von ' + st.full + (st.full === 1 ? ' Flamme' : ' Flammen');
+    return whoHtml('Top Ten 18+', won ? 'Geschafft!' : 'Verloren', !won ? 'In Runde ' + st.round + ' ist eure letzte Flamme erloschen.' : st.lives === st.full ? 'Alle Flammen brennen noch. Ihr kennt euch viel zu gut.' : left + (st.lives === 1 ? ' brennt' : ' brennen') + ' noch.') + tenFlames(st) + eveBox(st.eve, me);
+  }
+  const watch = me && !inGame && !cap ? '<div class="result info">Diese Runde schaust du zu. In der nächsten bist du wieder dran.</div>' : '';
+  const secret = !sec ? '' : seat.unveil
+    ? '<button type="button" class="isec tnum open" data-act="peek"><small>Deine Zahl</small><b>' + sec.n + '</b><span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec tnum" data-act="peek">' + IMP_ICON + '<b>Deine Zahl ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  if (st.phase === 'deal') {
+    const on = order.filter(k => pl[k].on), none = !order.some(k => pl[k].said);
+    return watch + headHtml(cap ? 'Du bist Kapitän' : nm(st.cap) + ' ist Kapitän', cap && !inGame ? 'Hör gut zu. Danach bringst du die Antworten in die richtige Reihenfolge.' : cap ? 'Du antwortest zuerst. Merk dir, was die anderen sagen.' : inGame ? 'Sag laut eine Antwort, die zu deiner Zahl passt. Verrate die Zahl nicht.' : 'Alle sagen laut eine Antwort, die zu ihrer Zahl passt.', { pin:playerPin(st, st.cap) }) +
+      tenCard(st) + secret + (inGame ? '<div class="actions">' + (mine.said ? '<p class="status">Warte auf die anderen …</p>' : seat.looked === st.round ? btn('said', 'Ich habe geantwortet') : '') + (cap && st.swap && none ? btn('swap', 'Anderes Thema', false, 'secondary') : '') + '</div>'
+        : cap && st.swap && none ? '<div class="actions">' + btn('swap', 'Anderes Thema', false, 'secondary') + '</div>' : '') +
+      '<p class="status">' + on.filter(k => pl[k].said).length + ' von ' + on.length + ' haben geantwortet</p>' + tenFlames(st);
+  }
+  const opened = seq.map(x => row(x.k, '<span class="tn' + (x.bad ? ' bad' : '') + '">' + (x.bad ? '<small>zu klein</small>' : '') + x.n + '</span>')).join('');
+  if (st.phase === 'sort') {
+    const last = seq[seq.length - 1], left = order.filter(k => !seq.some(x => x.k === k)), pick = left.includes(seat.pick) ? seat.pick : null;
+    const news = !last ? '' : (last.k === me ? 'Du hattest' : nm(last.k) + ' hatte') + ' die ' + last.n + '. ' + (last.bad ? 'Zu klein, eine Flamme ist aus.' : seq.length > 1 ? 'Das passt.' : '');
+    return watch + headHtml(cap ? (last ? 'Wer kommt als Nächstes?' : 'Wer hat die kleinste Zahl?') : nm(st.cap) + ' sortiert', news || (cap ? 'Deck alle von klein nach groß auf' + (inGame ? ', auch dich selbst.' : '.') : 'Von der kleinsten zur größten Zahl. Lasst euch nichts anmerken.'), { pin:playerPin(st, st.cap), cls:last && last.bad ? 'no' : '' }) + tenFlames(st) +
+      (cap ? '<div class="ivote">' + left.map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(you(k)) + '</button>').join('') + '</div><div class="actions">' + btn('open', pick ? (pick === me ? 'Mich' : nm(pick)) + ' aufdecken' : 'Tippe auf einen Namen', !pick) + '</div>' : '') +
+      (opened || !cap ? '<div class="box plist">' + opened + (cap ? '' : left.map(k => row(k, '<span class="muted">verdeckt</span>')).join('')) + '</div>' : '') + tenCard(st) + (cap && inGame && left.includes(me) ? secret : '');
+  }
+  const title = st.lost ? 'Alle Flammen sind aus' : !st.fails ? 'Perfekt sortiert!' : st.fails === 1 ? 'Eine Flamme ist aus' : st.fails + ' Flammen sind aus';
+  return watch + headHtml(title, st.lost ? 'Damit ist das Spiel verloren.' : st.fails ? 'Rot ist, wer eine kleinere Zahl hatte als die Person davor.' : 'Jede Zahl lag richtig.', { cls:st.fails ? 'no' : 'good' }) + tenFlames(st) + tenCard(st) +
+    (inGame || cap ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Ergebnis')) + '</div>' : '') +
+    '<div class="box plist">' + opened + (st.rest || []).filter(x => pl[x.k]).map(x => row(x.k, '<span class="tn muted"><small>nicht aufgedeckt</small>' + x.n + '</span>')).join('') + '</div>';
+}
+function tenClick(act, v, st, b){
+  if (!['said', 'swap', 'open'].includes(act)) return false;
+  if (act === 'open' && !seat.pick) return true;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  const who = seat.pick; seat.pick = null;
+  if (act === 'said') { seat.unveil = false; drawParty(seat.room, st); }
+  send(act === 'open' ? { t:'open', who, step:st.step } : { t:act, step:st.step });
+  return true;
+}
+/* ---------- Kopfkino ----------
+   Reihum erzählt jemand etwas zu einer eigenen Bildkarte. Die anderen legen verdeckt eine Karte dazu, die auch passen könnte, und raten danach.
+   Bei 3 Spielern legt jeder zwei Karten dazu, sonst wäre die Auswahl zu klein. */
+const KINO_MIN = 3, KINO_LEN = 80, KINO_FULL = 3, KINO_REST = 2, KINO_FOOL = 1;
+const kinoSize = n => Math.max(2, Math.min(6, Math.floor(KINO_DECK.length / n) - 2));
+const kinoUrls = {};
+const kinoUrl = i => kinoUrls[i] || (kinoUrls[i] = URL.createObjectURL(new Blob([kinoSvg(i)], { type:'image/svg+xml' })));
+const kinoIds = t => String(t || '').split(',').filter(Boolean).map(Number);
+function kinoStart(r){
+  I = { game:'kino', phase:'hint', round:0, rounds:0, laps:r.laps, step:0, pl:{}, order:[], seq:[], deck:shuffle(KINO_DECK.map((_, i) => i)), pile:[], table:[], tell:null };
+  kinoRound();
+}
+// Wer später kommt, holt verpasste Erzählrunden nicht nach
+function kinoJoin(){
+  partyJoiners();
+  const told = Object.values(I.pl).filter(p => p.hand).map(p => p.told), low = told.length ? Math.min(...told) : 0;
+  for (const k of shuffle(Object.keys(I.pl).filter(k => !I.pl[k].hand))) { Object.assign(I.pl[k], { hand:[], laid:[], told:low, plus:0 }); I.seq.push(k); }
+}
+function kinoDraw(p){
+  while (p.hand.length < I.size) {
+    if (!I.deck.length) { I.deck = shuffle(I.pile); I.pile = []; }
+    if (!I.deck.length) return;
+    p.hand.push(I.deck.pop());
+  }
+}
+const kinoCount = () => { I.rounds = I.round + Object.values(I.pl).reduce((n, p) => n + Math.max(0, I.laps - p.told), 0); };
+function kinoRound(skip){
+  kinoJoin();
+  const online = onlineKeys(), on = I.seq.filter(k => online.has(k) && I.pl[k]);
+  if (on.length < KINO_MIN) { toast('Für die nächste Runde braucht ihr mindestens ' + KINO_MIN + ' verbundene Spieler.'); return; }
+  const tell = on.filter(k => I.pl[k].told < I.laps).sort((a, b) => I.pl[a].told - I.pl[b].told)[0];
+  if (!tell) { partyOver(); return; }
+  I.pile.push(...I.table.map(t => t.c));
+  Object.assign(I, { phase:'hint', round:skip ? I.round : I.round + 1, step:I.step + 1, order:on, size:kinoSize(on.length), tell, tellName:I.pl[tell].name, card:null, hint:'', table:[], need:1 });
+  for (const p of Object.values(I.pl)) Object.assign(p, { laid:[], vote:null, ready:false, plus:0 });
+  on.forEach(k => kinoDraw(I.pl[k]));
+  I.pl[tell].told++; kinoCount();
+  partyPush();
+}
+// Für Fehlende legt die App eine zufällige Karte
+function kinoOpen(){
+  I.table = [{ c:I.card, k:I.tell, n:I.tellName, real:true }];
+  for (const k of I.order) {
+    const p = I.pl[k];
+    if (k === I.tell || !p) continue;
+    while (p.laid.length < I.need && p.hand.length) p.laid.push(p.hand.splice(rnd(p.hand.length), 1)[0]);
+    I.table.push(...p.laid.map(c => ({ c, k, n:p.name }))); p.laid = [];
+  }
+  shuffle(I.table); I.phase = 'vote';
+}
+function kinoReveal(){
+  const give = (k, n) => { const p = I.pl[k]; if (p) { p.score += n; p.plus += n; } };
+  const rest = I.order.filter(k => k !== I.tell && I.pl[k]), said = rest.filter(k => I.pl[k].vote !== null), found = said.filter(k => I.table[I.pl[k].vote].real);
+  I.how = !said.length ? 'open' : found.length === said.length ? 'all' : !found.length ? 'none' : 'some';
+  if (I.how === 'some') [I.tell, ...found].forEach(k => give(k, KINO_FULL));
+  else if (said.length) rest.forEach(k => give(k, KINO_REST));
+  for (const k of said) { const t = I.table[I.pl[k].vote]; if (!t.real) give(t.k, KINO_FOOL); }
+  I.phase = 'reveal';
+}
+function kinoNext(){ if (I.round < I.rounds && Object.keys(I.pl).length >= KINO_MIN) kinoRound(); else partyOver(); }
+function kinoCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), act = I.order.filter(k => on.has(k) && I.pl[k]), rest = act.filter(k => k !== I.tell), all = f => rest.length > 0 && rest.every(k => f(I.pl[k]));
+  if (I.phase === 'lay' && all(p => p.laid.length >= I.need)) kinoOpen();
+  else if (I.phase === 'vote' && all(p => p.vote !== null)) kinoReveal();
+  else if (I.phase === 'reveal' && act.length > 1 && act.every(k => I.pl[k].ready)) { kinoNext(); return; }
+  partyPush();
+}
+function kinoSync(){
+  kinoJoin();
+  const here = partyHere(), online = onlineKeys();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) {
+    I.pile.push(...I.pl[k].hand, ...I.pl[k].laid); delete I.pl[k];
+    I.order = I.order.filter(x => x !== k); I.seq = I.seq.filter(x => x !== k);
+  }
+  if (I.phase !== 'reveal' && I.order.length < KINO_MIN) { toast('Für Kopfkino braucht ihr mindestens ' + KINO_MIN + ' Spieler.'); partyOver(); return; }
+  if (I.phase === 'hint') {
+    if (!I.pl[I.tell]) { kinoRound(true); if (I.phase === 'over' || I.pl[I.tell]) return; }
+    // Wer kommt, solange noch kein Hinweis da ist, macht gleich mit
+    for (const k of online) if (I.pl[k] && !I.order.includes(k)) { I.order.push(k); kinoDraw(I.pl[k]); }
+  }
+  kinoCount(); kinoCheck();
+}
+const kinoTake = (p, c) => { const i = p.hand.indexOf(Number(c)); if (i < 0) return false; p.hand.splice(i, 1); return true; };
+function kinoAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || !I.order.includes(k)) return;
+  if (a.t === 'tell' && I.phase === 'hint' && k === I.tell && a.step === I.step && kinoTake(p, a.c)) {
+    Object.assign(I, { card:Number(a.c), hint:String(a.w || '').replace(/\s+/g, ' ').trim().slice(0, KINO_LEN), need:I.order.length === KINO_MIN ? 2 : 1, phase:'lay' });
+  }
+  else if (a.t === 'lay' && I.phase === 'lay' && k !== I.tell && p.laid.length < I.need && kinoTake(p, a.c)) p.laid.push(Number(a.c));
+  else if (a.t === 'vote' && I.phase === 'vote' && k !== I.tell && p.vote === null) {
+    const i = Number(a.who), t = I.table[i];
+    if (!t || t.k === k) return;
+    p.vote = i;
+  }
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  kinoCheck();
+}
+function kinoForce(){
+  if (I.phase === 'reveal') { kinoNext(); return; }
+  if (I.phase === 'hint') { kinoRound(true); return; }
+  if (I.phase === 'lay') kinoOpen(); else kinoReveal();
+  partyPush();
+}
+// Handkarten und eigene Karten auf dem Tisch stehen nur im eigenen Eintrag unter „sec“. Wem was gehört, kommt erst mit der Auflösung.
+function kinoState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, plus:open ? p.plus || 0 : 0, done:I.phase === 'lay' ? p.laid.length >= I.need : I.phase === 'vote' ? p.vote !== null : false, vote:open && p.vote !== undefined ? p.vote : null, ready:!!p.ready, on:on.has(k) };
+    if (!open) sec[k] = { hand:p.hand.join(','), laid:k === I.tell && I.card !== null ? String(I.card) : p.laid.join(','), own:I.table.map((t, i) => t.k === k ? i : -1).filter(i => i >= 0).join(',') };
+  }
+  return { game:'kino', mode:'kino', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, tell:I.tell, tellName:I.tellName, hint:I.hint, need:I.need, how:open ? I.how || null : null, pl, sec,
+    table:I.phase === 'vote' || open ? I.table.map(t => open ? { c:t.c, k:t.k, n:t.n, real:!!t.real } : { c:t.c }) : null, winners:I.winners || null, kicked:room.kicked };
+}
+const kinoImg = (c, n) => '<img src="' + kinoUrl(c) + '" alt="Bildkarte ' + n + '" draggable="false">';
+// Eine Karte groß, darunter alle zum Antippen
+function kinoPick(cards, cur, own){
+  return '<div class="kbig">' + kinoImg(cards[cur], cur + 1) + '</div><div class="kstrip">' + cards.map((c, i) =>
+    '<button type="button" class="' + (i === cur ? 'on' : '') + '" data-act="kcard" data-v="' + i + '" aria-pressed="' + (i === cur) + '">' + kinoImg(c, i + 1) + '<small>' + (own.includes(i) ? 'deine' : i + 1) + '</small></button>').join('') + '</div>';
+}
+const kinoGrid = items => '<div class="kgrid' + (items.length > 6 ? ' many' : '') + '">' + items.map(x => '<figure class="' + (x.cls || '') + '">' + kinoImg(x.c, x.no) + '<figcaption>' + x.t + '</figcaption></figure>').join('') + '</div>';
+const kinoCur = cards => { const i = Number(seat.pick || 0); return cards[i] === undefined ? 0 : i; };
+function kinoHtml(st, me){
+  if (st.phase === 'over') return partyOverHtml(st, me);
+  const order = (st.order || []).filter(k => st.pl[k]), inGame = me && order.includes(me), mine = me && st.pl[me], sec = (st.sec || {})[me] || {}, hand = kinoIds(sec.hand), table = st.table || [], my = me && st.tell === me;
+  const btn = (act, label, off) => '<div class="actions"><button type="button" class="btn primary" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button></div>';
+  const count = word => { const a = order.filter(k => k !== st.tell && st.pl[k].on); return '<p class="status">' + a.filter(k => st.pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const watch = me && !inGame ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '';
+  const ask = () => askHtml(st, my ? 'Dein Hinweis' : 'Hinweis von ' + st.tellName, st.hint ? '„' + st.hint + '“' : 'Laut gesagt');
+  if (st.phase === 'hint') {
+    if (!my) return watch + headHtml(st.tellName + ' erzählt', roundText(st) + (inGame ? '. Gleich kommt ein Hinweis, sieh dir solange deine Karten an.' : '. Gleich kommt ein Hinweis zu einer geheimen Bildkarte.'), { pin:playerPin(st, st.tell) }) + (inGame && hand.length ? kinoPick(hand, kinoCur(hand), []) : '');
+    const cur = kinoCur(hand), text = seat.kinoText && seat.kinoText.q === st.step ? seat.kinoText.t : '';
+    return headHtml('Du erzählst', 'Wähle eine Karte und gib einen Hinweis dazu: ein Wort, einen Satz oder ein Geräusch.', { pin:playerPin(st, me) }) + kinoPick(hand, cur, []) +
+      '<label class="gnum"><span>Dein Hinweis</span><input class="field ltext" id="kHint" data-q="' + st.step + '" data-c="' + cur + '" type="text" autocomplete="off" autocapitalize="sentences" maxlength="' + KINO_LEN + '" enterkeyhint="done" value="' + esc(text) + '"></label>' +
+      '<p class="muted small knote">Leer lassen, wenn du ihn laut sagst. Finden alle oder niemand deine Karte, bekommst du keine Punkte.</p>' + btn('ktell', 'Karte ' + (cur + 1) + ' verdeckt ablegen');
+  }
+  if (st.phase === 'lay') {
+    const laid = kinoIds(sec.laid), open = inGame && !my && !mine.done && hand.length;
+    if (open) return ask() + '<p class="ksub">' + (st.need > 1 ? 'Lege zwei Karten dazu, die auch passen könnten' + (laid.length ? '. Eine liegt schon.' : '.') : 'Lege eine Karte dazu, die auch passen könnte.') + '</p>' + kinoPick(hand, kinoCur(hand), []) + btn('klay', 'Karte ' + (kinoCur(hand) + 1) + ' dazulegen') + count('haben gelegt');
+    return watch + ask() + (laid.length ? '<p class="ksub">' + (my ? 'Deine Karte. Verrate sie nicht.' : laid.length > 1 ? 'Deine Karten liegen verdeckt auf dem Tisch.' : 'Deine Karte liegt verdeckt auf dem Tisch.') + '</p>' + (laid.length > 1 ? kinoGrid(laid.map((c, i) => ({ c, no:i + 1, t:'' }))) : '<div class="kbig">' + kinoImg(laid[0], 1) + '</div>') : '<p class="ksub">Alle legen verdeckt eine passende Karte dazu.</p>') + count('haben gelegt');
+  }
+  const cards = table.map(t => t.c);
+  if (st.phase === 'vote') {
+    const own = kinoIds(sec.own);
+    if (inGame && !my && !mine.done) {
+      const cur = kinoCur(cards), bad = own.includes(cur);
+      return ask() + '<p class="ksub">Welche Karte gehört ' + esc(st.tellName) + '?</p>' + kinoPick(cards, cur, own) + btn('kvote', bad ? 'Das ist deine eigene Karte' : 'Ich tippe auf Karte ' + (cur + 1), bad) + count('haben getippt');
+    }
+    return watch + ask() + '<p class="ksub">' + (my ? 'Die anderen suchen deine Karte. Lass dir nichts anmerken.' : inGame ? 'Dein Tipp ist abgegeben.' : 'Welche Karte gehört ' + esc(st.tellName) + '?') + '</p>' + kinoGrid(cards.map((c, i) => ({ c, no:i + 1, t:(i + 1) + (own.includes(i) ? ', deine' : '') }))) + count('haben getippt');
+  }
+  const who = k => k === me ? 'du' : (st.pl[k] || {}).name || '', votes = i => order.filter(k => st.pl[k].vote === i), real = table.findIndex(t => t.real), found = votes(real), pts = n => n === 1 ? '1 Punkt' : n + ' Punkte';
+  const names = upFirst(listNames(found.map(who))), sum = { all:'Alle haben die Karte gefunden, das war zu leicht.', none:'Niemand hat die Karte gefunden, das war zu schwer.', open:'Niemand hat getippt.',
+    some:names + (found.length > 1 ? ' haben' : found[0] === me ? ' hast' : ' hat') + ' die Karte gefunden.' }[st.how] || '';
+  const hit = inGame && mine.vote === real, title = !inGame ? 'Auflösung' : my ? (mine.plus ? 'Guter Hinweis!' : 'Keine Punkte für dich') : hit ? 'Richtig erkannt!' : mine.vote === null || mine.vote === undefined ? 'Du hast nicht getippt' : 'Das war sie nicht';
+  const cap = (t, i) => '<b>' + (t.k === me ? 'Deine Karte' : 'Karte von ' + esc(t.n)) + '</b>' + (votes(i).length ? '<span class="' + (t.real ? 'ok' : '') + '">Getippt: ' + esc(listNames(votes(i).map(who))) + '</span>' : '');
+  return headHtml(title, sum + (inGame && mine.plus ? ' ' + upFirst(pts(mine.plus)) + ' für dich.' : ''), { cls:!inGame ? '' : mine.plus ? 'good' : 'no' }) + ask() +
+    (inGame ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : '<button type="button" class="btn primary" data-act="ready">' + (st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand') + '</button>') + '</div>' : '') +
+    kinoGrid(table.map((t, i) => ({ c:t.c, no:i + 1, cls:t.real ? 'real' : '', t:cap(t, i), real:t.real })).sort((a, b) => !!b.real - !!a.real)) + partyRank(st, me);
+}
+// Wer gerade den Hinweis tippt, behält sein Eingabefeld
+function kinoKeep(st){
+  const f = $('#kHint');
+  return !!(f && st.phase === 'hint' && st.tell === seat.key && f.dataset.q === String(st.step) && f.dataset.c === String(kinoCur(kinoIds(((st.sec || {})[seat.key] || {}).hand))));
+}
+function kinoClick(act, v, st, b){
+  if (!['kcard', 'ktell', 'klay', 'kvote'].includes(act)) return false;
+  const f = $('#kHint'), hand = kinoIds(((st.sec || {})[seat.key] || {}).hand);
+  if (f) seat.kinoText = { q:Number(f.dataset.q), t:f.value };
+  if (act === 'kcard') { seat.pick = v; drawParty(seat.room, st); return true; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  if (act === 'ktell') send({ t:'tell', c:hand[kinoCur(hand)], w:f ? f.value.trim() : '', step:st.step });
+  if (act === 'klay') send({ t:'lay', c:hand[kinoCur(hand)] });
+  if (act === 'kvote') send({ t:'vote', who:kinoCur(st.table || []) });
+  return true;
+}
+/* Eigene Bildkarten, komplett aus gezeichneten Teilen zusammengesetzt. Ein Teil besteht aus Ebenen „Farbe Pfad“, „Farbe~3 Pfad“ ist eine Linie.
+   Im Pfad kurz: @x,y,rx,ry = Ellipse, #x,y,b,h = Rechteck, &x,y,b,h,r = abgerundetes Rechteck. „*“ ist die Farbe aus der Szene. */
+const KINO_COL = { K:'#1B1736', W:'#FFF3D6', Y:'#FFC94D', O:'#F08A32', R:'#D9432F', P:'#F29BB8', B:'#3E7CC4', L:'#9CD3EE', T:'#25958F', G:'#5B9B49', D:'#2B5B45', V:'#7A5BC4', N:'#8B5A3B', E:'#5A3826', S:'#98A1B8', H:'#CDD3E0', M:'#4A4F72' };
+const KINO_PART = {
+  moon:'* @0,0,40,40|K:.1 @-12,-10,9,9@14,8,12,12@-8,20,6,6@16,-18,5,5',
+  crescent:'* M12-40A40 40 0 1 0 34 24A34 34 0 1 1 12-40z',
+  sun:'*:.25 @0,0,54,54|* @0,0,36,36',
+  star:'* M0-20 5-6 20-6 8 3 12 18 0 9-12 18-8 3-20-6-5-6z',
+  cloud:'* M-50 18a18 18 0 0 1 4-35a26 26 0 0 1 48-10a20 20 0 0 1 32 12a17 17 0 0 1 12 33z',
+  whale:'* M-62 0C-58-34-14-40 20-26C40-18 48-8 58-16C54-28 60-38 74-40C76-30 74-24 70-18C78-18 84-12 86-4C74-4 66-6 62-8C56 18 24 32-8 32C-44 32-64 20-62 0z|W:.75 M-61 6C-40 14-14 14 8 8C2 24-6 30-12 32C-44 32-60 20-61 6z|K @-40,-6,3.500,3.500|K:.25 M-12 12C-8 26-2 34 8 40C10 28 6 18 2 10z',
+  fish:'* M-34 0C-20-20 8-22 24-4L42-18V18L24 4C8 22-20 20-34 0z|W @-18,-4,5,5|K @-18,-4,2.500,2.500|K~2:.35 M-6-13Q2 0-6 13M4-13Q12 0 4 12',
+  balloon:'* M-34-22A34 34 0 1 1 34-22C34 0 12 18 9 30H-9C-12 18-34 0-34-22z|W:.55 M-12-22C-12-46-4-56 0-56C4-56 12-46 12-22C12 0 5 18 4 30H-4C-5 18-12 0-12-22z|E~1.500 M-8 30-7 44M8 30 7 44|N &-10,43,20,14,3',
+  toyballoon:'* @0,-30,17,21M0-10l-4 6h8z|W:.45 @-6,-37,4,7|K~1.200:.7 M0-5C6 12-6 26 0 46',
+  umbrella:'* M-48 0A48 46 0 0 1 48 0Q40-9 32 0Q24-9 16 0Q8-9 0 0Q-8-9-16 0Q-24-9-32 0Q-40-9-48 0z|K:.16 M0-46C-14-34-17-14-16 0Q-8-9 0 0Q8-9 16 0C17-14 14-34 0-46z|E~3.500 M0-52V42a8 8 0 0 0 16 0',
+  door:'E #-26,-50,52,100|* #-21,-45,42,95|K:.2 #-15,-38,13,34#2,-38,13,34#-15,4,13,34#2,4,13,34|Y @14,2,3,3',
+  opendoor:'E #-28,-52,56,104|* #-22,-46,44,98|W:.55 M-22 52-22-46 6-46 6 52z|N M22-46 44-58V62L22 52z|Y @40,2,2.500,3',
+  ladder:'*~4 M-10-50V50M10-50V50|*~3 M-10-40H10M-10-26H10M-10-12H10M-10 2H10M-10 16H10M-10 30H10M-10 44H10',
+  key:'*~7 @0,-32,14,14|* #-3.500,-18,7,64#0,30,16,6#0,18,12,6',
+  clock:'E @0,0,40,40|* @0,0,34,34|K~2 M0-30V-25M0 30V25M-30 0H-25M30 0H25|K~3.500 M0 0V-20M0 0 14 8|K @0,0,3.500,3.500',
+  book:'* M0-10C-14-22-40-22-54-14V26C-40 18-14 18 0 28C14 18 40 18 54 26V-14C40-22 14-22 0-10z|W M0-14C-14-26-36-26-49-19V18C-36 12-14 12 0 22C14 12 36 12 49 18V-19C36-26 14-26 0-14z|K~1.500:.35 M0-14V22M-40-12Q-24-16-10-8M-40-3Q-24-7-10 1M-40 6Q-24 2-10 10M40-12Q24-16 10-8M40-3Q24-7 10 1M40 6Q24 2 10 10',
+  cup:'*~6 M36-14c22-6 22 26-6 24|* M-40-24H40C40 14 22 30 0 30S-40 14-40-24z|W:.35 M-32-16C-31 6-24 16-16 21C-22 8-24-4-24-16z|E @0,-24,40,8|N @0,-23,35,5.500|H @0,34,46,6',
+  lighthouse:'Y:.28 M10-66 120-96V-34z|* M-15-52H15L23 60H-23z|R M-16.500-32H16.500L18.500-6H-18.500zM-20 20H20L22 46H-22z|K #-19,-56,38,5|Y #-11,-74,22,18|K~2 M-11-74V-56M0-74V-56M11-74V-56|K M-15-74H15L0-90z',
+  house:'* #-28,-14,56,54|R M-38-12 0-46 38-12z|E #12,-44,9,20|Y #-20,-2,14,14#6,-2,14,14|K~1.500 M-13-2V12M13-2V12M-20 5H-6M6 5H20|E #-7,18,14,22',
+  castle:'* #-40,-10,80,50#-48,-34,20,74#28,-34,20,74#-12,-50,24,90|R M-52-34-38-60-24-34zM24-34 38-60 52-34zM-17-50 0-82 17-50z|K M-9 40V22a9 9 0 0 1 18 0V40z|Y #-42,-20,7,11#35,-20,7,11#-3.500,-36,7,12#-28,4,7,10#21,4,7,10',
+  tree:'E M-6 50C-4 30-4 14-8 0H8C4 14 4 30 8 50z|* @0,-24,32,28@-22,-6,20,18@22,-6,20,18|W:.14 @-10,-32,14,11@18,-12,9,7',
+  bare:'*~7 M0 54C2 30-2 16 0-4|*~4.500 M0 6C-10-10-24-14-34-32M0-2C10-14 22-18 30-38M0-2C-2-20 4-34 0-54|*~2.500 M-22-15C-26-24-22-36-26-46M-26-20C-36-22-42-20-48-26M20-22C24-30 20-40 24-52M24-26C34-28 40-28 48-36M1-28C-6-36-10-40-12-50M2-32C8-38 10-44 14-50',
+  pine:'E #-4,34,8,18|* M0-56 20-22H11L28 6H17L36 38H-36L-17 6H-28L-11-22H-20z|W:.18 M0-56 20-22H11L4-22zM11-22 28 6H17L8 6z',
+  mushroom:'W M-10 0C-8 18-14 34-12 44H12C14 34 8 18 10 0z|* M-44 4C-44-28-20-42 0-42S44-28 44 4C24 10-24 10-44 4z|W @-20,-14,7,6@6,-26,8,6@24,-8,6,5@-2,-4,5,3.500',
+  cat:'* M-16 48C-30 40-24 4-10-6L-22-22-20-46-8-36H8L20-46 22-22 10-6C24 4 30 40 16 48z|*~7 M16 42C40 44 42 20 34 8|Y @-8,-24,4,5@8,-24,4,5|K #-9,-28,2,8#7,-28,2,8|P M-3-15H3L0-11z',
+  bird:'* M-30 4C-20-20 4-22 14-14C18-24 34-24 36-12L48-8 36-4C32 16 10 22-6 16L-38 24z|K:.22 M-14 0C-4-10 8-8 14-2C6 10-6 10-14 0z|K @29,-13,2.500,2.500|O M36-12 50-8 35-4z',
+  flybird:'* M-46-20C-22-24-8-12 0 2C8-12 22-24 46-20C28-12 16 2 8 14L0 26-8 14C-16 2-28-12-46-20z',
+  owl:'* M-28-30-26-50-10-40H10L26-50 28-30C34 10 24 46 0 46S-34 10-28-30z|W:.35 M-16 4C-16 28-8 38 0 38S16 28 16 4C8 10-8 10-16 4z|W @-12,-20,12,12@12,-20,12,12|K @-12,-20,6,6@12,-20,6,6|O M-5-11H5L0 0z',
+  fox:'*~14 M22 38C48 40 54 14 42-2|W @42,-4,6,8|* M-14 46C-20 20-12 4-6-4H10C20 10 26 30 22 46z|* M-26-46-22-22C-20-8-8 0 0 4C8 0 20-8 22-22L26-46 10-34H-10z|W M-21-18C-12-16-6-8 0 4C6-8 12-16 21-18C18-8 8 0 0 4C-8 0-18-8-21-18z|K @-9,-20,2.500,3@9,-20,2.500,3@0,2,3.500,3',
+  elephant:'* M-46 44V0C-46-26-22-36 4-32C14-46 44-44 48-20C50-4 48 14 54 26C56 34 46 36 44 28C40 14 40 6 36 2C32 8 26 10 22 8V44H6V20H-26V44z|K:.16 M8-28C-6-20-4 4 10 8C22 8 24-14 18-28z|K @35,-20,2.500,2.500|W M36 0C44 4 50 2 54-4C52 8 42 12 34 6z|*~4 M-45 0C-54 6-52 16-54 22',
+  snail:'S M-44 34C-46 18-54 0-48-10C-40-16-34-8-34 2C-32 16-20 20 0 20H36C46 22 50 30 54 34z|S~2.500 M-47-8-54-24M-41-10-38-26|S @-54,-25,3,3@-38,-27,3,3|* @6,-2,28,28|K~3.500:.35 M6-2C12-8 16 2 8 8C-6 14-14-2-6-14C6-26 26-16 24 4',
+  butterfly:'* M0-4C-12-36-44-38-42-14C-41-2-24 2-4 2C-26 4-34 18-26 30C-16 40-4 20 0 6C4 20 16 40 26 30C34 18 26 4 4 2C24 2 41-2 42-14C44-38 12-36 0-4z|W:.5 @-27,-17,7,6@27,-17,7,6@-18,20,5,5@18,20,5,5|K @0,4,3,16|K~1.500 M0-10C-4-20-8-24-12-26M0-10C4-20 8-24 12-26',
+  jelly:'*~3:.8 M-20 0C-28 16-12 26-20 46M-8 2C-14 20 0 30-8 56M6 2C0 20 14 30 6 54M20 0C12 16 28 26 18 44|* M-32 2C-34-32-14-44 0-44S34-32 32 2C24 8 20-2 12 4C6 8 4-2-2 4C-8 8-10-2-16 4C-22 8-26 0-32 2z|W:.4 M-22-10C-22-26-12-34-4-36C-12-26-14-18-14-8z',
+  octopus:'*~9 M-20 6C-34 20-46 14-50 28M-12 10C-18 28-32 32-28 46M0 12C-2 30-6 36 0 50M12 10C18 28 32 32 28 46M20 6C34 20 46 14 50 28|* M-28 0C-34-38-16-50 0-50S34-38 28 0C24 20-24 20-28 0z|W @-10,-14,7,8@10,-14,7,8|K @-9,-12,3.500,4@11,-12,3.500,4',
+  paperboat:'* M-46 0H46L28 28H-28z|W:.85 M-26 0 0-38 26 0z|K:.14 M0-38 26 0H0zM0 0H46L28 28H0z',
+  sail:'N M-40 18H40L28 36H-28z|E~3 M0 18V-52|* M4-50C30-30 34-6 32 10H4z|W M-4-40V10H-30C-28-8-18-28-4-40z',
+  candle:'Y:.25 @0,-38,22,26|* &-10,-20,20,64,3|W:.35 #-7,-18,4,58|K~2 M0-20V-28|Y M0-54C10-40 8-28 0-28S-10-40 0-54z|O M0-42C5-36 4-29 0-29S-5-36 0-42z',
+  lantern:'Y:.25 @0,2,44,44|K~3 M-14-28C-14-50 14-50 14-28|K M-20-22-12-32H12L20-22zM-20 30H20V38H-20z|Y #-16,-22,32,52|O M0-10C10 4 8 18 0 18S-10 4 0-10z|K~2.500 M-16-22V30M16-22V30',
+  bulb:'Y:.22 @0,-14,46,46|* M-14 18C-14 4-28-2-28-18A28 28 0 0 1 28-18C28-2 14 4 14 18z|O~2 M-8 16-6-10 0-2 6-10 8 16|S &-12,18,24,18,4|K~1.500:.5 M-12 24H12M-12 30H12',
+  window:'E #-34,-46,68,92|* #-29,-41,58,82|E #-2,-41,4,82#-29,-2,58,4|H #-40,44,80,7',
+  mirror:'Y @0,-6,32,46|L @0,-6,26,40|W:.55 M-14-26C-8-36 0-40 6-40L-18 0C-19-10-18-18-14-26z|N M-16 40H16L22 52H-22z',
+  chair:'* #-22,-50,6,100#16,0,6,50#-22,-4,44,8#-20,-48,34,6#-20,-34,34,5#-20,-20,34,5',
+  bed:'E #-56,-26,6,60#50,-8,6,42|N #-52,8,104,14|W &-50,-8,30,16,6|* M-24-6H52V14H-24z|K:.14 M-24 2H52V14H-24z',
+  suitcase:'E~5 M-12-22V-32H12V-22|* &-38,-22,76,52,7|K:.22 #-24,-22,7,52#17,-22,7,52|Y #-4,-4,8,9',
+  piano:'* M-46-14C-40-34-10-30 6-22C20-14 36-22 46-14V6H-46z|W #-46,6,92,8|K #-42,6,4,5#-34,6,4,5#-22,6,4,5#-14,6,4,5#-6,6,4,5#6,6,4,5#14,6,4,5#26,6,4,5#34,6,4,5|* #-46,14,92,5#-40,19,6,30#34,19,6,30#-3,19,6,30',
+  gramophone:'* M-6 4C-10-20-34-22-46-14C-46-40-28-56-8-56C6-44 4-16 6 4z|K:.25 @-28,-36,11,24|N &-30,14,60,24,4|E #-34,36,68,6|K @2,12,26,5|Y~3 M2 8V2',
+  hat:'* M-26 14C-26-10-30-30-26-38C-12-44 12-44 26-38C30-30 26-10 26 14z|* @0,16,46,9|R M-26 2H26V12H-26z|W:.14 M-20-36C-22-20-20 0-20 2H-12C-13-14-14-28-12-39z',
+  mask:'* M-44-18C-26-30-12-22 0-16C12-22 26-30 44-18C48 10 30 24 14 14C8 10 4 6 0 6S-8 10-14 14C-30 24-48 10-44-18z|K M-30-6C-22-14-12-10-8-2C-16 6-28 4-30-6zM30-6C22-14 12-10 8-2C16 6 28 4 30-6z|Y~2 M-44-18C-54-28-50-40-58-46M44-18C54-28 50-40 58-46',
+  crown:'* M-36 22-42-20-20-2 0-32 20-2 42-20 36 22z|R @0,8,5,5|B @-20,10,4,4@20,10,4,4|* @-42,-22,4,4@0,-34,4.500,4.500@42,-22,4,4',
+  heart:'* M0 36C-50 4-42-32-20-32C-8-32-2-24 0-16C2-24 8-32 20-32C42-32 50 4 0 36z|W:.35 M-28-10C-28-20-22-24-16-24C-20-18-22-12-22-4z',
+  eye:'W M-54 0C-30-32 30-32 54 0C30 32-30 32-54 0z|* @0,0,23,23|K @0,0,11,11|W @-7,-8,5,5|K~4 M-54 0C-30-32 30-32 54 0',
+  hand:'* M-22 60C-20 38-30 26-32 6C-34-4-24-6-21 4L-17 16-19-32C-19-42-8-42-7-32L-4 0-2-42C-2-52 9-52 9-42L9 0 15-34C17-43 27-41 25-31L21 4 28-12C33-20 41-16 38-7C32 14 28 34 24 60z|K:.12 M-4 0-3 14M9 0 8 14M21 4 18 16',
+  person:'* M-14 50C-16 20-16-2-10-14H10C16-2 16 20 14 50z|P @0,-26,10,11|E M-11-26C-12-42 12-42 11-26C6-32-4-34-11-26z|K #-9,50,7,6#2,50,7,6|K:.16 M0-14H10C16-2 16 20 14 50H4z',
+  back:'* M-16 50C-20 20-18-4-10-14H10C18-4 20 20 16 50z|K @0,-26,10.500,11.500|E #-9,50,7,6#2,50,7,6|W:.16 M-10-14C-18-4-20 20-16 50H-8C-10 20-8 0-4-14z',
+  child:'* M-10 26C-12 8-9-4-6-8H6C9-4 12 8 10 26z|P @0,-18,9,9.500|N M-10-18C-11-32 11-32 10-18C4-23-4-23-10-18z|K #-7,26,5,10#2,26,5,10|*~4 M7-4 18-16M-7-4-15 8',
+  astro:'H M-18 46V10H18V46H4V26H-4V46z|H~10 M-18 8-32 22M18 8 34-4|W &-20,-10,40,38,9|H @0,-26,22,21|* @2,-26,15,14|W:.6 @-3,-31,4,3|R #-8,4,7,5|B #3,4,7,5',
+  robot:'S~5 M-22 2-36 18M22 2 36-10|S #-12,26,8,22#4,26,8,22|* &-22,-10,44,38,5|H &-17,-42,34,28,6|Y @-7,-29,5,5@7,-29,5,5|K #-8,-20,16,2.500|K~2 M0-42V-52|R @0,-54,4,4@0,8,7,7',
+  ghost:'* M-26 44V-10C-26-34-12-46 0-46S26-34 26-10V44L17 34 8 44 0 34-8 44-17 34z|K @-9,-16,4,6@9,-16,4,6@0,0,4,5',
+  snowman:'W @0,26,26,24@0,-10,19,18@0,-36,13,13|K @-5,-39,2,2@5,-39,2,2@0,-12,2,2@0,-3,2,2@0,20,2,2|O M0-35 16-32 0-31z|* M-13-26H13V-19H-13zM6-22 14 2 7 3 1-20z|E~2.500 M-18-12-38-26M18-12 38-24',
+  train:'* #-46,-10,60,34|R #8,-34,38,58|K #-34,-30,11,20#4,-38,46,6|Y #17,-26,20,18|E M-46 24H50V30H-46z|K @-32,32,10,10@-8,32,10,10@28,30,14,14|S @-32,32,4,4@-8,32,4,4@28,30,6,6|K M-46 6-60 28H-46z',
+  bike:'K~3.500 @-26,18,20,20@26,18,20,20|*~4 M-26 18-10-12H16L26 18M-10-12 2 18H-26M2 18 16-12M-10-12-13-22M16-12 13-26H24|K &-22,-26,18,5,2',
+  rocket:'O M-8 34 0 64 8 34z|Y M-4 34 0 50 4 34z|* M-14 34C-22 0-14-34 0-54C14-34 22 0 14 34z|R M-17 10-30 38-14 32zM17 10 30 38 14 32zM-9-36C-6-44-3-50 0-54C3-50 6-44 9-36z|L @0,-12,8,8|K~2 @0,-12,8,8',
+  scope:'E~4 M0 4-18 48M0 4 18 48M0 4V46|* M-40 14-32 28 34-14 24-34z|Y M22-37 36-14 42-18 28-41zM-43 13-34 29-38 31-47 16z',
+  hourglass:'L:.55 M-20-40H20C20-14 4-8 4 0S20 14 20 40H-20C-20 14-4 8-4 0S-20-14-20-40z|Y M-15-22H15C11-10 3-6 0 2C-3-6-11-10-15-22zM-18 40C-16 24-6 20 0 16C6 20 16 24 18 40z|* &-28,-48,56,9,3&-28,39,56,9,3|*~3 M-24-40V40M24-40V40',
+  pawn:'* M-24 48H24V38C12 32 9 14 9-4H-9C-9 14-12 32-24 38z|* @0,-22,16,16&-15,-8,30,7,3|W:.25 @-5,-27,5,5',
+  knight:'* M-22 48H24V38H18C22 10 24-24-2-40L-4-50-12-38C-24-28-30-14-34-2C-32 8-22 8-16 0C-8-2-4-6 0-10C2 10-16 16-16 38H-22z|W @-12,-22,2.500,2.500|K~2:.35 M8-28C16-10 16 10 12 34',
+  dice:'* M0-34 32-18V20L0 38-32 20V-18z|W:.4 M0-34 32-18 0-2-32-18z|K:.16 M0-2 32-18V20L0 38z|K @0,-18,5,3@-16,10,4,5@-8,-1,0,0@11,8,3.500,4.500@22,14,3.500,4.500',
+  cactus:'*~16 M0 48V-34|*~10 M0 18H-22V-6M0 6H22V-18|W~1.200:.4 M-4 46V-34M4 46V-34|P @0,-44,7,6@-22,-13,5,4',
+  flower:'G~4 M0 50C4 24-4 10 0-10|G M0 26C12 8 24 12 28 8C26 24 12 32 0 32z|* @0,-40,11,12@17,-28,12,11@11,-9,11,11@-11,-9,11,11@-17,-28,12,11|Y @0,-24,10,10',
+  tulip:'D~4 M0 50V-4|D M0 40C-14 30-20 14-20 4C-8 12-2 24 0 40z|* M-18-34C-10-30-6-26 0-40C6-26 10-30 18-34C22-10 14 2 0 2S-22-10-18-34z|K:.15 M0-40C6-26 10-30 18-34C22-10 14 2 0 2z',
+  apple:'* M0-18C-10-28-36-24-36 2C-36 26-16 40-6 36C-2 34 2 34 6 36C16 40 36 26 36 2C36-24 10-28 0-18z|E~4 M0-18C0-28 4-34 8-38|G M4-28C10-42 26-42 32-38C28-26 14-22 4-28z|W:.35 @-20,-4,6,10',
+  egg:'* M0-40C18-40 32-8 32 10A32 30 0 0 1-32 10C-32-8-18-40 0-40z|W:.4 @-12,-12,6,11',
+  feather:'* M-30 46C-28 10-6-40 34-50C40-20 14 24-16 32z|W~2:.7 M-34 54C-20 20 4-16 30-44M-14 22-20 8M-4 6-10-10M8-12 4-28M-12 22 4 20M0 2 18-2',
+  stairs:'* M-50 50V34H-30V18H-10V2H10V-14H30V-30H50V50z|W:.3 #-50,34,20,4#-30,18,20,4#-10,2,20,4#10,-14,20,4#30,-30,20,4',
+  cage:'*~2.500 M-28 40V-10C-28-34-12-42 0-42S28-34 28-10V40M-14 40V-10C-14-32-6-42 0-42S14-32 14-10V40M0-42V40M-28 0H28|*~4 @0,-49,6,6|* &-33,38,66,8,3',
+  bottle:'*:.6 M-9-50H9V-28C9-20 24-14 24 0V40C24 46 20 48 16 48H-16C-20 48-24 46-24 40V0C-24-14-9-20-9-28z|N #-8,-60,16,13|W:.5 M-18 0C-18-6-12-10-9-14L-12 38H-18z',
+  swing:'E~1.800 M-16-120V20M16-120V20|* &-22,18,44,6,2',
+  kite:'* M0-44 28-6 0 36-28-6z|W:.35 M0-44 28-6H0zM0-6V36L-28-6z|K~1.500:.7 M0 36C16 50-10 60 6 80|R M2 52 14 46V58zM0 72-10 68V80z',
+  shell:'* M0 34C-20 34-44 6-40-8C-34-26-16-34 0-34S34-26 40-8C44 6 20 34 0 34z|K~2:.25 M0 32V-32M-4 32C-18 8-22-10-20-28M4 32C18 8 22-10 20-28M-8 32C-28 14-36 0-36-14M8 32C28 14 36 0 36-14|* &-14,28,28,10,4',
+  drum:'* M-34-14V24C-34 40 34 40 34 24V-14z|W @0,-14,34,11|Y~2.500 M-33-6-20 34-6-3 8 36 20-6 33 28|E~3.500 M-10-18-34-46M10-18 36-44',
+  note:'* @-14,26,11,8@22,18,11,8|*~4.500 M-5 26V-30L31-38V18|* M-7-32 33-41V-27L-7-18z',
+  gear:'* M-7-42H7L9-30 19-26 29-33 38-22 30-13 33-4 44 0V8L32 11 27 21 33 31 22 39 13 31 4 34 0 45H-8L-11 33-21 28-31 34-39 23-31 14-34 5-45 1V-8L-33-11-28-21-34-31-23-38-14-30-9-32z|K:.45 @0,0,14,14',
+  planet:'* @0,0,28,28|K:.14 M-26-10C-10-2 12-2 26-10C30 4 24 18 14 24C-8 20-22 10-28 2z|Y~5 M-24-14C-52-2-50 14-22 14C6 14 48-6 46-18C44-26 32-24 23-18',
+  leaf:'* M-34 34C-36-10-6-36 38-38C40 6 14 36-26 26z|W~2:.5 M-40 42C-20 14 4-8 30-30M-14 14-16-6M2 0 2-20M-14 14 8 16M2 0 22 0',
+  bee:'L:.75 @-6,-20,11,17@12,-20,10,15|* @0,2,26,17|K #-10,-14,7,32#5,-14,7,31|K @19,-1,2.500,2.500|K M-26 2-36 4-25 7z',
+  tent:'* M0-44C-14-12-34 8-50 14V46H50V14C34 8 14-12 0-44z|W M0-44C-6-12-14 8-20 14V46H-8V14C-4 4 0-20 0-44zM0-44C2-20 14 8 26 14V46H38V16C24 8 8-14 0-44z|K M-8 46C-4 34 0 24 0 20C2 26 8 38 14 46z|R M0-44V-58L16-52z',
+  bridge:'* M-100 0C-50-26 50-26 100 0V34H84C70-6 30-8 20 34H-20C-30-8-70-6-84 34H-100z|K~2:.2 M-96 6C-50-18 50-18 96 6',
+  phone:'* M-34 8C-34-22 34-22 34 8L42 38H-42z|H @0,14,15,15|K:.45 @0,4,2.500,2.500@9,9,2.500,2.500@9,19,2.500,2.500@0,24,2.500,2.500@-9,19,2.500,2.500@-9,9,2.500,2.500|* M-48-10C-50-36 50-36 48-10H26C24-20-24-20-26-10z',
+  shadow:'*:.35 @0,0,40,7',
+  rain:'*~1.600:.7 M-80-60-84-46M-50-40-54-26M-20-64-24-50M10-36-6-50M10-44 6-30M40-62 36-48M70-42 66-28M-70-10-74 4M-36-4-40 10M-4-14-8 0M28-6 24 8M58-12 54 2M-54 26-58 40M-18 24-22 38M14 20 10 34M46 26 42 40M80 14 76 28',
+  snow:'* @-80,-60,2,2@-50,-36,3,3@-24,-66,2,2@6,-42,2.500,2.500@38,-62,3,3@72,-40,2,2@-68,-6,2.500,2.500@-34,4,2,2@-2,-10,3,3@30,2,2,2@60,-8,2.500,2.500@-52,34,3,3@-14,28,2,2@18,36,2.500,2.500@48,30,2,2@82,22,3,3',
+  bubbles:'*~1.800:.8 @-6,0,6,6@8,-18,4,4@-2,-34,7,7@10,-50,3,3@-8,-62,4,4',
+  path:'* M-10-60C20-30-40-10 0 14C40 34-30 50-50 60H60C50 30 50 20 20 6C-4-8 20-30 2-60z',
+  rope:'*~2 M0-300V0'
+};
+// Hintergrund: Himmel oben, Himmel unten, Boden, Bodenfarbe
+const KINO_LAND = {
+  sea:(c, u) => `<path fill="${c}" d="M0 208q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0v100H0z"/><path fill="#fff" opacity=".12" d="M0 232q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0v8q-12-7-25 0t-25 0-25 0-25 0-25 0-25 0-25 0-25 0zM0 264q12-7 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0v8q-12-7-25 0t-25 0-25 0-25 0-25 0-25 0-25 0-25 0z"/>`,
+  hills:c => `<path fill="${c}" opacity=".55" d="M0 215c40-40 70-30 105-8s65-20 95-22v125H0z"/><path fill="${c}" d="M0 250c50-34 90-10 120 0s55 0 80-14v74H0z"/>`,
+  dunes:c => `<path fill="${c}" opacity=".7" d="M0 220c60-10 80-36 130-20s50 14 70 12v98H0z"/><path fill="${c}" d="M0 238c40 14 80 20 120 4s60-14 80-8v76H0z"/><path fill="#000" opacity=".1" d="M0 262c60-4 90 20 200-6v54H0z"/>`,
+  city:c => `<path fill="${c}" opacity=".5" d="M0 190h22v-24h20v34h18v-50h22v40h16v-24h26v44h18v-60h20v36h18v-20h20v150H0z"/><path fill="${c}" d="M0 232h16v-16h26v30h14v-44h24v38h22v-22h20v30h24v-50h20v34h34v84H0z"/><path fill="#FFD977" opacity=".8" d="M22 224h4v6h-4zM32 224h4v6h-4zM62 212h4v6h-4zM70 212h4v6h-4zM62 226h4v6h-4zM108 226h4v6h-4zM152 206h4v6h-4zM160 220h4v6h-4zM180 240h4v6h-4z"/>`,
+  room:c => `<path fill="#000" opacity=".06" d="M20 0h14v226H20zM60 0h14v226H60zM100 0h14v226h-14zM140 0h14v226h-14zM180 0h14v226h-14z"/><path fill="${c}" d="M0 226h200v84H0z"/><path fill="#000" opacity=".22" d="M0 222h200v5H0z"/><path stroke="#000" stroke-opacity=".14" stroke-width="2" d="M40 227 10 310M85 227 72 310M120 227l14 83M162 227l32 83"/>`,
+  checker:c => `<path fill="${c}" d="M0 210h200v100H0z"/><path fill="#fff" opacity=".28" d="M0 210h20L4 230H0zM45 210h22l-10 20H31zM92 210h18l3 20H86zM133 210h22l14 20h-28zM180 210h20v14l-4-4zM4 230h27l-17 30H0v-24zM57 230h29l-6 30H40zM113 230h28l18 30h-39zM169 230h27l4 6v24h-9zM14 260h26l-22 50H0v-30zM80 260h40l8 50H72zM159 260h32l9 14v36h-21z"/>`,
+  under:c => `<path fill="#fff" opacity=".07" d="M30 0h30L20 310h-60zM90 0h24l20 310H70zM150 0h30l90 310h-60z"/><path fill="${c}" d="M0 262c40-18 70 6 105-4s60-14 95 0v52H0z"/><path fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" d="M18 270c-10-22 8-34-2-58M32 272c8-16-6-26 2-44M184 270c10-20-8-32 2-54"/>`,
+  space:c => `<g fill="#fff">${[[20,30,1.4],[60,16,1],[96,40,1.6],[150,22,1.2],[182,60,1.5],[30,90,1],[128,84,1],[170,120,1.3],[14,150,1.5],[70,130,1],[110,170,1.2],[186,190,1],[40,210,1.3],[90,240,1],[150,250,1.5],[24,270,1],[120,284,1.2],[180,280,1.4]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`,
+  clouds:c => `<g fill="${c}"><path opacity=".5" d="M0 230a26 26 0 0 1 40-16a30 30 0 0 1 56-4a28 28 0 0 1 50 2a26 26 0 0 1 54 6v92H0z"/><path d="M0 258a24 24 0 0 1 34-8a30 30 0 0 1 54 0a26 26 0 0 1 48 2a28 28 0 0 1 64-4v62H0z"/></g>`,
+  woods:c => `<g fill="${c}"><path opacity=".45" d="M10 60h12v180H10zM52 40h9v200h-9zM86 70h8v170h-8zM126 50h10v190h-10zM168 60h9v180h-9z"/><path d="M-6 0h20v240H-6zM178 0h24v240h-24zM0 236c60-16 140-16 200 0v74H0z"/></g>`,
+  peaks:c => `<path fill="${c}" opacity=".6" d="M-10 230 40 130l30 50 38-86 50 96 20-34 40 74v80H-10z"/><path fill="#fff" opacity=".85" d="M40 130l12 20-10-3-8 6-6-1zM108 94l14 27-12-5-8 8-8-6z"/><path fill="${c}" d="M0 250c50-24 140-24 200 0v60H0z"/>`,
+  none:() => ''
+};
+/* Szenen: Himmel oben, Himmel unten, Boden, Bodenfarbe; danach die Teile von hinten nach vorn: Name x y Größe [Drehung] [Farbe].
+   Ein „-“ vor dem Namen spiegelt das Teil. „front y Farbe“ legt eine Welle darüber. */
+const KINO_SCENES = `
+2A2560 8E6BB5 sea 2B3A78;moon 150 55 .8 0 W;whale 95 120 1 -12 B;toyballoon 70 75 .9 -8 R;toyballoon 98 66 .9 0 Y;toyballoon 124 76 .9 8 P;paperboat 60 232 .5 0 W
+F7B267 F4845F dunes C9603A;sun 100 70 1 0 Y;hourglass 100 190 1.3 0 N;person 38 226 .5 0 V;-person 164 226 .5 0 T
+123B4A 2C8C8C under 0E4A50;door 100 200 1.3 0 R;fish 50 90 .8 0 Y;-fish 150 130 .6 0 O;bubbles 130 90 1 0 L;jelly 40 180 .6 0 P
+1D1B45 53458F city 14122F;cat 100 170 1.9 0 K;crescent 40 50 .7 0 Y;star 150 60 .5 0 Y;star 172 100 .3 0 Y
+F9DFA8 F2A65A hills 6E9B4E;apple 100 150 1.9 0 R;door 100 192 .5 0 E;window 74 150 .35 0 Y;window 128 150 .35 0 Y;ladder 162 214 .9 14 N
+22254F 5C5FA8 clouds 9D9FD8;bed 100 206 1.3 0 P;sail 104 140 .9 0 W;moon 158 50 .6 0 Y;star 40 60 .4 0 Y
+E9C46A F4A261 room 8A4B2E;cage 100 130 1.5 0 E;cloud 100 142 .55 0 W;rain 100 172 .35 0 B;chair 100 262 .6 0 Y
+0F1B3D 38558C sea 12264F;lighthouse 60 160 1.2 0 W;octopus 142 226 1 0 P;front 250 12264F
+BFE3EE F6E7C1 room B98A5E;clock 100 90 1.3 0 W;snail 96 206 1.3 0 O;leaf 160 232 .5 30 G
+2B1B47 A8446B hills 3A1E45;umbrella 100 150 1.7 0 R;rain 60 60 .9 0 L;rain 140 54 .9 0 L;mushroom 100 236 .7 0 Y;child 58 226 .7 0 T
+F3D9B1 E8A87C checker 7A4B3A;pawn 60 206 1.3 0 K;-knight 142 206 1.2 0 W;crown 142 112 .5 0 Y;heart 60 106 .5 0 R
+17324D 4C89A8 peaks 2E4F66;stairs 100 190 1.5 0 W;opendoor 152 92 .7 0 Y;person 46 212 .45 0 R
+402A5E D27D8F city 2A1B40;elephant 100 130 1 0 S;rope 100 88 1 0 W;umbrella 156 82 .5 14 Y;crescent 34 46 .5 0 W
+A6DCEF E6F6EE hills 5FA15A;cup 104 200 1.3 0 P;lighthouse 100 123 .8 0 W;flybird 40 70 .4 0 K;flybird 164 50 .3 0 K
+101632 2F3F78 space 0;planet 146 66 .9 0 O;swing 84 160 1.1 0 N;child 84 156 .9 0 R;star 40 210 .5 0 Y
+F5C6AA D9776C room 6B2F3A;piano 104 214 1.3 0 K;tree 74 136 .8 0 G;bird 130 158 .6 0 Y;note 158 104 .5 0 W;note 34 90 .4 -10 W
+274C43 7FB28A woods 163229;fox 100 208 1.2 0 O;lantern 100 96 .8 0 K;mushroom 40 246 .6 0 R;mushroom 164 252 .5 0 P
+DDEBF2 9EB9D3 dunes E8EEF5;snowman 100 180 1.3 0 K;umbrella 134 112 .8 12 R;sun 40 56 .7 0 Y;cactus 170 222 .7 0 G
+1A2A4F 4A6FA5 under 14304E;piano 100 214 1.2 0 K;octopus 100 134 1 0 V;note 44 80 .5 0 Y;note 158 66 .5 0 Y;fish 160 180 .4 0 O
+F8E0C0 F0B7A4 none 0;hand 100 236 1.8 0 P;house 104 88 .8 0 W;cloud 40 60 .5 0 W;cloud 164 120 .4 0 W
+33205A 7E57A8 checker 1F1438;mask 100 110 1.6 0 R;candle 40 214 .8 0 W;candle 160 214 .8 0 W;tulip 100 226 .8 0 P
+FFE3A3 F6A867 sea 2F8F95;paperboat 100 206 1.6 0 W;suitcase 118 178 .5 0 N;cat 80 170 .6 0 K;front 226 2F8F95;sun 158 60 .7 0 O
+121A3A 293C70 city 0D132B;moon 100 110 1.7 0 Y;ladder 100 208 1.6 0 W;back 100 172 .5 0 R
+D7EFE3 A9D7B5 hills 4E8F5B;snail 106 206 1.6 0 S;castle 114 130 .9 0 P;flower 170 236 .7 0 R
+F4D58D D98E4A dunes B9693A;fish 104 90 1.4 -10 B;umbrella 104 170 .8 0 R;person 104 216 .8 0 W;cactus 34 222 .8 0 D
+1C2340 5A4B7C woods 0F1226;door 100 186 1.4 0 T;eye 100 86 1.1 0 Y;eye 44 150 .3 0 G;eye 162 164 .3 0 G
+F2EBD3 D8C49A room 8C6A48;book 100 212 1.6 0 R;sail 100 134 1 0 R;flybird 44 66 .5 -10 M;flybird 156 50 .4 8 M
+2C3E63 86A8C9 clouds DCE6F0;train 96 196 1.4 0 R;cloud 60 110 .6 0 W;cloud 34 76 .4 0 W;star 160 56 .4 0 Y
+3B1C32 B04A5A room 25101F;heart 100 110 1.4 0 R;key 100 118 .6 0 Y;cage 100 116 2 0 Y;feather 156 250 .5 60 W
+A8E0DD EAF7EE sea 3D9CA8;elephant 96 176 1.2 0 S;front 214 3D9CA8;paperboat 160 226 .6 0 R;bird 86 108 .5 0 Y
+0E1230 3D2B66 space 0;astro 100 150 1.5 0 K;flower 160 170 .8 14 R;planet 40 60 .6 0 T
+F6CFA0 E78F6B peaks 7D4A5A;balloon 100 110 1.7 0 V;bed 100 214 .6 0 W;flybird 164 80 .3 0 K
+202A44 4F6D8C room 1A2236;mirror 100 140 2 0 Y;ghost 100 134 .7 0 W;candle 34 226 .7 0 R;chair 170 230 .7 0 E
+E8F1D4 B9D48C hills 6B9A3E;bike 100 216 1.2 0 R;tree 126 142 1 0 G;bird 74 178 .5 0 B;egg 144 124 .25 0 W
+172B3A 3E6E7E sea 0F2838;bottle 100 170 1.8 0 L;sail 100 196 .6 0 R;front 238 0F2838;moon 160 50 .6 0 W
+FBE4D0 F2B5A0 room A35F52;hat 100 214 1.7 0 K;stairs 118 132 .8 0 W;star 166 72 .5 0 Y;star 52 120 .3 0 Y
+1B2547 5E4C86 hills 1A1F3C;kite 66 90 1.2 -14 Y;moon 146 80 .8 0 W;child 88 226 .9 0 R;fox 142 230 .7 0 O
+FFD9A0 FF9E80 city 8A4A5E;octopus 100 118 1.5 0 T;clock 44 226 .4 0 W;umbrella 166 74 .4 0 Y
+C6E2F5 F3F0E2 none 0;stairs 60 236 1 0 S;-stairs 150 160 1 0 T;stairs 60 84 1 0 P;child 160 100 .6 0 R;back 34 208 .6 0 K;cat 84 42 .4 0 K
+14202E 335C67 under 0D2A33;lantern 100 86 .9 0 K;astro 100 200 1.1 0 K;shell 40 256 .6 -10 P;fish 160 140 .7 0 Y;-fish 36 150 .5 0 R
+F0E3F5 C7A9DB hills 8A6BB0;egg 100 178 1.8 0 W;crescent 100 176 .9 0 V;star 124 160 .4 0 V;feather 40 236 .6 20 P
+30243F 8A4F7D room 1D1527;gramophone 96 216 1.4 0 Y;butterfly 50 96 .7 -16 B;butterfly 108 68 .5 10 P;butterfly 160 116 .6 20 Y
+DCECC9 A7C686 woods 4A6B35;phone 100 212 1.2 0 R;-snail 100 168 .5 0 O;leaf 50 90 .6 0 G;leaf 150 70 .5 80 O
+2A3A6A 9A7FC0 clouds C9B8E8;bridge 100 200 1 0 E;person 66 172 .6 0 R;-person 134 172 .6 0 B;heart 100 120 .5 0 P;moon 100 54 .6 0 W
+F9C784 E36414 dunes 9A3B12;piano 88 214 1 0 W;cactus 160 200 1.1 0 D;sun 100 90 1.4 0 R;note 60 146 .5 0 K
+0F2027 2C5364 city 0A161C;fish 100 90 1.8 0 O;lantern 40 206 .4 0 K;lantern 164 206 .4 0 K;bubbles 158 70 .8 0 L;back 100 236 .6 0 Y
+FCE9C5 F1C27B room 9C5B34;suitcase 100 226 1.5 0 N;tree 100 128 1 0 G;house 146 176 .3 0 W;cloud 40 80 .5 0 W
+1E1B3A 6B3F69 hills 2B1736;bare 100 180 1.7 0 K;lantern 56 120 .35 0 R;lantern 146 112 .35 0 R;lantern 104 82 .35 0 R;owl 100 140 .5 0 N;back 34 236 .6 0 W
+D0F0F5 8FD0D8 sea 2C7E95;umbrella 100 176 1.5 180 R;fox 98 156 .8 0 O;front 206 2C7E95;cloud 150 60 .6 0 W;cloud 50 84 .4 0 W
+2D1E2F 6B4E71 checker 1B111D;robot 74 196 1.3 0 T;tulip 128 188 .7 16 R;child 156 220 .9 0 Y;moon 156 54 .5 0 W
+F7EBD5 EFC9A2 none 0;hourglass 100 150 2.2 0 E;tree 100 86 .6 0 G;fish 100 210 .5 0 R
+111B36 445E93 peaks 27365E;scope 90 214 1.2 0 V;eye 150 60 .9 0 B;star 40 50 .4 0 Y;star 74 90 .3 0 Y;star 110 40 .3 0 Y
+FFE8B8 F7B787 hills C97B4A;elephant 92 206 1.1 0 P;person 90 134 .6 0 K;balloon 164 72 .5 0 T
+263B2F 6A8D5F woods 15241B;chair 100 194 1.7 0 R;crown 98 178 .7 0 Y;owl 84 87 .5 0 N;mushroom 160 250 .6 0 W
+B7D3F2 F5D5E0 clouds FFFFFF;whale 96 176 .9 6 S;castle 90 116 .8 0 W;flybird 160 96 .4 0 K;kite 164 170 .5 10 R
+3A0F1D 9A2B3C room 1F0810;drum 100 208 1.4 0 R;moon 100 176 .55 0 Y;mask 100 74 .9 0 W;star 40 120 .4 0 Y;star 160 120 .4 0 Y
+E3F4E1 9BD1C0 sea 2A7D7B;tent 100 172 1.2 0 R;front 214 2A7D7B;fish 48 252 .5 0 Y;sun 160 50 .6 0 Y
+181A3B 45407E room 0F1028;window 100 104 1.7 0 K;planet 100 100 1 0 Y;cat 100 238 .9 0 O;star 72 60 .3 0 W;star 130 140 .3 0 W
+F5D7C6 E3A08C hills 8C4F4F;shell 100 210 1.6 0 P;door 100 218 .6 0 T;note 50 110 .6 -8 E;note 150 90 .5 8 E;note 104 66 .4 0 E
+0C2A3E 1F6F8B under 08303F;bed 100 236 1.1 0 R;whale 100 96 1 0 M;child 86 212 .5 0 Y;bubbles 100 180 .8 0 L
+FFF0D1 FFC98B city B0705A;feather 100 130 2 0 T;person 72 232 .5 0 K;person 100 236 .5 0 R;person 130 232 .5 0 V
+22223B 4A4E69 none 0;gear 60 80 1.3 0 Y;gear 150 128 1.1 14 O;gear 76 180 1.2 6 S;heart 150 128 .4 0 R;bird 100 262 .7 0 P
+CDE7D8 F2F0D8 room 6E8B6A;cage 116 160 1.6 0 K;bird 40 80 .8 -14 R;person 116 176 .8 0 K;key 40 226 .6 90 Y
+2B2D5B B56B8C dunes 57305A;cup 100 212 1.4 0 W;moon 100 166 .8 0 Y;star 44 70 .4 0 W;star 150 50 .5 0 W;ladder 158 190 1 12 N
+F6E2B3 CFAE70 checker 7B5B2E;dice 60 120 1.1 -12 R;dice 140 170 1.3 10 W;cat 60 74 .7 0 K;person 140 98 .8 0 T
+102A43 486581 sea 0B2136;door 100 160 1.2 0 Y;path 104 252 .9 0 Y;moon 40 50 .5 0 W;sail 164 206 .4 0 W
+F2F5DC C9D99A hills 7E9A3C;bee 104 96 1.4 -8 Y;suitcase 104 156 .5 0 R;flower 48 226 .9 0 P;flower 156 226 .9 0 V
+1F1147 7B2D8B city 150B33;rocket 100 126 1.4 16 W;star 40 70 .5 0 Y;star 164 200 .3 0 Y;umbrella 48 200 .6 -10 P
+FFDCC2 F08A7B room 7F3B3F;bulb 100 116 1.9 0 L;fish 100 88 .7 0 R;chair 100 256 .6 0 Y
+D9E8F5 A9C4DE peaks 6F8FAF;clock 100 180 1.6 0 P;bare 60 220 .8 0 E;flybird 130 70 .5 0 K;flybird 84 50 .3 0 K;snow 100 110 1.1 0 W
+1B3022 4F7942 woods 0E1C13;mushroom 100 178 2.2 0 R;window 100 214 .4 0 Y;child 40 240 .7 0 W
+3C2A4D C38D9E sea 4A2C5A;hand 100 180 1.7 0 L;front 224 4A2C5A;apple 104 62 .6 0 Y;flybird 40 80 .4 0 W
+F8F1E0 E3CDA4 none 0;scope 60 234 1 0 B;ghost 140 100 1.1 0 W;heart 140 112 .25 0 R;star 50 70 .5 0 O;star 90 110 .3 0 O;shadow 140 160 .8 0 K
+0D1B2A 415A77 room 091320;train 100 246 .9 0 G;cloud 100 90 1.2 0 M;rain 100 154 1 0 L;umbrella 60 190 .6 0 Y;child 60 212 .7 0 R
+FFE5D4 EFC7C2 hills B8787A;umbrella 60 128 .9 -14 B;umbrella 140 100 .9 12 Y;umbrella 104 180 .9 0 R;child 58 164 .6 0 K;fox 143 136 .5 0 O;cat 106 216 .6 0 K
+19323C 4D7C8A under 10272F;castle 100 214 1.4 0 P;whale 104 80 .8 -6 V;jelly 34 130 .5 0 P;jelly 168 156 .5 0 Y
+F4F1BB ED6A5A dunes 9B3D3D;egg 60 206 1 0 W;egg 104 216 1.1 0 L;egg 150 206 1 0 P;elephant 100 126 .7 0 S;flybird 158 60 .4 0 K
+2E294E 6A5FA8 checker 1B1833;tulip 48 200 1 0 R;mask 100 90 1 0 W;astro 128 192 1 0 K;moon 160 40 .4 0 Y
+E0F2E9 8CC7A1 sea 2F7F6D;leaf 100 200 2 48 G;-snail 96 172 .6 0 O;front 226 2F7F6D;bee 150 90 .6 0 Y;cloud 56 70 .6 0 W
+241734 5D3A7A room 140C20;book 100 214 1.5 0 V;ghost 60 130 .8 -10 W;bird 128 100 .7 -10 Y;fish 100 164 .6 -20 T;star 160 150 .4 0 Y;star 96 66 .3 0 Y
+FFD6A5 F9A07A peaks B0566B;back 100 200 1.3 0 V;butterfly 100 180 2 0 Y;back 100 200 1.3 0 V;sun 156 60 .6 0 R
+101820 3B4C5C city 0A0F14;knight 100 176 2 0 W;child 38 236 .6 0 R;crescent 160 50 .6 0 Y;lantern 60 232 .3 0 K
+DFF3FA B4DCEB none 0;balloon 58 90 1 0 R;balloon 144 120 1 0 T;cat 58 128 .4 0 K;elephant 144 172 .5 0 S;cloud 60 210 .8 0 W;cloud 140 246 1 0 W
+1C2B4A 7FA3C7 dunes E6EEF6;pine 36 204 .8 0 D;pine 170 200 .7 0 D;bulb 100 150 1.9 0 L;pine 100 134 .8 0 D;snow 100 110 1 0 W
+`;
+const KINO_DECK = KINO_SCENES.trim().split('\n');
+const KINO_ELL = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0z`;
+const kinoPath = d => d.replace(/@([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)/g, (_, ...v) => KINO_ELL(...v.slice(0, 4).map(Number)))
+  .replace(/#([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)/g, (_, x, y, w, h) => `M${x} ${y}h${w}v${h}h-${w}z`)
+  .replace(/&([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)/g, (_, ...v) => { const [x, y, w, h, r] = v.slice(0, 5).map(Number), q = (a, b) => `a${r} ${r} 0 0 1 ${a} ${b}`; return `M${x + r} ${y}h${w - 2 * r}${q(r, r)}v${h - 2 * r}${q(-r, r)}h${2 * r - w}${q(-r, -r)}v${2 * r - h}${q(r, -r)}z`; });
+function kinoPart(name, col){
+  return KINO_PART[name].split('|').map(l => {
+    const [, c, w, o, d] = l.match(/^(.)(?:~([\d.]+))?(?::([\d.]+))? (.*)$/), f = c === '*' ? col : KINO_COL[c];
+    return '<path ' + (w ? 'fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' : 'fill="' + f + '"') + (o ? ' opacity="' + o + '"' : '') + ' d="' + kinoPath(d) + '"/>';
+  }).join('');
+}
+function kinoSvg(i){
+  const [bg, ...parts] = KINO_DECK[i].split(';'), [a, b, land, soil] = bg.split(' ');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="400" height="600"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#' + a + '"/><stop offset=".85" stop-color="#' + b + '"/></linearGradient><radialGradient id="v" r=".75"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient></defs><path fill="url(#s)" d="M0 0h200v300H0z"/>' +
+    KINO_LAND[land]('#' + soil) + parts.map(p => {
+      const [n, x, y, s, r, c] = p.split(' ');
+      if (n === 'front') return '<g transform="translate(0 ' + (x - 208) + ')">' + KINO_LAND.sea('#' + y) + '</g>';
+      const flip = n[0] === '-';
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ') scale(' + (flip ? -s : s) + ' ' + s + ')">' + kinoPart(flip ? n.slice(1) : n, KINO_COL[c] || KINO_COL.W) + '</g>';
+    }).join('') + '<path fill="url(#v)" d="M0 0h200v300H0z"/></svg>';
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 const PARTY = {
@@ -8909,6 +10135,14 @@ const PARTY = {
     how:'Zu einer kuriosen Frage erfindet jeder eine glaubwürdige Lüge. Danach tippt ihr, welche Antwort echt ist. Wer andere hereinlegt, bekommt Punkte.',
     rules:[['Fragen', 'rounds', [[5, '5'], [8, '8'], [12, '12'], [16, '16']]]],
     start:lieStart, state:lieState, html:lieHtml, sync:lieSync, action:lieAction, force:lieForce, keep:lieKeep, click:lieClick, label:() => I.phase === 'write' ? 'Weiter zur Auswahl' : 'Jetzt auflösen', extra:() => I.phase === 'write' ? ['Frage überspringen', () => { if (I && I.phase === 'write') lieRound(true); }] : null },
+  dumb:{ key:'dumbMatch', store:'dumb', min:DUMB_MIN, defaults:{ lives:2, laps:2, judge:'auto', time:30, ghost:true }, cats:DUMB_CATS, short:'Fragen beantworten und abstimmen, wer am dümmsten war. Ab 3 Spielern.', next:'Nächste Runde',
+    text:'Reihum beantwortet jeder leichte Wissensfragen. Danach stimmt ihr ab, wer am dümmsten geantwortet hat. Du brauchst kein Spotify.',
+    foot:'Wer die meisten Stimmen bekommt, verliert ein Leben. Bei Gleichstand gibt es eine Stichwahl, danach zählen die falschen Antworten und zuletzt das Los. Die letzten zwei spielen ein Finale ohne Abstimmung: Dort kostet jede falsche Antwort ein Leben. Wertet die App, könnt ihr gegen jede Wertung Einspruch erheben. Wertet das Haupthandy, sagt ihr die Antworten laut. Spielt das Haupthandy selbst mit, wertet immer die App.',
+    how:'Reihum beantwortet jeder eigene Fragen. Danach stimmt ihr ab, wer am dümmsten war. Die Person verliert ein Leben, und wer keins mehr hat, fliegt raus.',
+    rules:[['Leben', 'lives', [[1, '1'], [2, '2'], [3, '3'], [5, '5']]], ['Fragen pro Person und Runde', 'laps', [[1, '1'], [2, '2'], [3, '3']]], ['Wer rausgeflogen ist', 'ghost', [[true, 'Stimmt mit ab'], [false, 'Schaut nur zu']]], ['Wer wertet', 'judge', [['auto', 'Die App'], ['mod', 'Das Haupthandy']]], ['Zeit zum Antworten, wenn die App wertet', 'time', [[15, '15 s'], [30, '30 s'], [60, '60 s'], [0, 'Ohne']]]],
+    start:dumbStart, stop:() => { clearTimeout(dumbTimer); dumbTimer = null; }, state:dumbState, html:dumbHtml, sync:dumbSync, action:dumbAction, force:dumbForce, keep:dumbKeep, after:boardAfter, click:dumbClick, host:dumbHost,
+    main:() => ['shown', 'loss', 'check'].includes(I.phase), label:() => ({ ask:dumbMod() ? 'Falsch' : 'Als falsch werten', vote:'Abstimmung beenden' })[I.phase] || 'Weiter',
+    extra:() => I.phase !== 'ask' ? null : dumbMod() ? ['Richtig', () => { if (I && I.phase === 'ask') { dumbJudge(true, ''); partyPush(); } }, true] : ['Andere Frage', () => { if (I && I.phase === 'ask') { dumbGo({ q:dumbQ() }); partyPush(); } }] },
   slf:{ key:'slfMatch', store:'slf', min:2, defaults:{ rounds:5, off:SLF_CATS.slice(6) }, cats:SLF_CATS, leastCats:3, short:'Alle schreiben gleichzeitig, bis jemand stoppt. Ab 2 Spielern.', next:'Nächste Runde',
     text:'Ein Buchstabe wird ausgelost, alle schreiben gleichzeitig am eigenen Handy. Wer alle Felder voll hat, drückt Stopp. Du brauchst kein Spotify.',
     foot:'Punkte: 10 für ein Wort, das sonst niemand hat, 5 für ein gleiches Wort. 20, wenn sonst niemand in der Kategorie etwas Gültiges hat. Ein Wort wird gestrichen, wenn mehr als die Hälfte der anderen Einspruch erhebt. Q, X und Y kommen nicht vor.',
@@ -8939,7 +10173,21 @@ const PARTY = {
     rules:[['Werwölfe', 'wolves', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]], ['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]]],
     start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
     main:() => ['day', 'dusk'].includes(I.phase), label:() => ({ deal:'Nacht beginnen', night:'Weiter ohne zu warten', hunter:'Ohne Schuss weiter', day:'Abstimmung starten', vote:'Abstimmung beenden', dusk:'Nacht beginnen' })[I.phase] || 'Weiter',
-    extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null }
+    extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null },
+  ten:{ key:'tenMatch', store:'ten', min:TEN_MIN, adult:true, defaults:{ rounds:5, hard:false }, cats:TEN_CATS, catName:'Themen', short:'Nur für Erwachsene. Antwortet so heftig, wie eure geheime Zahl es verlangt. Ab 3 Spielern.', next:'Nächste Runde',
+    text:'Nur für Erwachsene ab 18: Es geht um Sex, Alkohol und schwarzen Humor. Jeder antwortet laut so harmlos oder so heftig, wie die eigene geheime Zahl es verlangt. Du brauchst kein Spotify.',
+    foot:'Ihr spielt zusammen. Zu Beginn brennt für jeden Spieler eine Flamme, höchstens acht. Deckt der Kapitän eine Zahl auf, die kleiner ist als die davor, geht eine Flamme aus. Brennt nach der letzten Runde noch eine, habt ihr gewonnen. Der Kapitän wechselt jede Runde und darf das Thema einmal tauschen. Ab 9 Spielern bekommt er keine eigene Zahl.',
+    how:'Ab 18. Jeder bekommt geheim eine Zahl von 1 bis 10 und sagt laut eine passende Antwort: 1 ist ganz harmlos, 10 ist richtig heftig. Danach deckt der Kapitän alle von der kleinsten bis zur größten Zahl auf.',
+    rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8']]], ['Flammen', 'hard', [[false, 'Eine pro Spieler'], [true, 'Schwer, halb so viele']]]],
+    start:tenStart, state:tenState, html:tenHtml, sync:tenSync, action:tenAction, force:tenForce, click:tenClick,
+    label:() => I.phase === 'deal' ? 'Alle haben geantwortet' : 'Anderer Kapitän', extra:() => I.phase === 'deal' ? ['Anderes Thema', tenSwap] : null },
+  kino:{ key:'kinoMatch', store:'kino', min:KINO_MIN, defaults:{ laps:2 }, cats:[], leastCats:0, short:'Ein Hinweis, viele Bilder: Welche Karte war gemeint? Ab 3 Spielern.', next:'Nächste Runde',
+    text:'Reihum gibt jemand einen Hinweis zu einer eigenen Bildkarte. Die anderen legen passende Karten dazu, dann ratet ihr, welche gemeint war. Du brauchst kein Spotify.',
+    foot:'Punkte: Finden einige die richtige Karte, aber nicht alle, bekommen sie und wer erzählt hat je ' + KINO_FULL + '. Finden sie alle oder niemand, geht leer aus, wer erzählt hat, und alle anderen bekommen ' + KINO_REST + '. Dazu gibt es ' + KINO_FOOL + ' Punkt für jeden, der auf deine Karte hereinfällt. Zu dritt legt jeder zwei Karten dazu.',
+    how:'Jeder hat Bildkarten auf dem Handy. Reihum gibt jemand einen Hinweis zu einer davon, die anderen legen eine passende Karte dazu. Dann ratet ihr, welche gemeint war. Der beste Hinweis ist nicht zu leicht und nicht zu schwer.',
+    rules:[['So oft erzählt jeder', 'laps', [[1, 'Einmal'], [2, 'Zweimal'], [3, 'Dreimal']]]],
+    start:kinoStart, state:kinoState, html:kinoHtml, sync:kinoSync, action:kinoAction, force:kinoForce, keep:kinoKeep, click:kinoClick,
+    label:() => ({ hint:'Jemand anderes erzählt', lay:'Weiter ohne zu warten', vote:'Jetzt auflösen' })[I.phase] || 'Weiter', extra:() => null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -13102,7 +14350,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, brandUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -13230,10 +14478,16 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[100, 200, 300, 500], [100, 200, 300, 500], [100, 200, 300, 500]].map((row, y) => row.map((v, x) => { const gone = (x === 1 && y === 0) || (x === 3 && y === 1), hot = x === 2 && y === 1; return '<g transform="translate(' + (16 + x * 91) + ' ' + (14 + y * 40) + ')" opacity="' + (gone ? .25 : 1) + '"><rect width="85" height="34" rx="9" fill="' + (hot ? '#FFD23D' : '#3D7BE6') + '"/><text x="42.5" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="' + (hot ? '#0B1F52' : '#fff') + '" font-family="-apple-system,system-ui,sans-serif">' + v + '</text></g>'; }).join('')).join('') + '</svg>' },
   { name:'Wer lügt?', desc:'Ab 2 Spielern', cls:'glie', open:() => openParty('lie'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#fff"><circle cx="140" cy="62" r="46"/><rect x="170" y="52" width="150" height="17" rx="8.500" fill="#FFD23D"/></g><circle cx="156" cy="46" r="6.500" fill="#173D12"/><path d="M146 84q14 8 28-2" fill="none" stroke="#173D12" stroke-width="6" stroke-linecap="round"/></svg>' },
+  { name:'Der Dümmste fliegt', desc:'Ab 3 Spielern', cls:'gdumb', open:() => openParty('dumb'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g fill="#F7A8CF"><circle cx="104" cy="72" r="22"/><path d="M66 230v-88c0-26 16-40 38-40s38 14 38 40v78z"/><circle cx="286" cy="72" r="22"/><path d="M248 230v-88c0-26 16-40 38-40s38 14 38 40v78z"/></g><g transform="translate(195 64) rotate(14) scale(.8)"><circle r="31" fill="#fff"/><path d="M-25-20 4-74 27-18Q1-32-25-20z" fill="#FFD23D"/><circle cx="-11" cy="-1" r="4.500" fill="#4E0A31"/><circle cx="12" cy="-1" r="4.500" fill="#4E0A31"/><path d="M-10 16q10-9 21 0" fill="none" stroke="#4E0A31" stroke-width="4.500" stroke-linecap="round"/></g></svg>' },
   { name:'Markenquiz', desc:'Brettspiel mit Logos und Marken', cls:'gbrand', open:() => openParty('brand'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
   { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' },
+  { name:'Top Ten 18+', desc:'Nur für Erwachsene, ab 3 Spielern', cls:'gten', open:() => openParty('ten'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' },
+  { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[118, 78, -14, '#2A2560', '<circle cx="12" cy="-26" r="13" fill="#FFF3D6"/><path d="M-36 20q9-8 18 0t18 0 18 0 18 0v34h-72z" fill="#3E7CC4"/>'], [272, 78, 14, '#1F6B5E', '<path d="M-30 40V10l30-28 30 28v30z" fill="#FFC94D"/><path d="M-9 40V18H9v22z" fill="#5A3826"/>'], [195, 70, 0, '#FFF3D6', '<path d="M-32 4C-18-16 18-16 32 4 18 24-18 24-32 4z" fill="#fff"/><circle cy="4" r="14" fill="#D9569F"/><circle cy="4" r="6.500" fill="#430C3B"/>']].map(([x, y, r, c, in_]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-42" y="-60" width="84" height="122" rx="12" fill="#fff"/><rect x="-36" y="-54" width="72" height="110" rx="8" fill="' + c + '"/>' + in_ + '</g>').join('') + '</svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
