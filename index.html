@@ -154,13 +154,19 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gbrand .gart{height:150px;overflow:visible}
 .gcard.gwolf{background:linear-gradient(160deg,#4B4F8F,#262852 55%,#101128)}
 .gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
+.gcard.gagent{background:linear-gradient(160deg,#D0A02C,#80590E 55%,#362506)}
+.gcard.gagent .gfoot{background:rgba(40,26,2,.84)}
 .gcard.gten{background:linear-gradient(160deg,#4A4A52,#232327 55%,#0E0E10)}
 .gcard.gten .gfoot{background:rgba(8,8,10,.84)}
+.gcard.gspion{background:linear-gradient(160deg,#2596C4,#12587D 55%,#072A41)}
+.gcard.gspion .gfoot{background:rgba(5,30,47,.84)}
 .gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
 .gcard.gkino .gfoot{background:rgba(48,6,42,.84)}
 .gcard.gcode{background:linear-gradient(160deg,#A07847,#5E411F 55%,#2A1B0B)}
 .gcard.gcode .gfoot{background:rgba(32,20,7,.86)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
+.gcard.gface{background:linear-gradient(160deg,#4FA3DB,#1F689F 55%,#0C3557)}
+.gcard.gface .gfoot{background:rgba(6,34,58,.84)}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
 .gcard .gart{position:absolute;left:50%;top:0;height:140px;width:auto;transform:translateX(-50%)}
@@ -542,6 +548,34 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 .wsub{margin:1.2rem .1rem 0;font-size:1.05rem}
 .wmix{margin:.8rem 0 0;text-align:center}
 .wleft{font-variant-numeric:tabular-nums}
+/* Secret Agents */
+.atrack{display:flex;justify-content:center;gap:.55rem;margin:.2rem 0 1rem}
+.atrack i{position:relative;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--surface);color:var(--muted);font-style:normal;font-weight:700;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.atrack .now i{color:var(--text);box-shadow:0 0 0 2.5px var(--accent-fill)}
+.atrack .ok i{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+.atrack .bad i{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+.atrack sup{position:absolute;right:-.35rem;top:-.3rem;padding:.12rem .3rem;border-radius:99px;background:var(--text);color:var(--bg);font-size:.6875rem;line-height:1.2}
+.ajob p{margin:.45rem 0 0}
+.ajob .brtop small{flex:none}
+.agrid>div+div>.ajob:first-child{margin-top:1rem}
+.isec.arole{background:linear-gradient(160deg,#8A6414,#33240A)}
+.isec.arole.small{min-height:0;padding:.9rem;border-radius:22px}
+.isec.arole.small svg{width:1.8rem;height:1.8rem}
+.isec.arole.small b{font-size:1.0625rem}
+.isec.arole.small.open b{font-size:1.6rem}
+.avotes{margin-top:.4rem}
+.acards button{min-height:112px;border-radius:22px;font-size:1.25rem}
+.brtries h2{margin:.7rem 0 .2rem}
+.brturn .brpin.mk{color:inherit}
+.brturn.good .brpin.mk{color:var(--ok)}
+.brturn.no .brpin.mk{color:var(--bad)}
+#tvBody>.iplay:has(.agrid){max-width:none}
+#tvBody .agrid{display:grid;grid-template-columns:1.2fr 1fr;gap:0 2.5rem;align-items:start}
+#tvBody .agrid:not(:has(>div:last-child>*)){grid-template-columns:minmax(0,46rem);justify-content:center}
+#tvBody .agrid>div:last-child>:first-child{margin-top:0}
+#tvBody .atrack i{width:4rem;height:4rem;font-size:1.6rem}
+#tvBody .atrack sup{font-size:1rem}
+#tvBody .ajob p{font-size:1.3rem}
 /* Top Ten 18+ */
 .t18{display:inline-block;vertical-align:.08em;margin-right:.15rem;padding:.1rem .4rem;border-radius:7px;background:#B3261E;color:#fff;font-style:normal;font-weight:700;font-size:.8125rem;line-height:1.3}
 .tscale{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}
@@ -562,6 +596,19 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .tflames i{width:3rem;height:3rem}
 #tvBody .tscale b{font-size:2rem}
 #tvBody .tscale span{font-size:1.3rem}
+/* Der Spion */
+.isec.spcard{min-height:150px;background:linear-gradient(160deg,#1B7FA8,#0A3550)}
+.splaces{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.splaces>*{display:flex;align-items:center;min-height:44px;padding:.4rem .75rem;border:0;border-radius:12px;background:var(--fill);color:var(--text);font-size:.9375rem;font-weight:500;line-height:1.2;text-align:left;overflow-wrap:anywhere;hyphens:auto}
+.splaces .off,.ivote .spoff{color:var(--muted);text-decoration:line-through}
+.spidea small{display:block;color:var(--muted);font-size:.875rem}
+.spidea b{font-size:1.125rem;font-weight:600}
+.sproles .drow .dn{flex:none;max-width:45%}
+.sproles .drow>span:last-child{flex:1;min-width:0;white-space:normal;font-size:.95rem}
+@media(min-width:700px){.splaces{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}}
+#tvBody>.iplay:has(.splaces){max-width:none}
+#tvBody .splaces{grid-template-columns:repeat(5,1fr)}
+#tvBody .splaces>*{font-size:1.2rem}
 /* Kopfkino */
 .kbig{margin:.9rem auto 0;width:min(66%,34dvh);min-width:11rem}
 .kbig img,.kgrid img,.kstrip img{display:block;width:100%;aspect-ratio:2/3;background:var(--fill);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -661,6 +708,40 @@ button.cw:active{transform:scale(.95)}
 #tvBody .tabnews{font-size:1.5rem}
 #tvBody .tabhits .tchip{font-size:1.3rem}
 @media(max-height:720px){html:not(.tv) .tabcard{padding-bottom:.5rem}html:not(.tv) .tabcard h2{margin-top:.35rem;font-size:1.75rem}html:not(.tv) .tabcard ul{margin-top:.5rem}html:not(.tv) .tabcard li{padding:.2rem 0;font-size:1.0625rem}html:not(.tv) .tabbuzz{width:124px;margin-top:.7rem;font-size:1.125rem}html:not(.tv) .tabnews{margin-top:.5rem}}
+/* Wer bin ich? */
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .5rem;margin-top:.7rem}
+.fcard{display:block;min-width:0;padding:0;border:0;border-radius:14px;background:none;color:var(--text);text-align:center}
+.ftile{display:block;border-radius:14px;background:var(--fill)}
+.fcard img{display:block;width:100%;aspect-ratio:100/110;border-radius:14px;transform-origin:50% 100%;transition:transform .32s var(--ease),opacity .32s var(--ease);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none}
+.fcard b{display:block;margin-top:.2rem;font-size:.875rem;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard.down img{transform:perspective(420px) rotateX(76deg);opacity:.4}
+.fcard.down b{color:var(--muted);font-weight:400;text-decoration:line-through}
+.fcard.on img{box-shadow:0 0 0 4px var(--accent-fill)}
+.fcard.on b{color:var(--accent)}
+.fown{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;padding:.6rem;border-radius:22px;background:var(--surface)}
+.fown img{flex:none;width:3.4rem;aspect-ratio:100/110;border-radius:14px}
+.fown small{display:block;color:var(--muted);font-size:.875rem;line-height:1.3}
+.fown b{display:block;font-size:1.125rem;line-height:1.25}
+.fown.big img{width:8.5rem;border-radius:16px}
+.fown.big b{font-size:1.625rem;letter-spacing:-.02em}
+.fyn{margin-top:0}
+.fyn .btn{min-height:64px;font-size:1.25rem}
+.fgoal{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem .8rem;margin:1.3rem .15rem 0}
+.fgoal h2{font-size:1.125rem}
+.fgoal span{font-size:.9375rem;font-variant-numeric:tabular-nums}
+.fshow{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.9rem .7rem;margin-top:1rem}
+.fshow figure{margin:0;min-width:0;max-width:11rem}
+.fshow img{display:block;width:100%;aspect-ratio:100/110;border-radius:16px}
+.fshow .real img{outline:4px solid var(--ok);outline-offset:1px}
+.fshow figcaption{margin-top:.45rem;text-align:center;font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}
+.fshow figcaption b{display:block;font-weight:600}
+.fshow figcaption span{color:var(--muted)}
+#tvBody>.iplay:has(.fgrid){max-width:none}
+#tvBody .fgrid{grid-template-columns:repeat(8,minmax(0,9.5rem));justify-content:center;gap:.9rem 1rem}
+#tvBody .fcard b{font-size:1.15rem}
+#tvBody .fshow{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem}
+#tvBody .fshow figure{width:11rem}
+@media (prefers-reduced-motion:reduce){.fcard img{transition:none}}
 /* Hauptmenü */
 
 .musicbtn{display:block;width:100%;text-align:left}
@@ -4599,7 +4680,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', code:'Decknamen' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?', spion:'Der Spion', code:'Decknamen' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4924,7 +5005,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, code:{ rounds:1 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 }, spion:{ rounds:2, time:4 }, code:{ rounds:1 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -5007,7 +5088,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '') + (p.list.includes('code') ? ' Decknamen geht ab ' + CODE_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('spion') ? ' Der Spion geht ab ' + SPION_MIN + ' Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('agent') ? ' Secret Agents geht ab ' + AGENT_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '') + (p.list.includes('code') ? ' Decknamen geht ab ' + CODE_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -9511,6 +9592,247 @@ function wolfMenu(box){
 const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
 if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
 document.addEventListener('click', wolfUnlock, true);
+/* ---------- Secret Agents ----------
+   Ein Team gegen heimliche Verräter: Reihum stellt jemand ein Team auf, alle stimmen darüber ab, dann gibt jeder im Team verdeckt eine Karte ab.
+   Eine Sabotage lässt die Mission scheitern. Wer zuerst die Mehrheit der Missionen für sich entscheidet, gewinnt.
+   Zeilen: Titel|Auftrag|wenn es klappt|wenn es scheitert. Die Missionen sind selbst geschrieben. */
+const AGENT_MISSIONS = {
+'Großstadt':`Der vertauschte Koffer|Am Hauptbahnhof steht ein Koffer im falschen Schließfach. Holt ihn, bevor es jemand merkt.|Der Koffer ist da. Darin liegt sogar noch ein belegtes Brötchen.|Im Koffer liegen nur Socken. Jemand war schneller.
+Dönerbude Nummer 7|In der Knoblauchsoße steckt ein Mikrochip. Bestellt unauffällig und kaut vorsichtig.|Der Chip ist gesichert. Ihr riecht noch drei Tage danach.|Jemand hat „mit alles“ gerufen. Der Chip ist verschluckt.
+Stromausfall um Mitternacht|Schaltet im Rathaus für genau 60 Sekunden das Licht aus.|Eine Minute Dunkelheit, und niemand hat etwas bemerkt.|Statt dem Licht ging die Sirene an.
+Der Mann mit dem Dackel|Im Stadtpark übergibt ein Mann mit Dackel geheime Pläne. Findet den richtigen Dackel.|Der Dackel hieß Waldi, die Pläne sind echt.|Falscher Dackel. Er hat die Pläne gefressen.
+Dach über der Oper|Seilt euch während der Vorstellung ab und fotografiert die Gästeliste.|Das Publikum hielt euch für einen Teil des Stücks.|Jemand hat das Seil gelockert. Ihr hängt jetzt im Kronleuchter.
+Linie 13|In der letzten Straßenbahn fährt ein Kurier mit. Tauscht seine Zeitung gegen unsere.|Der Kurier liest jetzt den Wetterbericht von gestern.|Der Kurier wurde gewarnt und ist eine Station früher ausgestiegen.
+Der falsche Paketbote|Gebt euch als Paketdienst aus und bringt ein Abhörgerät ins Hochhaus.|Zugestellt, und der Nachbar hat sogar unterschrieben.|Das Gerät liegt jetzt in einer Packstation. In welcher, weiß niemand.
+Graffiti mit Botschaft|An einer Brücke steht ein verschlüsselter Spruch. Schreibt ihn ab, bevor die Stadtreinigung kommt.|Der Code ist geknackt, der Spruch war trotzdem hässlich.|Jemand hat die Wand überstrichen. Die Farbe ist noch nass.`,
+'Feine Gesellschaft':`Champagner und Lügen|Schleicht euch auf die Gala und kopiert den Tresorschlüssel der Gastgeberin.|Der Schlüssel ist kopiert, die Häppchen waren auch gut.|Jemand hat die Security eingeweiht. Ihr wurdet vor dem Dessert hinausbegleitet.
+Der gefälschte Meister|Tauscht im Museum das echte Gemälde gegen die Fälschung aus.|Der Museumsdirektor lobt die Pinselführung der Fälschung.|Die Fälschung hing verkehrt herum. Der Alarm hing richtig.
+Das letzte Gebot|Ersteigert bei der Auktion die hässliche Vase. Darin steckt der Datenträger.|Zum Ersten, zum Zweiten, zum Dritten: Die Vase gehört euch.|Jemand hat immer weiter überboten. Die Vase gehört jetzt der Gegenseite.
+Maskenball im Schloss|Findet unter 200 Masken die Person mit dem silbernen Ring.|Ring gefunden, Walzer überlebt.|Jemand hat vorher die Ringe verteilt. Plötzlich hatten alle einen.
+Schach mit dem Baron|Lenkt den Baron beim Schach ab, während das Team sein Arbeitszimmer durchsucht.|Schachmatt, und der Ordner ist in der Tasche.|Ein leises Husten zu viel. Der Baron hat das Spiel durchschaut.
+Pferderennen|Einer der Jockeys schmuggelt Mikrofilme. Findet heraus, welcher.|Es war Startnummer 4. Ihr habt nebenbei sogar gewonnen.|Jemand hat die Startnummern vertauscht. Ihr habt ein Pferd verhört.
+Dinner mit acht Gängen|Mischt dem Minister das Wahrheitsserum in die Suppe.|Er redet. Leider auch sehr viel über seine Ehe.|Die Teller wurden vertauscht. Jetzt redet ihr.
+Die Yacht des Reeders|Befestigt vor dem Auslaufen einen Peilsender am Rumpf.|Der Sender funkt klar und deutlich.|Der Sender hängt an einem Tretboot.`,
+'Auf Reisen':`Schlafwagen nach Osten|In Abteil 9 schläft jemand mit einem Aktenkoffer am Handgelenk. Öffnet ihn, ohne zu wecken.|Er schnarcht noch immer, der Koffer ist leer.|Jemand hat die Notbremse gezogen.
+Hütte über den Wolken|Fahrt mit der Seilbahn zur Berghütte und findet den Funker.|Der Funker ist enttarnt. Der Kaiserschmarrn war hervorragend.|Die Gondel blieb auf halber Strecke stehen. Sicher kein Zufall.
+Oase ohne Namen|Trefft in der Wüste eine Informantin. Sie erkennt euch am Losungswort.|Das Losungswort stimmte, die Karte ist echt.|Jemand hat das Losungswort geändert. Sie ist weggeritten.
+Grenze bei Nebel|Bringt eine Wissenschaftlerin unbemerkt über die Grenze.|Sie ist in Sicherheit und fragt nach dem WLAN.|Am Schlagbaum wartete schon ein Empfangskomitee.
+Handgepäck|Schmuggelt den Prototyp durch die Sicherheitskontrolle am Flughafen.|Alle haben nur auf die Wasserflasche geachtet.|Jemand hat „Schaut mal in die Tasche“ geflüstert.
+Hotel am Hafen|Zimmer 312 wird abgehört. Findet alle Wanzen vor dem Frühstück.|Sechs Wanzen gefunden, eine davon war echt.|Die siebte Wanze lief die ganze Zeit mit.
+Kreuzfahrt mit Kapitänsdinner|Findet heraus, was wirklich in Rettungsboot 5 liegt.|Goldbarren, sauber gestapelt und jetzt fotografiert.|Rettungsboot 5 war plötzlich auf See. Ohne euch.
+Expedition ins Eis|In einer verlassenen Forschungsstation läuft noch ein Computer. Sichert die Daten.|Daten gesichert, Finger noch dran.|Jemand hat die Heizung abgestellt. Die Festplatte ist eingefroren.`,
+'Labor und Technik':`Die Formel im Kühlschrank|Im Labor steht die Formel auf einem Joghurtbecher. Bringt ihn ungeöffnet mit.|Formel gesichert, Haltbarkeit bis Freitag.|Jemand hatte Hunger.
+Roter oder blauer Draht|Entschärft den Störsender im Keller. Es gibt zwei Drähte und keine Anleitung.|Der blaue war richtig. Glück gehört dazu.|Jemand hat beide Drähte rot angemalt.
+Satellit im Ruhestand|Übernehmt für zehn Minuten einen alten Satelliten und richtet ihn neu aus.|Ihr habt gestochen scharfe Bilder. Und einmal Sportschau.|Der Satellit fotografiert jetzt nur noch den Mond.
+Passwort: Passwort|Knackt den Rechner des Geheimdienstes, ohne den dritten Fehlversuch auszulösen.|Es war der Name seiner Katze.|Drei Fehlversuche in drei Sekunden. Das war Absicht.
+Der Roboterhund|Ein Wachroboter bewacht das Lager. Bringt ihm „Sitz“ bei.|Er sitzt. Er gibt sogar Pfote.|Jemand hat ihm „Fass“ beigebracht.
+Fingerabdruck gesucht|Besorgt einen Abdruck der Chefin vom Kaffeebecher und öffnet damit die Tür.|Die Tür ist offen, der Kaffee war kalt.|Der Becher wurde vorher gespült.
+Funkstille|Legt für fünf Minuten das Funknetz der Gegenseite lahm.|Fünf Minuten herrliche Ruhe.|Lahmgelegt wurde nur euer eigenes.
+Testlauf im Windkanal|Tauscht den Bauplan der Drohne gegen einen für einen Papierflieger.|Die Gegenseite baut jetzt sehr teure Papierflieger.|Der echte Plan flog durch den Windkanal davon.`
+};
+const AGENT_CATS = Object.keys(AGENT_MISSIONS), AGENT_MIN = 5, AGENT_TRIES = 5;
+const AGENT_ROLES = { agent:['Agent', 'Finde heraus, wer die Verräter sind, und bring die Missionen durch.'], bad:['Verräter', 'Sabotiere Missionen, ohne aufzufliegen.'] };
+// Wie viele Verräter mitspielen. Sie müssen immer in der Unterzahl sein.
+const agentBad = (n, want) => Math.max(1, Math.min(Math.floor((n - 1) / 2), want || Math.ceil(n / 3)));
+// Teamgröße je Mission
+const agentSizes = (n, len) => (n < 6 ? [2, 3, 2, 3, 3] : n === 6 ? [2, 3, 4, 3, 4] : n === 7 ? [2, 3, 3, 4, 4] : n < 11 ? [3, 4, 4, 5, 5] : [4, 5, 5, 6, 6]).slice(0, len);
+const agentGoal = len => Math.floor(len / 2) + 1;
+// In großen Runden braucht die vierte Mission zwei Sabotagen, sonst hätten es die Verräter zu leicht
+const agentNeed = (st, i) => st.dbl && i === 3 ? 2 : 1;
+const agentMix = (n, bad) => (n - bad) + ' Agenten und ' + (bad === 1 ? '1 Verräter' : bad + ' Verräter');
+const agentHere = () => I.order.filter(k => I.pl[k] && !I.pl[k].gone);
+const agentSize = () => Math.min(I.sizes[I.round - 1], agentHere().length);
+function agentStart(r){
+  I = { game:'agent', phase:'deal', round:1, rounds:r.len, step:0, want:r.bad, cats:pickedCats('agent', r), pl:{}, order:[], log:[] };
+  partyJoiners(); agentDeal(); partyPush();
+}
+function agentGo(o){
+  Object.assign(I, o); I.step++;
+  for (const p of Object.values(I.pl)) Object.assign(p, { ready:false, vote:null, card:null });
+}
+function agentDeal(){
+  const on = shuffle([...onlineKeys()].filter(k => I.pl[k])), bad = agentBad(on.length, I.want), traitors = shuffle([...on]).slice(0, bad);
+  for (const [k, p] of Object.entries(I.pl)) Object.assign(p, { role:!on.includes(k) ? null : traitors.includes(k) ? 'bad' : 'agent', gone:false });
+  agentGo({ phase:'deal', order:on, sizes:agentSizes(on.length, I.rounds), dbl:on.length > 6 && bad > 2, bad, lead:on[0], tries:1, team:[], last:null, log:[] });
+}
+function agentMission(){
+  const pool = I.cats.flatMap(cat => AGENT_MISSIONS[cat].split('\n').map(l => { const [name, text, good, fail] = l.split('|'); return { cat, name, text, good, fail }; }));
+  let used = store.get('agentUsed', []), free = pool.filter(x => !used.includes(x.name));
+  if (!free.length) { const all = new Set(pool.map(x => x.name)); used = used.filter(x => !all.has(x)); free = pool.filter(x => !I.log.some(l => l.name === x.name)); }
+  I.job = free[rnd(free.length)];
+  store.set('agentUsed', [...used, I.job.name]);
+}
+// Reihum, Leute ohne Verbindung werden übersprungen
+function agentLead(){
+  const on = onlineKeys(), at = I.order.indexOf(I.lead), ring = I.order.map((_, i) => I.order[(at + 1 + i) % I.order.length]).filter(k => !I.pl[k].gone);
+  I.lead = ring.find(k => on.has(k)) || ring[0];
+}
+function agentBegin(){ agentMission(); agentGo({ phase:'pick', team:[], last:null, tries:1 }); }
+function agentTeam(team){
+  // Der letzte Vorschlag gilt ohne Abstimmung, sonst könnte eine Mission nie beginnen
+  if (I.tries >= AGENT_TRIES) agentGo({ phase:'mission', team, last:null }); else agentGo({ phase:'vote', team });
+}
+function agentVotes(){
+  const votes = Object.fromEntries(agentHere().filter(k => I.pl[k].vote).map(k => [k, I.pl[k].vote])), yes = Object.values(votes).filter(v => v === 'yes').length, ok = yes > Object.keys(votes).length - yes, last = { lead:I.lead, team:I.team, votes, ok };
+  if (ok) { agentGo({ phase:'mission', last }); return; }
+  agentLead(); agentGo({ phase:'pick', team:[], last, tries:I.tries + 1 });
+}
+function agentResult(){
+  const sab = I.team.filter(k => I.pl[k].card === 'sab').length, ok = sab < agentNeed(I, I.round - 1);
+  I.log.push({ team:I.team, lead:I.lead, sab, ok, name:I.job.name });
+  agentGo({ phase:'report' });
+}
+const agentWinner = () => { const goal = agentGoal(I.rounds), good = I.log.filter(l => l.ok).length; return good >= goal ? 'agent' : I.log.length - good >= goal ? 'bad' : null; };
+function agentNext(){
+  const team = agentWinner();
+  if (team) { agentOver(team); return; }
+  I.round++; agentLead(); agentBegin(); partyPush();
+}
+function agentOver(team){
+  I.side = team; I.step++;
+  for (const p of Object.values(I.pl)) p.score = p.role && !p.gone && p.role === team ? 1 : 0;
+  partyOver();
+}
+function agentCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), here = agentHere(), act = here.filter(k => on.has(k)), all = f => act.length > 1 && act.every(k => f(I.pl[k]));
+  if (I.phase === 'deal' && all(p => p.ready)) agentBegin();
+  else if (I.phase === 'vote' && all(p => p.vote)) agentVotes();
+  // Auf die Karten wird immer gewartet, auch wenn ein Handy kurz gesperrt ist: Eine fehlende Karte würde die Mission entscheiden
+  else if (I.phase === 'mission' && I.team.every(k => I.pl[k].card || I.pl[k].gone)) agentResult();
+  else if (I.phase === 'report' && all(p => p.ready)) { agentNext(); return; }
+  partyPush();
+}
+function agentSync(){
+  partyJoiners();
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  if (I.phase === 'deal') {
+    // Vor der ersten Mission darf noch jemand dazukommen oder gehen, dann werden die Rollen neu verteilt
+    if (I.order.some(k => !here.has(k)) || [...onlineKeys()].some(k => !I.order.includes(k))) {
+      if (onlineKeys().size >= AGENT_MIN) agentDeal();
+      else if (I.order.some(k => !here.has(k))) { toast('Für Secret Agents braucht ihr mindestens ' + AGENT_MIN + ' Spieler.'); agentOver('gone'); return; }
+    }
+  } else {
+    for (const k of I.order) { const p = I.pl[k], gone = !here.has(k); if (gone && !p.gone) toast(p.name + ' hat den Raum verlassen.'); p.gone = gone; }
+    const live = agentHere(), bad = live.filter(k => I.pl[k].role === 'bad').length;
+    // Fehlen alle Verräter oder sind sie nicht mehr in der Unterzahl, geht das Spiel nicht mehr auf
+    if (!bad || bad * 2 >= live.length) { agentOver('gone'); return; }
+    if (['pick', 'vote'].includes(I.phase)) {
+      const lost = I.pl[I.lead].gone;
+      if (lost) agentLead();
+      if (lost || I.team.some(k => I.pl[k].gone)) agentGo({ phase:'pick', team:[] });
+    }
+  }
+  agentCheck();
+}
+function agentAction(k, a){
+  const p = I.pl[k];
+  if (!p || p.gone || a.step !== I.step || !I.order.includes(k)) return;
+  if (a.t === 'ready' && ['deal', 'report'].includes(I.phase)) p.ready = true;
+  else if (a.t === 'team' && I.phase === 'pick' && k === I.lead) {
+    const team = [...new Set(kinoIds(a.ids))].map(i => I.order[i]);
+    if (team.length !== agentSize() || team.some(x => !x || I.pl[x].gone)) return;
+    agentTeam(I.order.filter(x => team.includes(x)));
+  }
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && ['yes', 'no'].includes(a.v)) p.vote = a.v;
+  else if (a.t === 'card' && I.phase === 'mission' && I.team.includes(k) && !p.card && (a.v === 'ok' || (a.v === 'sab' && p.role === 'bad'))) p.card = a.v;
+  else return;
+  agentCheck();
+}
+// „Weiter“ am Haupthandy, wenn jemand fehlt
+function agentForce(){
+  if (I.phase === 'report') { agentNext(); return; }
+  if (I.phase === 'deal') agentBegin();
+  else if (I.phase === 'pick') { agentLead(); agentGo({ team:[] }); }
+  else if (I.phase === 'vote') agentVotes();
+  else agentResult();
+  partyPush();
+}
+// Rollen stehen bis zum Schluss nur im eigenen Eintrag unter „sec“. Wer sabotiert hat, erfährt niemand.
+function agentState(){
+  const over = I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), n = agentHere().length;
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score || 0, on:on.has(k), gone:!!p.gone, role:over && I.order.includes(k) ? p.role : null, done:I.phase === 'vote' ? !!p.vote : I.phase === 'mission' ? !!p.card : !!p.ready };
+    if (!over && p.role && I.order.includes(k)) sec[k] = { role:p.role, mates:p.role === 'bad' ? I.order.filter(x => x !== k && I.pl[x].role === 'bad').map(partyName) : [] };
+  }
+  const job = I.job && I.phase !== 'deal' ? { cat:I.job.cat, name:I.job.name, text:I.job.text } : null;
+  return { game:'agent', mode:'agent', phase:I.phase, call:String(I.step), round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, sec, lead:I.lead, team:I.team, size:Math.min(I.sizes[I.round - 1], n), sizes:I.sizes, dbl:I.dbl, tries:I.tries, bad:I.bad,
+    last:I.last, log:I.log, job, end:I.phase === 'report' ? (I.log[I.log.length - 1].ok ? I.job.good : I.job.fail) : null, side:I.side || null, winners:I.winners || null, kicked:room.kicked };
+}
+/* Anzeige */
+const agentPicks = st => seat.agents && seat.agents.step === st.step ? seat.agents.l : [];
+// Eine Reihe mit allen Missionen: Zahl = Teamgröße, danach Haken oder Kreuz
+function agentTrack(st){
+  const log = st.log || [], now = ['deal', 'over'].includes(st.phase) ? -1 : st.round - 1;
+  return '<div class="atrack" role="list" aria-label="Missionen">' + st.sizes.map((n, i) => { const l = log[i], two = agentNeed(st, i) > 1;
+    return '<div role="listitem" class="' + (l ? l.ok ? 'ok' : 'bad' : i === now ? 'now' : '') + '" aria-label="Mission ' + (i + 1) + ': ' + (l ? l.ok ? 'geglückt' : 'gescheitert' : n + ' Personen' + (two ? ', scheitert erst bei zwei Sabotagen' : '')) + '"><i>' + (l ? l.ok ? '✓' : '✗' : n + (two ? '<sup>2×</sup>' : '')) + '</i></div>'; }).join('') + '</div>';
+}
+const agentSab = n => n ? n + (n === 1 ? ' Sabotage' : ' Sabotagen') : 'keine Sabotage';
+function agentHtml(st, me){
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), mine = me && order.includes(me) ? pl[me] : null, sec = (mine && (st.sec || {})[me]) || {}, team = st.team || [], log = st.log || [], lead = !!me && st.lead === me, on = team.includes(me), live = order.filter(k => !pl[k].gone);
+  const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), names = l => listNames(l.map(you)), need = agentNeed(st, st.round - 1);
+  const btn = (act, label, off, cls, v) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const row = (k, right) => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(you(k)) + '</span>' + right + '</div>';
+  const count = word => { const a = live.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const ready = label => !mine ? '' : '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('aready', label)) + '</div>';
+  const watch = me && !mine ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
+  const role = AGENT_ROLES[sec.role], small = st.phase === 'deal' ? '' : ' small';
+  const card = !role ? '' : seat.unveil
+    ? '<button type="button" class="isec arole open' + small + '" data-act="peek"><small>Du bist</small><b>' + esc(role[0]) + '</b><small>' + esc(role[1]) + '</small>' + (sec.role === 'bad' ? '<small>' + esc((sec.mates || []).length ? 'Mit dir: ' + listNames(sec.mates) : 'Du bist der einzige Verräter.') + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec arole' + small + '" data-act="peek">' + IMP_ICON + '<b>Deine Rolle ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const job = sol => !st.job ? '' : '<div class="gq ajob"><div class="brtop"><span>' + esc(st.job.cat) + '</span><small>' + esc(roundText(st)) + '</small></div><h2>' + esc(st.job.name) + '</h2><p>' + esc(sol || st.job.text) + '</p>' + (!sol && need > 1 ? '<p class="muted">Diese Mission scheitert erst bei zwei Sabotagen.</p>' : '') + '</div>';
+  const last = st.last, side = v => order.filter(k => last && (last.votes || {})[k] === v);
+  const votes = !last ? '' : '<div class="box"><h2>' + (last.ok ? 'So habt ihr abgestimmt' : 'Abgelehnt: das Team von ' + esc(you(last.lead))) + '</h2><div class="avotes">' + (last.ok ? '' : '<div class="lrow"><b>' + esc(names(last.team || [])) + '</b><span>waren vorgeschlagen</span></div>') +
+    [['yes', 'dafür'], ['no', 'dagegen']].map(([v, t]) => side(v).length ? '<div class="lrow"><b>' + esc(names(side(v))) + '</b><span>' + t + '</span></div>' : '').join('') + '</div></div>';
+  const past = !log.length ? '' : '<div class="box brtries"><h2>Bisherige Missionen</h2>' + log.map(l => tryHtml(l.ok, l.name, names(l.team || []) + ', ' + agentSab(l.sab), '')).join('') + '</div>';
+  const page = (head, main, side) => watch + head + '<div class="agrid"><div>' + main + '</div><div>' + side + '</div></div>';
+  const crew = f => '<div class="box plist">' + team.filter(k => pl[k]).map(k => row(k, '<span class="muted">' + (f ? f(k) : k === st.lead ? 'stellt das Team auf' : '') + '</span>')).join('') + '</div>';
+
+  if (st.phase === 'over') {
+    if (st.side === 'gone') return headHtml('Abgebrochen', 'Jemand ist gegangen, deshalb geht das Spiel nicht mehr auf.') + (order.some(k => pl[k].role) ? '<div class="box plist">' + order.map(k => row(k, '<span class="muted">' + esc((AGENT_ROLES[pl[k].role] || [''])[0]) + '</span>')).join('') + '</div>' : '') + eveBox(st.eve, me);
+    const won = (st.winners || []).includes(me), good = log.filter(l => l.ok).length;
+    return page(headHtml(st.side === 'bad' ? 'Die Verräter gewinnen' : 'Die Agenten gewinnen', good + ' von ' + log.length + ' Missionen geglückt.' + (!mine ? '' : won ? ' Du hast gewonnen!' : ' Du hast verloren.'), { cls:!mine ? '' : won ? 'good' : 'no', pin:mine ? playerPin(st, me) : '' }),
+      agentTrack(st) + '<div class="box plist">' + ['bad', 'agent'].flatMap(r => order.filter(k => pl[k].role === r)).map(k => row(k, '<span class="' + (pl[k].role === 'bad' ? 'bad' : 'muted') + '">' + esc(AGENT_ROLES[pl[k].role][0]) + '</span>')).join('') + '</div>', past + eveBox(st.eve, me));
+  }
+  if (st.phase === 'deal') return watch + headHtml(mine ? 'Schau deine Rolle an' : 'Rollen sind verteilt', me ? 'Zeig sie niemandem.' : 'Jeder sieht am eigenen Handy nach.') + card +
+    (mine ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.wolfLook === st.step ? btn('aready', 'Gemerkt') : '') + '</div>' : '') + count('sind bereit') +
+    '<p class="muted small wmix">Im Spiel: ' + agentMix(order.length, st.bad) + '. Die Agenten brauchen ' + agentGoal(st.rounds) + ' geglückte Missionen, die Verräter ' + agentGoal(st.rounds) + ' gescheiterte.</p>';
+  if (st.phase === 'pick') {
+    const d = agentPicks(st), full = d.length === st.size, end = st.tries >= AGENT_TRIES, tip = end ? 'Letzter Vorschlag: Dieses Team geht ohne Abstimmung los.' : 'Vorschlag ' + st.tries + ' von ' + AGENT_TRIES + '. Beratet euch laut.';
+    return page(headHtml(lead ? 'Stell dein Team auf' : nm(st.lead) + ' stellt das Team auf', tip, { pin:playerPin(st, st.lead) }), agentTrack(st) + job() +
+      (lead ? '<div class="ivote">' + live.map(k => '<button type="button" class="' + (d.includes(k) ? 'on' : '') + '" aria-pressed="' + d.includes(k) + '" data-act="aduo" data-v="' + order.indexOf(k) + '">' + esc(you(k)) + '</button>').join('') + '</div><div class="actions stick">' +
+        btn('ateam', full ? (end ? 'Team losschicken' : 'Team vorschlagen') : 'Wähle ' + st.size + ' Personen (' + d.length + ' von ' + st.size + ')', !full) + '</div>' : '<p class="status">' + st.size + ' Personen gehen auf diese Mission.</p>'), votes + (mine ? card : '') + past);
+  }
+  if (st.phase === 'vote') return page(headHtml('Soll dieses Team los?', 'Vorschlag ' + st.tries + ' von ' + AGENT_TRIES + ' von ' + (lead ? 'dir' : nm(st.lead)) + '. Bei Gleichstand ist es abgelehnt.', { pin:playerPin(st, st.lead) }), agentTrack(st) + crew() +
+    (!mine ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : '<div class="actions two">' + btn('avote', 'Dafür', false, 'good', 'yes') + btn('avote', 'Dagegen', false, 'no', 'no') + '</div>') + count('haben abgestimmt'), job() + (mine ? card : '') + past);
+  if (st.phase === 'mission') {
+    // Beide Karten sehen gleich aus und liegen mal links, mal rechts. So verrät ein Blick auf den Finger nichts.
+    const pick = seat.pick, two = [['ok', 'Erfolg'], ['sab', 'Sabotage']]; if ((st.step * 7 + order.indexOf(me) * 5 + st.round) % 3 % 2) two.reverse();
+    const wait = team.filter(k => pl[k] && !pl[k].done && !pl[k].gone);
+    return page(headHtml(on ? 'Du bist auf Mission' : 'Das Team ist unterwegs', on && !mine.done ? 'Wähle verdeckt deine Karte. Niemand erfährt, von wem sie kam.' : wait.length ? 'Es ' + (wait.length === 1 ? 'fehlt' : 'fehlen') + ' noch ' + names(wait) + '.' : ''), agentTrack(st) +
+      (on && !mine.done ? '<div class="ivote acards">' + two.map(([v, t]) => '<button type="button" class="' + (pick === v ? 'on' : '') + '" aria-pressed="' + (pick === v) + '" data-act="pick" data-v="' + v + '">' + t + '</button>').join('') + '</div><div class="actions">' +
+        btn('acard', !pick ? 'Wähle eine Karte' : pick === 'sab' && sec.role !== 'bad' ? 'Das dürfen nur Verräter' : 'Verdeckt abgeben', !pick || (pick === 'sab' && sec.role !== 'bad')) + '</div>' : on ? '<div class="result info">Deine Karte ist abgegeben.</div>' : '') +
+      crew(k => pl[k].done ? 'fertig' : pl[k].gone ? 'hat den Raum verlassen' : pl[k].on ? 'unterwegs' : 'nicht verbunden'), job() + votes + (mine ? card : '') + past);
+  }
+  const l = log[log.length - 1] || {}, goal = agentGoal(st.rounds), end = log.filter(x => x.ok).length >= goal || log.filter(x => !x.ok).length >= goal;
+  return page(headHtml(l.ok ? 'Mission geglückt!' : 'Mission gescheitert!', upFirst(agentSab(l.sab)) + (l.ok && l.sab ? ', das reicht hier nicht.' : ' bei ' + team.length + ' Karten.'), { cls:l.ok ? 'good' : 'no', pin:'<i class="brpin mk ' + (l.ok ? 'ok' : 'bad') + '" aria-hidden="true">' + (l.ok ? '✓' : '✗') + '</i>' }),
+    agentTrack(st) + job(st.end) + ready(end ? 'Zum Ergebnis' : 'Nächste Mission') + count('sind bereit'), past);
+}
+function agentClick(act, v, st, b){
+  const go = a => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); send({ ...a, step:st.step }); };
+  if (act === 'aready') { seat.unveil = false; drawParty(seat.room, st); go({ t:'ready' }); }
+  else if (act === 'aduo') { const k = st.order[Number(v)], d = agentPicks(st); seat.agents = { step:st.step, l:d.includes(k) ? d.filter(x => x !== k) : d.length < st.size ? [...d, k] : st.size === 1 ? [k] : d }; if (!d.includes(k) && d.length >= st.size) toast('Das Team ist voll. Tippe zuerst jemanden an, der nicht mitkommt.'); drawParty(seat.room, st); }
+  else if (act === 'ateam') go({ t:'team', ids:agentPicks(st).map(k => st.order.indexOf(k)).join(',') });
+  else if (act === 'avote') go({ t:'vote', v });
+  else if (act === 'acard') go({ t:'card', v:seat.pick });
+  else return false;
+  return true;
+}
+function agentMenu(box){
+  const n = room.code ? onlineKeys().size : 0;
+  if (n >= AGENT_MIN) box.append(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + agentMix(n, agentBad(n, partyRules('agent').bad)) + '.'));
+}
 /* ---------- Top Ten 18+ ----------
    Ein Spiel miteinander: Jeder hat geheim eine Zahl von 1 bis 10 und sagt laut eine Antwort, die so harmlos oder so heftig ist wie die Zahl.
    Der Kapitän deckt die anderen und sich selbst von klein nach groß auf. Jede Zahl, die kleiner ist als die davor, löscht eine Flamme.
@@ -9787,6 +10109,245 @@ function tenClick(act, v, st, b){
   const who = seat.pick; seat.pick = null;
   if (act === 'said') { seat.unveil = false; drawParty(seat.room, st); }
   send(act === 'open' ? { t:'open', who, step:st.step } : { t:act, step:st.step });
+  return true;
+}
+/* ---------- Der Spion ----------
+   Alle kennen den geheimen Ort und haben dort eine Rolle, nur der Spion nicht. Sie fragen sich frei gegenseitig aus, während die Zeit läuft.
+   Anders als bei Imposter gibt es keine feste Reihenfolge: Jeder darf einmal pro Runde die Zeit für einen Verdacht anhalten, und der Spion darf jederzeit den Ort raten.
+   Eine Zeile je Ort: Ort|sieben Rollen. */
+const SPION_PLACES = {
+  'Alltag':`Baumarkt|Kassiererin;Heimwerker ohne Plan;Farbmischerin;Staplerfahrer;Kunde mit falscher Schraube;Gartenberaterin;Grillverkäufer vor der Tür
+Friseursalon|Friseurin;Azubi;Kunde mit Folien im Haar;Kind mit Angst vor der Schere;Stammkundin mit viel Tratsch;Barbier;Kunde ohne Termin
+Waschsalon|Studentin;Mann mit rosa gewordenen Hemden;Besitzer;Technikerin;Frau auf Sockensuche;Reisender mit Rucksack;Mann, der auf der Maschine schläft
+Fahrschule|Fahrlehrerin;Fahrschüler vor der Prüfung;Prüfer;Wiederholungstäterin;Theoriestreber;Sekretärin;Vater, der alles besser weiß
+Bürgeramt|Sachbearbeiterin;Mann mit falschem Formular;Wachmann;Frau mit Nummer 312;Brautpaar in spe;Azubi am Kopierer;Tourist, der sich verlaufen hat
+Zahnarztpraxis|Zahnärztin;Angstpatient;Zahntechniker;Helferin;Kind mit Wackelzahn;Patientin mit Betäubung;Vertreter für Zahnbürsten
+Wertstoffhof|Platzwart;Schatzsucherin;Rentner mit Anhänger;Baggerfahrerin;Mann mit altem Sofa;Umzugshelfer;Frau, die alles doch behalten will
+Tierheim|Pflegerin;Tierarzt;Familie auf Hundesuche;Gassigeher;Katzenfreundin;Praktikant mit Tierhaarallergie;Finder eines Igels`,
+  'Freizeit':`Freibad|Bademeisterin;Kind mit Schwimmflügeln;Pommesverkäufer;Turmspringer;Frau mit Sonnenbrand;Bahnenschwimmer;Teenager am Beckenrand
+Kletterhalle|Trainerin;Anfänger mit Höhenangst;Routenbauer;Profikletterin;Kindergeburtstagskind;Verleiher der Schuhe;Partner am Sicherungsseil
+Karaokebar|Sängerin ohne Taktgefühl;Barkeeper;Junggesellin;Moderator;schüchterner Gast;heimliches Gesangstalent;Türsteher
+Minigolfplatz|Platzbesitzer;ehrgeiziger Vater;Kind, das schummelt;Eisverkäuferin;Paar beim ersten Date;Vereinsmeisterin;Rentner mit eigenem Schläger
+Escape Room|Spielleiterin;Rätselprofi;Gast mit Platzangst;Kollege beim Teamausflug;Frau, die alles anfasst;Kulissenbauer;Schauspieler im Schrank
+Bowlingbahn|Kellnerin;Spieler mit zu engen Schuhen;Ligaspielerin;Mechaniker hinter den Pins;Geburtstagskind;Firmenchef;Pechvogel mit Ball in der Rinne
+Fußballstadion|Torwart;Schiedsrichterin;Ultra mit Trommel;Bratwurstverkäufer;Trainer;Kommentatorin;Maskottchen
+Reiterhof|Reitlehrerin;Stallbursche;Anfänger auf dem Pony;Tierärztin;Hufschmied;Turnierreiterin;Mutter mit Heuschnupfen`,
+  'Unterwegs':`Autobahnraststätte|Lkw-Fahrerin;Toilettenwärter;Familie im Urlaubsstau;Kassierer;Anhalterin;Motorradfahrer;Busfahrer mit Reisegruppe
+Campingplatz|Platzwartin;Dauercamper;Festivalbesucher;Kind mit Taschenlampe;Mann mit kaputtem Zelt;Wohnmobilfahrerin;Nachbar mit lauter Musik
+Berghütte|Hüttenwirtin;erschöpfter Wanderer;Bergretter;Schnarcher im Schlafsaal;Kletterin;Kellner mit Kaiserschmarrn;Tourist in Sandalen
+Leuchtturm|Leuchtturmwärter;Malerin;Fischer;Touristin außer Atem;Vogelkundler;Brautpaar;Elektrikerin
+Weingut|Winzerin;Erntehelfer;Weinkenner;Gast, der alles austrinkt;Busreisende;Kellermeister;Fahrer, der nüchtern bleiben muss
+Jugendherberge|Herbergsmutter;Lehrer auf Klassenfahrt;Schülerin mit Heimweh;Rucksacktourist;Koch;Radfahrerin;Junge, der nachts herumschleicht
+Heißluftballon|Pilotin;Passagier mit Höhenangst;Mann, der einen Heiratsantrag plant;Fotograf;Geburtstagskind;Helfer im Begleitauto;Journalistin
+Fähre|Kapitänin;Matrose;seekranker Passagier;Autofahrer;Möwenfütterer;Imbissverkäuferin;Insulanerin auf dem Heimweg`,
+  'Feste und Feiern':`Weihnachtsmarkt|Glühweinverkäuferin;Weihnachtsmann;Kind am Karussell;Kunsthandwerker;Tourist;Chorsängerin;Kollege mit zu viel Glühwein
+Hochzeitsfeier|Braut;Bräutigam;Trauzeugin;DJ;weinende Tante;Ex-Freund;Hochzeitsfotografin
+Karnevalsumzug|Prinz;Funkenmariechen;Bonbonsammler;Wagenbauerin;Polizist;Trompeter;Karnevalsmuffel, der hier wohnt
+Musikfestival|Sängerin;Roadie;Fan in der ersten Reihe;Sanitäterin;Bierverkäufer;Zeltnachbar;Mann ohne gültiges Ticket
+Klassentreffen|ehemaliger Klassenclown;Streberin von damals;alter Mathelehrer;Organisatorin;Angeber mit Sportwagen;frühere große Liebe;Gast, den niemand erkennt
+Kindergeburtstag|Geburtstagskind;Zauberer;gestresste Mutter;Opa mit Kamera;Kind, das nur Kuchen will;Clown;Vater am Grill
+Schützenfest|Schützenkönigin;Blasmusiker;Losverkäufer;Festwirt;Bürgermeister;Fahnenträgerin;Dorfjugendlicher
+Silvesterparty|Gastgeberin;Mann mit guten Vorsätzen;Raclette-Meister;Frau mit Bleigießset;Nachbar, der sich beschwert;Gast, der vor Mitternacht einschläft;Feuerwerkerin`,
+  'Außergewöhnlich':`Geisterbahn|Gespenst;Kartenverkäuferin;schreiender Fahrgast;Mechaniker;coole Teenagerin;Skelettdarsteller;Kind, das doch nicht will
+Mittelaltermarkt|Ritter;Schmiedin;Gaukler;Metverkäufer;Burgfräulein;Besucher in Jeans;Falknerin
+Wachsfigurenkabinett|Wachskünstlerin;Aufseher;Tourist mit Selfiestick;Promi neben der eigenen Figur;Reinigungskraft;Schulkind;Maskenbildnerin
+Dinosaurier-Ausgrabung|Forscherin;Student mit Pinsel;Kamerateam;Geldgeber;Köchin im Lager;Baggerfahrer;Knochendieb
+Kochshow im Fernsehen|Starköchin;Kandidat mit verbranntem Essen;Moderator;Kamerafrau;Jurymitglied;Zuschauer im Publikum;Spülhilfe
+Goldgräberstadt|Sheriff;Goldsucherin;Saloonbesitzer;Pianist;Bankräuberin;Totengräber;Pferdehändlerin
+Unterwasserhotel|Empfangschefin;Taucher;Gast mit Platzangst;Meeresbiologin;Koch, der keinen Fisch mag;Hochzeitspaar;Techniker mit Leck im Rohr
+Zeitmaschinen-Labor|Erfinderin;Assistent;Besucher aus der Zukunft;Neandertaler;Testperson;Reporterin;Hausmeister`
+};
+const SPION_IDEAS = ['Wie oft bist du hier?', 'Was hast du heute hier an?', 'Wie riecht es hier?', 'Was hörst du gerade?', 'Würdest du ein Kind mitbringen?', 'Was kostet dich der Besuch?', 'Ist das Wetter hier wichtig?', 'Was darf man hier auf keinen Fall?', 'Wie bist du hergekommen?', 'Wann ist hier am meisten los?', 'Was machst du hier mit den Händen?', 'Mit wem bist du hier?', 'Was hast du in der Tasche?', 'Würdest du hier ein erstes Date haben?', 'Wie lange bleibst du noch?', 'Was gibt es hier zu essen?', 'Bist du freiwillig hier?', 'Was würde deine Oma hier machen?', 'Was ist hier das Gefährlichste?', 'Worüber beschweren sich die Leute hier?', 'Was siehst du, wenn du nach oben schaust?', 'Wie laut ist es hier?', 'Was würdest du von hier mitnehmen?', 'Wem würdest du diesen Ort empfehlen?'];
+const SPION_CATS = Object.keys(SPION_PLACES), SPION_MIN = 3, SPION_FREE = 3, SPION_AWAY = 2;
+const spionList = cat => SPION_PLACES[cat].split('\n').map(l => { const [n, r] = l.split('|'); return { n, roles:r.split(';') }; });
+let spionTimer = null;
+function spionStart(r){
+  I = { game:'spion', phase:'deal', round:0, rounds:r.rounds, step:0, time:r.time, size:r.size, all:r.all, roles:r.roles, cats:pickedCats('spion', r), pl:{}, order:[], spy:null, place:'', places:[] };
+  spionRound();
+}
+function spionRound(){
+  partyJoiners();
+  const on = [...onlineKeys()].filter(k => I.pl[k]);
+  if (on.length < SPION_MIN) { toast('Für die nächste Runde braucht ihr mindestens ' + SPION_MIN + ' verbundene Spieler.'); return; }
+  let pool = I.cats.flatMap(spionList), used = store.get('spionUsed', []), free = pool.filter(x => !used.includes(x.n));
+  if (!free.length) { const all = new Set(pool.map(x => x.n)); used = used.filter(n => !all.has(n)); free = pool; }
+  const place = free[rnd(free.length)], order = shuffle(on), spy = order[rnd(order.length)];
+  store.set('spionUsed', [...used, place.n]);
+  let roles = [];
+  for (const p of Object.values(I.pl)) Object.assign(p, { seen:false, vote:null, ready:false, plus:0, role:'', acc:false });
+  // Ab 9 Spielern kommen Rollen doppelt vor
+  for (const k of order) if (k !== spy) { if (!roles.length) roles = shuffle([...place.roles]); I.pl[k].role = roles.pop(); }
+  // Die Liste ist sortiert, damit die Reihenfolge nichts verrät
+  const places = [place.n, ...shuffle(pool.filter(x => x.n !== place.n).map(x => x.n)).slice(0, I.size - 1)].sort((a, b) => a.localeCompare(b, 'de'));
+  Object.assign(I, { round:I.round + 1, order, spy, place:place.n, places, first:order[rnd(order.length)], rest:I.time * 60000, accused:null, by:null, result:null, guess:null, note:'' });
+  spionGo('deal'); partyPush();
+}
+function spionGo(phase){
+  // Jeder Wechsel hält die Uhr an, nur beim Fragen läuft sie
+  if (I.phase === 'talk' && I.end) I.rest = Math.max(0, I.end - fbNow());
+  clearTimeout(spionTimer); spionTimer = null;
+  I.phase = phase; I.step++; I.end = 0;
+  if (phase === 'talk') { I.end = fbNow() + I.rest; spionWait(); }
+}
+function spionWait(){
+  const step = I.step;
+  spionTimer = setTimeout(() => {
+    spionTimer = null;
+    if (!I || I.game !== 'spion' || I.step !== step) return;
+    spionVote(); partyPush();
+  }, Math.max(0, I.end - fbNow()) + 300);
+}
+function spionVote(){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  I.accused = I.by = null; I.note = ''; spionGo('vote');
+}
+function spionAccuse(k, who){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  Object.assign(I, { by:k, accused:who, note:'' }); I.pl[k].acc = true; I.pl[k].vote = 'yes';
+  spionGo('accuse');
+}
+const spionJury = () => { const here = partyHere(); return I.order.filter(k => k !== I.accused && here.has(k)); };
+function spionJudge(){
+  const jury = spionJury(), yes = jury.filter(k => I.pl[k].vote === 'yes').length, on = onlineKeys();
+  // Wer gerade keine Verbindung hat und nicht abgestimmt hat, zählt nicht mit
+  const n = jury.filter(k => I.pl[k].vote || on.has(k)).length;
+  if (I.all ? yes === n : yes > n / 2) { spionFinish(I.accused === I.spy ? 'caught' : 'innocent'); return; }
+  I.note = 'Verdacht gegen ' + partyName(I.accused) + ' abgelehnt: ' + yes + ' von ' + n + ' waren dafür.';
+  I.accused = I.by = null; spionGo('talk');
+}
+function spionTally(){
+  const n = {};
+  for (const k of I.order) { const v = I.pl[k].vote; if (v) n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max);
+  I.accused = top.length === 1 ? top[0] : null;
+  spionFinish(!I.accused ? 'tie' : I.accused === I.spy ? 'caught' : 'innocent');
+}
+/* caught: enttarnt, 1 Punkt für alle anderen und 1 extra für den, der den Verdacht geäußert hat. missed: Der Spion hat falsch geraten, 1 Punkt für alle anderen.
+   innocent und tie: Der Spion entkommt. guessed: Er hat den Ort erraten. gone: Der Spion hat den Raum verlassen, keine Punkte. */
+function spionFinish(result){
+  const give = (k, n) => { const p = I.pl[k]; if (p) { p.score += n; p.plus = (p.plus || 0) + n; } };
+  I.result = result;
+  if (result === 'caught' || result === 'missed') I.order.filter(k => k !== I.spy).forEach(k => give(k, 1));
+  if (result === 'caught' && I.by) give(I.by, 1);
+  if (result === 'guessed') give(I.spy, SPION_FREE);
+  if (result === 'innocent' || result === 'tie') give(I.spy, SPION_AWAY);
+  spionGo('reveal');
+}
+function spionNext(){ if (I.round < I.rounds) spionRound(); else partyOver(); }
+function spionCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), all = (keys, f) => { const a = keys.filter(k => on.has(k)); return a.length > 1 && a.every(k => f(I.pl[k])); };
+  if (I.phase === 'deal' && all(I.order, p => p.seen)) spionGo('talk');
+  else if (I.phase === 'accuse' && all(spionJury(), p => p.vote)) spionJudge();
+  else if (I.phase === 'vote' && all(I.order, p => p.vote)) spionTally();
+  else if (I.phase === 'reveal' && all(I.order, p => p.ready)) { spionNext(); return; }
+  partyPush();
+}
+function spionSync(){
+  partyJoiners();
+  const here = partyHere();
+  if (I.phase !== 'reveal') {
+    if (!here.has(I.spy) || I.order.filter(k => here.has(k)).length < SPION_MIN) spionFinish('gone');
+    else if (I.phase === 'accuse' && !here.has(I.accused)) { I.accused = I.by = null; spionGo('talk'); }
+    else if (I.phase === 'vote') for (const k of I.order) { const p = I.pl[k]; if (!here.has(k) || (p.vote && !here.has(p.vote))) p.vote = null; }
+  }
+  // Nach dem Neuladen des Haupthandys läuft die Uhr weiter, mindestens eine Minute bleibt
+  if (I.phase === 'talk' && !spionTimer) { I.end = Math.max(I.end, fbNow() + 60000); spionWait(); }
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  spionCheck();
+}
+function spionAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || a.step !== I.step || !I.order.includes(k)) return;
+  const other = a.who !== k && I.order.includes(a.who) && partyHere().has(a.who);
+  if (a.t === 'seen' && I.phase === 'deal') p.seen = true;
+  else if (a.t === 'accuse' && I.phase === 'talk' && !p.acc && other) spionAccuse(k, a.who);
+  else if (a.t === 'spy' && I.phase === 'talk' && k === I.spy) { I.note = ''; spionGo('guess'); }
+  else if (a.t === 'say' && I.phase === 'accuse' && k !== I.accused && !p.vote) p.vote = a.yes ? 'yes' : 'no';
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && other) p.vote = a.who;
+  else if (a.t === 'place' && I.phase === 'guess' && k === I.spy && I.places.includes(a.w)) { I.guess = a.w; spionFinish(a.w === I.place ? 'guessed' : 'missed'); }
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  spionCheck();
+}
+function spionForce(){
+  if (I.phase === 'reveal') { spionNext(); return; }
+  if (I.phase === 'deal') spionGo('talk');
+  else if (I.phase === 'talk') spionVote();
+  else if (I.phase === 'accuse') { for (const k of spionJury()) if (!I.pl[k].vote) I.pl[k].vote = 'no'; spionJudge(); }
+  else if (I.phase === 'guess') spionFinish('missed');
+  else spionTally();
+  partyPush();
+}
+// Ort, Rolle und Spion stehen vor der Auflösung nur im eigenen Eintrag unter „sec“
+function spionState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), here = partyHere();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, plus:open ? p.plus || 0 : 0, on:on.has(k), gone:!here.has(k), acc:!!p.acc, done:I.phase === 'deal' ? !!p.seen : I.phase === 'reveal' ? !!p.ready : !!p.vote, role:open && I.roles ? p.role || '' : '' };
+    if (!open && I.order.includes(k)) sec[k] = k === I.spy ? { spy:true } : { place:I.place, role:I.roles ? p.role : '' };
+  }
+  return { game:'spion', mode:'spion', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, sec, places:I.places, first:I.first, end:I.end || 0, note:I.note || '', all:I.all, accused:I.accused || null, by:I.by || null,
+    spy:open || I.phase === 'guess' ? I.spy : null, place:open ? I.place : null, result:open ? I.result : null, guess:open ? I.guess : null, winners:I.winners || null, kicked:room.kicked };
+}
+// Durchgestrichene Orte merkt sich nur das eigene Handy
+const spionOff = st => { const key = (seat.code || '') + '|' + st.round + '|' + (st.places || []).join(); if (!seat.spionOff || seat.spionOff.key !== key) seat.spionOff = { key, l:[] }; return seat.spionOff.l; };
+function spionHtml(st, me){
+  if (st.phase === 'over') return partyOverHtml(st, me);
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), inGame = me && order.includes(me), mine = inGame ? pl[me] : null, sec = inGame ? (st.sec || {})[me] : null, pick = seat.pick, nm = k => (pl[k] || {}).name || '';
+  const btn = (act, label, cls, off, v) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const count = (keys, word) => { const a = keys.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const names = () => '<div class="ivote">' + order.filter(k => k !== me && !pl[k].gone).map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(nm(k)) + '</button>').join('') + '</div>';
+  const watch = me && !inGame ? '<div class="result info">Diese Runde schaust du zu. Ab der nächsten bist du dabei.</div>' : '';
+  // Die Karte sieht für den Spion genauso aus wie für alle anderen, damit ein Blick aus der Ferne nichts verrät
+  const card = !sec ? '' : seat.unveil
+    ? '<button type="button" class="isec spcard open" data-act="peek"><small>' + (sec.spy ? 'Du bist' : 'Ihr seid hier') + '</small><b>' + esc(sec.spy ? 'der Spion' : sec.place) + '</b><small>' + esc(sec.spy ? 'Finde heraus, wo ihr seid.' : sec.role ? 'Deine Rolle: ' + sec.role : 'Der Spion kennt den Ort nicht.') + '</small><span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec spcard" data-act="peek">' + IMP_ICON + '<b>Deine Karte ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const off = inGame ? spionOff(st) : [];
+  const places = () => '<div class="box spbox"><div class="boxhead"><h2>Mögliche Orte</h2><span class="muted small">' + (inGame ? 'Tippen streicht durch' : st.places.length + ' Orte') + '</span></div><div class="splaces">' + st.places.map((p, i) =>
+    inGame ? '<button type="button" class="' + (off.includes(i) ? 'off' : '') + '" aria-pressed="' + off.includes(i) + '" data-act="sx" data-v="' + i + '">' + esc(p) + '</button>' : '<div>' + esc(p) + '</div>').join('') + '</div></div>';
+  if (st.phase === 'deal') return watch + headHtml(inGame ? 'Schau deine Karte an' : 'Karten sind verteilt', roundText(st) + (me ? '' : '. Jeder sieht am eigenen Handy nach.')) + card +
+    (inGame ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.looked === st.round ? btn('sseen', 'Gemerkt') : '') + '</div>' : '') + count(order, 'sind bereit') + places();
+  if (st.phase === 'talk') {
+    const acc = seat.spionAcc === st.step, idea = seat.spionIdea && seat.spionIdea.round === st.round ? seat.spionIdea.q : '';
+    return watch + wolfHead('Fragt euch aus', (st.first === me ? 'Du fängst' : nm(st.first) + ' fängt') + ' an. Wer antwortet, fragt als Nächstes, aber nicht zurück.', { end:st.end }) + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + card +
+      (sec && sec.spy && seat.unveil ? '<div class="actions">' + btn('sspy', 'Ort jetzt erraten') + '</div>' : '') +
+      (!inGame ? '' : acc ? '<h2 class="wsub">Wen verdächtigst du?</h2>' + names() + '<div class="actions">' + btn('sacc', pick ? nm(pick) + ' verdächtigen' : 'Tippe auf einen Namen', 'primary', !pick) + btn('sopen', 'Doch nicht', 'secondary') + '</div>'
+        : (idea ? '<div class="box spidea"><small>Frageidee</small><b>' + esc(idea) + '</b></div>' : '') + '<div class="actions two">' + btn('sidea', idea ? 'Andere Idee' : 'Frageidee', 'secondary') + btn('sopen', 'Verdächtigen', 'secondary', mine.acc) + '</div>') + places();
+  }
+  if (st.phase === 'accuse') {
+    const du = st.accused === me, jury = order.filter(k => k !== st.accused && !pl[k].gone);
+    return watch + headHtml(du ? 'Du wirst verdächtigt!' : 'Ist ' + nm(st.accused) + ' der Spion?', (st.by === me ? 'Dein Verdacht.' : 'Verdacht von ' + nm(st.by) + '.') + ' Die Zeit ist angehalten.', { cls:du ? 'no' : '', pin:playerPin(st, st.accused) }) +
+      (du ? '<div class="result info">Verteidige dich, bevor die anderen abstimmen.</div>' : !inGame ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>'
+        : '<div class="actions two">' + btn('ssay', 'Ja, enttarnen', 'primary', false, 'yes') + btn('ssay', 'Nein, weiter', 'secondary', false, 'no') + '</div>') +
+      '<p class="muted small wmix">' + (st.all ? 'Nur wenn alle zustimmen, gilt der Verdacht.' : 'Mehr als die Hälfte muss zustimmen.') + ' Liegt ihr falsch, gewinnt der Spion die Runde.</p>' + count(jury, 'haben abgestimmt') + card;
+  }
+  if (st.phase === 'guess') {
+    if (st.spy !== me) return watch + headHtml(nm(st.spy) + ' ist der Spion', 'und rät jetzt den Ort. Verratet nichts!', { pin:playerPin(st, st.spy) });
+    return headHtml('Wo seid ihr?', 'Du hast genau einen Versuch.', { pin:playerPin(st, me) }) + '<div class="ivote">' + st.places.map((p, i) => '<button type="button" class="' + (pick === String(i) ? 'on' : off.includes(i) ? 'spoff' : '') + '" aria-pressed="' + (pick === String(i)) + '" data-act="pick" data-v="' + i + '">' + esc(p) + '</button>').join('') + '</div>' +
+      '<div class="actions stick">' + btn('splace', pick ? 'Mein Tipp: ' + st.places[pick] : 'Tippe auf einen Ort', 'primary', !pick) + '</div>';
+  }
+  if (st.phase === 'vote') return watch + headHtml('Die Zeit ist um', inGame && !mine.done ? 'Wer ist der Spion? Deine Stimme bleibt geheim.' : 'Die Abstimmung läuft.') +
+    (!inGame ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : names() + '<div class="actions">' + btn('svote', pick ? nm(pick) + ' wählen' : 'Tippe auf einen Namen', 'primary', !pick) + '</div>') + count(order, 'haben abgestimmt') + card;
+  const spy = st.spy === me, won = ['caught', 'missed'].includes(st.result) !== spy;
+  const why = { caught:st.by ? (st.by === me ? 'Du hast' : nm(st.by) + ' hat') + ' den richtigen Verdacht gehabt.' : 'In der Abstimmung enttarnt.', innocent:(st.accused === me ? 'Du warst' : nm(st.accused) + ' war') + ' unschuldig. Der Spion entkommt.', tie:'Keine Mehrheit. Der Spion entkommt.',
+    guessed:'Der Spion hat den Ort erraten.', missed:st.guess ? 'Falsch geraten: „' + st.guess + '“.' : 'Der Spion hat den Ort nicht erraten.', gone:'Die Runde wurde abgebrochen, weil jemand den Raum verlassen hat.' }[st.result] || '';
+  return watch + headHtml(spy ? 'Du warst der Spion' : nm(st.spy) + ' war der Spion', why, { cls:!inGame || st.result === 'gone' ? '' : won ? 'good' : 'no', pin:playerPin(st, st.spy) }) + askHtml(st, 'Der geheime Ort', st.place || '') +
+    (inGame ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('sready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand')) + '</div>' : '') +
+    '<div class="box plist sproles">' + order.map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(nm(k) + (k === me ? ' (du)' : '')) + '</span><span class="' + (k === st.spy ? 'bad' : 'muted') + '">' + esc(k === st.spy ? 'Spion' : pl[k].role || 'unschuldig') + '</span></div>').join('') + '</div>' + partyRank(st, me);
+}
+function spionClick(act, v, st, b){
+  const redraw = () => drawParty(seat.room, st), go = a => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); send({ ...a, step:st.step }); };
+  if (act === 'sx') { const l = spionOff(st), i = Number(v); seat.spionOff.l = l.includes(i) ? l.filter(x => x !== i) : [...l, i]; redraw(); }
+  else if (act === 'sidea') { const cur = (seat.spionIdea || {}).q, l = SPION_IDEAS.filter(q => q !== cur); seat.spionIdea = { round:st.round, q:l[rnd(l.length)] }; redraw(); }
+  else if (act === 'sopen') { seat.spionAcc = seat.spionAcc === st.step ? 0 : st.step; seat.pick = null; seat.unveil = false; redraw(); }
+  else if (act === 'sseen') { seat.unveil = false; redraw(); go({ t:'seen' }); }
+  else if (act === 'sspy') ask('Willst du dich als Spion zeigen und den Ort erraten? Du hast nur einen Versuch.', 'Ja, Ort erraten').then(ok => { if (ok) go({ t:'spy' }); });
+  else if (act === 'sacc') { if (seat.pick) go({ t:'accuse', who:seat.pick }); }
+  else if (act === 'ssay') go({ t:'say', yes:v === 'yes' });
+  else if (act === 'svote') { if (seat.pick) go({ t:'vote', who:seat.pick }); }
+  else if (act === 'splace') { if (seat.pick) go({ t:'place', w:st.places[seat.pick] }); }
+  else if (act === 'sready') go({ t:'ready' });
+  else return false;
   return true;
 }
 /* ---------- Kopfkino ----------
@@ -11081,6 +11642,322 @@ function codeClick(act, v, st, b){
 }
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
+/* ---------- Wer bin ich? ----------
+   Brettspiel mit Figuren zum Wegklappen. Jedes Team hat eine geheime Figur und sucht die vom nächsten Team in der Runde, bei zwei Teams also gegenseitig.
+   Fragen und Antworten laufen laut, das Handy zeigt die Figuren und hält die Antwort fest. */
+const FACE_SIZES = [16, 24];
+const faceUrls = {};
+const faceUrl = i => faceUrls[i] || (faceUrls[i] = URL.createObjectURL(new Blob([faceSvg(i)], { type:'image/svg+xml' })));
+const faceIds = t => String(t || '').split(',').filter(Boolean).map(Number);
+const faceLive = i => !!I.teams[i] && I.teams[i].fig != null && boardTeam(i).length > 0;
+const faceAfter = i => { const n = I.teams.length; for (let j = 1; j < n; j++) if (faceLive((i + j) % n)) return (i + j) % n; return null; };
+function faceStart(r){
+  I = { game:'face', phase:'teams', round:0, rounds:r.rounds, step:1, solo:r.mode === 'solo', size:r.size, teams:[], old:{}, pl:{}, order:[], turn:0, first:null, deck:[], ans:null, note:null };
+  if (!I.solo) { I.round = 1; teamStart(); boardJoin(); partyPush(); return; }
+  boardJoin(); I.turn = rnd(I.teams.length); faceRound();
+}
+function faceGo(phase){ I.phase = phase; I.step++; for (const p of Object.values(I.pl)) p.ready = false; }
+function faceRound(){
+  boardJoin();
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length);
+  if (live.length < 2) { faceOver(); return; }
+  I.started = (I.started || 0) + 1; I.round = I.started;
+  I.deck = shuffle(FACE_LIST.map((_, i) => i)).slice(0, I.size).sort((a, b) => FACE_LIST[a].n.localeCompare(FACE_LIST[b].n, 'de'));
+  const figs = shuffle([...I.deck]);
+  I.teams.forEach((t, i) => Object.assign(t, { fig:live.includes(i) ? figs.pop() : null, down:[], aim:null, moved:false }));
+  live.forEach(i => { I.teams[i].aim = faceAfter(i); });
+  // Jede Runde fängt das nächste Team an
+  I.turn = I.first === null ? (faceLive(I.turn) ? I.turn : live[0]) : faceAfter(I.first) ?? live[0];
+  I.first = I.turn; I.ans = I.note = I.won = null;
+  faceGo('ask'); partyPush();
+}
+function faceNext(){ I.turn = faceAfter(I.turn) ?? I.turn; I.ans = null; faceGo('ask'); }
+function faceGuess(c){
+  const t = I.teams[I.turn];
+  if (!I.deck.includes(c)) return false;
+  if (I.teams[t.aim].fig === c) { t.s++; I.won = I.turn; I.note = null; faceGo('reveal'); return true; }
+  if (!t.down.includes(c)) t.down.push(c);
+  const note = { t:I.turn, c }; faceNext(); I.note = note; return true;
+}
+function faceOver(){
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length), max = Math.max(0, ...live.map(i => I.teams[i].s)), best = max ? live.filter(i => I.teams[i].s === max) : [];
+  for (const p of Object.values(I.pl)) { p.score = p.team == null ? 0 : I.teams[p.team].s; p.plus = 0; }
+  I.winners = Object.keys(I.pl).filter(k => best.includes(I.pl[k].team)); I.phase = 'over'; I.step++;
+  eveAdd(GAME_NAMES.face, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), group:p.team })));
+  partyPush(); store.del(PARTY.face.key);
+}
+const faceContinue = () => { if (I.round < I.rounds) faceRound(); else faceOver(); };
+function faceReady(force){ if (!teamReady(force)) return false; faceRound(); return true; }
+function faceSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin();
+  if (I.phase === 'ask' || I.phase === 'flip') {
+    const live = I.teams.map((_, i) => i).filter(faceLive);
+    if (live.length < 2) { toast('Für „Wer bin ich?“ braucht es mindestens zwei ' + (I.solo ? 'Spieler.' : 'Teams.')); faceOver(); return; }
+    // Ist das gesuchte Team weg, geht es mit der Figur vom nächsten weiter. Dafür stehen alle Figuren wieder.
+    let lost = false;
+    for (const i of live) if (!faceLive(I.teams[i].aim)) { Object.assign(I.teams[i], { aim:faceAfter(i), down:[], moved:true }); if (i === I.turn) lost = true; }
+    if (!faceLive(I.turn)) faceNext(); else if (lost) { I.ans = null; faceGo('ask'); }
+  }
+  if (I.phase === 'reveal') { faceCheck(); return; }
+  partyPush();
+}
+function faceCheck(){
+  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (act.length > 1 && act.every(k => I.pl[k].ready)) { faceContinue(); return; }
+  partyPush();
+}
+function faceAction(k, a){
+  const p = I.pl[k];
+  if (!p) return;
+  if (I.phase === 'teams') { if (a.step !== I.step || !teamAction(k, a)) return; if (a.t === 'ready' && faceReady(false)) return; partyPush(); return; }
+  if (a.round !== I.round) return;
+  const t = I.teams[p.team], play = I.phase === 'ask' || I.phase === 'flip';
+  // Umgeklappte Figuren reisen bei jeder Aktion mit, damit auch bei schnellem Tippen keine verloren geht
+  let did = false;
+  if (play && t && a.f && a.aim === t.aim) for (const x of String(a.f).split(',')) {
+    const [c, d] = x.split(':').map(Number);
+    if (!I.deck.includes(c) || t.down.includes(c) === !!d) continue;
+    t.down = d ? [...t.down, c] : t.down.filter(y => y !== c); did = true;
+  }
+  const now = a.step === I.step && t, cap = now && teamCap(p.team) === k, asked = now && play && p.team === I.teams[I.turn].aim;
+  if (a.t === 'lead' && now && play) did = teamLead(p.team, k) || did;
+  else if (a.t === 'say' && asked && cap && I.phase === 'ask') { I.ans = !!a.y; I.note = null; I.teams[I.turn].moved = false; faceGo('flip'); did = true; }
+  else if (a.t === 'fix' && asked && cap && I.phase === 'flip') { I.ans = !!a.y; did = true; }
+  else if (a.t === 'done' && cap && I.phase === 'flip' && p.team === I.turn) { faceNext(); did = true; }
+  else if (a.t === 'tip' && cap && I.phase === 'ask' && p.team === I.turn) did = faceGuess(Number(a.c)) || did;
+  else if (a.t === 'ready' && I.phase === 'reveal') { p.ready = true; faceCheck(); return; }
+  if (did) partyPush();
+}
+function faceForce(){
+  if (I.phase === 'teams') { faceReady(true); return; }
+  if (I.phase === 'reveal') { faceContinue(); return; }
+  faceNext(); I.note = null; partyPush();
+}
+function faceHost(act, v){ if (partyRunning() && I.phase === 'teams') teamClick(act, v, partyState(), null); }
+// Die eigene Figur und das eigene Brett stehen nur im eigenen Eintrag unter „sec“
+function faceState(){
+  const on = onlineKeys(), pl = {}, sec = {}, open = I.phase === 'reveal' || I.phase === 'over', play = I.phase !== 'teams' && I.phase !== 'over';
+  for (const [k, p] of Object.entries(I.pl)) {
+    const t = I.teams[p.team];
+    pl[k] = { name:p.name, team:p.team, score:t ? t.s : 0, plus:0, ready:!!p.ready, on:on.has(k) };
+    if (play && t && t.fig != null) sec[k] = { fig:t.fig, down:t.down.join(',') };
+  }
+  return { game:'face', mode:'face', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, pl, sec, turn:I.turn, deck:I.deck.join(','), ans:I.ans, note:I.note, won:I.won ?? null,
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? boardTeam(i)[0] || null : teamCap(i), s:t.s, m:boardTeam(i).map(k => I.pl[k].name), aim:t.aim ?? null, moved:!!t.moved, left:I.deck.length - (t.down || []).length, on:play && t.fig != null, fig:open ? t.fig ?? null : null }))),
+    winners:I.winners || null, kicked:room.kicked };
+}
+const faceImg = c => '<img src="' + faceUrl(c) + '" alt="" draggable="false">';
+// Noch nicht bestätigte Klapper vom eigenen Handy
+function facePending(st){
+  const key = (seat.code || '') + '|' + st.round + '|' + st.deck + '|' + ((JSON.parse(st.teams || '[]')[(st.pl[seat.key] || {}).team] || {}).aim ?? '');
+  if (seat.faceKey !== key) { seat.faceKey = key; seat.faceFlips = {}; }
+  return seat.faceFlips;
+}
+function faceDown(st, me){
+  const down = new Set(faceIds(((st.sec || {})[me] || {}).down)), wait = facePending(st);
+  for (const [c, d] of Object.entries(wait)) { if (down.has(Number(c)) === !!d) delete wait[c]; else if (d) down.add(Number(c)); else down.delete(Number(c)); }
+  return down;
+}
+const faceGuessing = st => seat.faceTip && seat.faceTip.step === st.step ? seat.faceTip : null;
+const faceLeft = n => n === 1 ? 'noch 1 Figur' : 'noch ' + n + ' Figuren';
+// flat: ohne Klappstand, um zu erkennen, ob sich sonst etwas geändert hat
+function faceGrid(st, down, o = {}){
+  return '<div class="fgrid" id="fGrid">' + faceIds(st.deck).map(c => {
+    const d = down.has(c), n = FACE_LIST[c].n, inner = '<span class="ftile">' + faceImg(c) + '</span><b>' + esc(n) + '</b>';
+    return o.act ? '<button type="button" class="fcard' + (d ? ' down' : '') + (o.pick === c ? ' on' : '') + '" data-act="' + o.act + '" data-v="' + c + '" aria-pressed="' + (o.act === 'ftip' ? o.pick === c : d) + '" aria-label="' + esc(n) + (d ? ', weggeklappt' : '') + '">' + inner + '</button>' : '<div class="fcard">' + inner + '</div>';
+  }).join('') + '</div>';
+}
+function faceRank(st, teams, my){
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s).sort((a, b) => b.s - a.s), ws = st.phase === 'over' ? (st.winners || []).map(k => (st.pl[k] || {}).team) : [];
+  return '<div class="box rank"><h2 style="margin-bottom:.3rem">' + (st.phase === 'over' ? 'Endstand' : 'Punkte') + '</h2>' + live.map(t => '<div class="rrow' + (ws.includes(t.i) ? ' w' : '') + '"><span class="rk">' + (1 + live.filter(x => x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + t.s + (st.phase === 'reveal' && st.won === t.i ? ' <span class="ok">+1</span>' : '') + '</span></div>').join('') + '</div>';
+}
+function faceHtml(st, me, flat){
+  const teams = JSON.parse(st.teams || '[]'), mine = me && st.pl[me], my = mine && mine.team != null ? mine.team : null, tn = i => teams[i] ? teams[i].n : '', solo = st.solo, two = (a, b) => solo ? a : b;
+  if (st.phase === 'over') {
+    const best = [...new Set((st.winners || []).map(k => st.pl[k] && st.pl[k].team))].filter(i => i != null);
+    return (best.length ? winHtml(best.map(tn), solo && best.length === 1 && best[0] === my, tn(my), teams[best[0]].s === 1 ? '1 Punkt' : teams[best[0]].s + ' Punkte') : whoHtml(GAME_NAMES.face, 'Unentschieden', 'Niemand hat Punkte.')) + faceRank(st, teams, my) + eveBox(st.eve, me);
+  }
+  if (st.phase === 'teams') return teamsHtml(st, me, teams);
+  const sec = (st.sec || {})[me], inGame = !!sec, btn = (act, label, cls, v, off) => '<button type="button" class="btn ' + cls + '" data-act="' + act + '"' + (v === undefined ? '' : ' data-v="' + v + '"') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  if (st.phase === 'reveal') {
+    const w = teams[st.won], fig = teams[w.aim] ? teams[w.aim].fig : null, won = my === st.won, name = fig == null ? '' : FACE_LIST[fig].n;
+    return headHtml(won ? 'Richtig getippt!' : w.n + ' gewinnt die Runde', (won ? two('Du bekommst', 'Ihr bekommt') + ' 1 Punkt. ' : '') + 'Gesucht war ' + name + '.', { pin:teamPin(w), cls:won ? 'good' : '' }) +
+      (me && mine ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand', 'primary')) + '</div>' : '') +
+      '<div class="fshow">' + teams.map((t, i) => t.fig == null ? '' : '<figure class="' + (i === w.aim ? 'real' : '') + '">' + faceImg(t.fig) + '<figcaption><b>' + esc(FACE_LIST[t.fig].n) + '</b><span>' + esc(two(i === my ? 'deine Figur' : t.n, t.n)) + '</span></figcaption></figure>').join('') + '</div>' + faceRank(st, teams, my);
+  }
+  const turn = teams[st.turn], aim = turn.aim, act = my === st.turn, asked = my !== null && my === aim, lead = my !== null && teams[my].cap === me, capName = my !== null && st.pl[teams[my].cap] ? st.pl[teams[my].cap].name : '', flip = st.phase === 'flip', yes = st.ans ? 'Ja' : 'Nein';
+  const tip = act && lead && !flip ? faceGuessing(st) : null, down = flat || !inGame ? new Set() : faceDown(st, me), size = faceIds(st.deck).length;
+  let head, body = '', foot = '';
+  const watch = me && !inGame ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '';
+  const n = st.note, note = n && !flip ? '<div class="result info">' + esc((n.t === my ? two('Du hast', 'Ihr habt') : tn(n.t) + ' hat') + ' auf ' + FACE_LIST[n.c].n + ' getippt. Das war leider falsch.') + '</div>' : '';
+  if (act) {
+    if (tip) { head = headHtml('Wer ist es?', 'Tippe auf die Figur. ' + two('Liegst du', 'Liegt ihr') + ' falsch, sind die Nächsten dran.', { pin:teamPin(turn) }); foot = btn('fsay', tip.c == null ? 'Tippe auf eine Figur' : 'Auf ' + FACE_LIST[tip.c].n + ' tippen', 'primary', undefined, tip.c == null) + btn('fback', 'Doch lieber fragen', 'secondary'); }
+    else if (flip) { head = headHtml('Antwort: ' + yes, two('Klapp', 'Klappt') + ' alle Figuren weg, die nicht passen.', { pin:teamPin(teams[aim]), cls:st.ans ? 'good' : 'no' }); foot = lead ? btn('fdone', 'Fertig', 'primary') : ''; }
+    else { head = headHtml(two('Du bist dran', 'Ihr seid dran'), two('Stell ', 'Stellt ') + tn(aim) + ' laut eine Frage, die man mit Ja oder Nein beantworten kann.', { pin:teamPin(turn) }); foot = lead ? btn('fguess', two('Ich weiß, wer es ist', 'Wir wissen, wer es ist'), 'secondary') : ''; }
+    if (!lead) body = capWait(capName, flip ? 'tippt auf „Fertig“, wenn alles passt.' : 'tippt, wenn ihr die Figur wisst.');
+  } else if (asked) {
+    if (flip) { head = headHtml(two('Du hast ', 'Ihr habt ') + yes + ' gesagt', tn(st.turn) + ' klappt jetzt Figuren weg.', { pin:teamPin(turn) }); body = lead ? '<div class="actions">' + btn('ffix', 'Vertippt? Doch ' + (st.ans ? 'Nein' : 'Ja'), 'secondary', st.ans ? 0 : 1) + '</div>' : ''; }
+    else { head = headHtml(tn(st.turn) + ' fragt ' + two('dich', 'euch'), two('Hör zu und antworte', 'Hört zu und antwortet') + ' ehrlich zu ' + two('deiner', 'eurer') + ' Figur.', { pin:teamPin(turn) }); body = lead ? '<div class="actions two fyn">' + btn('fyes', 'Ja', 'good') + btn('fno', 'Nein', 'no') + '</div>' : capWait(capName, 'antwortet für euer Team.'); }
+  } else head = headHtml(tn(st.turn) + (flip ? ' klappt Figuren weg' : ' ist dran'), flip ? tn(aim) + ' hat ' + yes + ' gesagt.' : (solo ? tn(st.turn) + ' fragt gerade ' : 'Die Frage geht an ') + tn(aim) + '.', { pin:teamPin(turn) });
+  const own = inGame ? '<div class="fown' + (asked && !flip ? ' big' : '') + '">' + faceImg(sec.fig) + '<span><small>' + two('Deine', 'Eure') + ' geheime Figur</small><b>' + esc(FACE_LIST[sec.fig].n) + '</b></span></div>' : '';
+  const bar = '<div class="brside bbar"><div class="brteams">' + teams.map((t, i) => t.on && t.m.length ? '<div class="' + (i === st.turn ? 'hot' : '') + '">' + teamPin(t) + '<b>' + esc(t.n) + '</b><span data-fleft="' + i + '">' + (flat ? '' : faceLeft(t.left)) + '</span></div>' : '').join('') + '</div></div>';
+  const goal = inGame ? '<div class="fgoal"><h2>Gesucht: Figur von ' + esc(tn(teams[my].aim)) + '</h2><span class="muted" id="fLeft">' + (flat ? '' : faceLeft(size - down.size)) + '</span></div>' + (teams[my].moved ? '<div class="result info">' + esc(two('Du suchst', 'Ihr sucht') + ' jetzt diese Figur, weil jemand den Raum verlassen hat. Alle Figuren stehen wieder.') + '</div>' : '') : '';
+  return head + watch + note + body + own + goal + faceGrid(st, down, inGame ? { act:tip ? 'ftip' : 'fcard', pick:tip ? tip.c : null } : {}) + (foot ? '<div class="actions stick">' + foot + '</div>' : '') + bar;
+}
+// Ändern sich nur Klapper, bleibt das Brett stehen, sonst bräche die Bewegung mittendrin ab
+function faceKeep(st){
+  if (st.phase !== 'ask' && st.phase !== 'flip') { seat.faceSig = ''; return false; }
+  const sig = faceHtml(st, seat.key, true), same = $('#fGrid') && seat.faceSig === sig;
+  seat.faceSig = sig;
+  if (!same || !(st.sec || {})[seat.key]) return false;
+  const down = faceDown(st, seat.key), teams = JSON.parse(st.teams);
+  document.querySelectorAll('#pMain .fcard').forEach(b => { const c = Number(b.dataset.v), d = down.has(c); b.classList.toggle('down', d); b.setAttribute('aria-label', FACE_LIST[c].n + (d ? ', weggeklappt' : '')); if (b.dataset.act === 'fcard') b.setAttribute('aria-pressed', String(d)); });
+  $('#fLeft').textContent = faceLeft(faceIds(st.deck).length - down.size);
+  document.querySelectorAll('#pMain [data-fleft]').forEach(e => { e.textContent = faceLeft(teams[e.dataset.fleft].left); });
+  return true;
+}
+function faceClick(act, v, st, b){
+  if (st.phase === 'teams') return boardClick(act, v, st, b);
+  const wait = facePending(st), go = a => { const f = Object.entries(wait).map(([c, d]) => c + ':' + d).join(','); send({ step:st.step, ...a, ...(f ? { f, aim:JSON.parse(st.teams)[st.pl[seat.key].team].aim } : {}) }); }, draw = () => drawParty(seat.room, st);
+  if (act === 'fcard') { const c = Number(v); wait[c] = faceDown(st, seat.key).has(c) ? 0 : 1; go({ t:'flip' }); draw(); return true; }
+  if (act === 'fguess' || act === 'fback') { seat.faceTip = act === 'fguess' ? { step:st.step, c:null } : null; draw(); return true; }
+  if (act === 'ftip') { seat.faceTip = { step:st.step, c:Number(v) }; draw(); return true; }
+  const say = { fyes:{ t:'say', y:1 }, fno:{ t:'say', y:0 }, ffix:{ t:'fix', y:Number(v) }, fdone:{ t:'done' }, fsay:{ t:'tip', c:(seat.faceTip || {}).c }, lead:{ t:'lead' } }[act];
+  if (!say) return false;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  go(say); return true;
+}
+/* Eigene, erfundene Figuren aus gezeichneten Teilen. Eine Zeile je Figur:
+   Name|Haut 1–5|Frisur|Haarfarbe|Kopf|Augen|Mund|Extras|Oberteil. Extras stehen einzeln in FACE_EXTRA, zum Beispiel Brille, Bart oder Hut. */
+const FACE_SKIN = ['#FFE0C7', '#F2C09A', '#CF9264', '#96603F', '#66412D'], FACE_INK = '#2A2233';
+const FACE_HAIR = { s:'#2B2430', b:'#6E4427', g:'#F2C14B', r:'#D3552A', w:'#DAD7E3', p:'#EC6FA6', t:'#2FA39B' };
+const FACE_TOP = { r:'#D8433B', b:'#3D74C9', g:'#3F9A5C', y:'#F5BE3D', v:'#7C5CC9', w:'#FFFFFF', k:'#3A3546' };
+const FACE_LIST = `Alma|1|long|r||dot|smile|specs,freck|g
+Anton|2|short|b||dot|flat|stache,tie|w
+Bela|3|curly|s||dot|open|phones|y
+Berta|1|bun|w||happy|smile|specs,ears|v
+Bruno|2|none|b|w|dot|smile|full|r
+Carlo|3|side|s||dot|teeth|shades,stache|k
+Cleo|5|afro|s||lash|lips|ears|y
+Dana|4|braids|s||lash|smile|bow|b
+Diego|3|short|s||dot|smile|cowboy,goat|r
+Dora|1|bob|p||lash|lips|bow|k
+Edda|2|pony|g||lash|open|cap|b
+Egon|1|ring|w|w|dot|flat|square,stache|g
+Emil|1|spiky|r||dot|open|freck,bowtie|b
+Enzo|2|ring|s||dot|open|chef,stache|w
+Fiete|1|none|g|w|dot|smile|beanie,full|b
+Flora|2|long|g||lash|smile|flower|g
+Frida|2|bun|s||lash|lips|flower,ears|r
+Gerd|1|none|w|w|happy|smile|specs|b
+Greta|1|braids|g||dot|teeth|beanie|r
+Hanno|4|short|s||dot|smile|square,tie|b
+Hedi|1|bob|w||happy|lips|straw,ears|y
+Henk|2|mohawk|t||dot|flat|ears|k
+Ida|3|bob|s||lash|smile|specs,scarf|r
+Ivo|5|none|s||dot|teeth|full,ears|g
+Jette|1|pony|r||dot|tongue|freck,phones|v
+Jona|4|curly|b||happy|open|scarf|g
+Kalle|2|side|g||dot|smile|cap,freck|r
+Kira|3|long|t||lash|flat|patch|k
+Lotte|1|buns|p||happy|open|freck|y
+Ludo|2|spiky|g||dot|teeth|shades|v
+Malik|4|none|s|w|happy|smile|goat,specs|y
+Marta|3|scarfed|t||lash|smile||v
+Merle|1|short|t||dot|smile|ears,tie|w
+Milo|5|afro|s||happy|teeth|square,bowtie|r
+Nele|2|long|b||lash|open|crown|v
+Nuri|3|scarfed|p||happy|lips|specs|b
+Olga|1|bun|g||lash|lips|square,scarf|k
+Oskar|1|side|w||dot|flat|monocle,stache,bowtie|k
+Otto|2|ring|r|w|happy|teeth|full|y
+Pablo|3|long|s||dot|teeth|full|w
+Pina|5|braids|p||dot|open|shades|b
+Romy|2|bob|r||dot|smile|crown,freck|g
+Rufus|1|curly|r|w|dot|smile|patch,full|r
+Samba|5|buns|s||lash|smile|ears,scarf|v
+Selma|4|bob|g||lash|teeth|straw|w
+Theo|2|curly|b||dot|smile|bowtie,square|g
+Till|1|none|b||dot|tongue|cap,goat|g
+Zora|4|pony|r||lash|lips|bandana,ears|r`.split('\n').map(l => { const [n, skin, hair, col, head, eyes, mouth, ex, top] = l.split('|'); return { n, skin:FACE_SKIN[skin - 1], hair, col:FACE_HAIR[col], wide:head === 'w', eyes, mouth, ex:ex.split(',').filter(Boolean), top:FACE_TOP[top], key:top }; });
+const facePath = (d, f, x) => '<path d="' + d + '" fill="' + f + '"' + (x || '') + '/>';
+const faceLine = (d, s, w) => '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const faceDots = (l, f) => l.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>').join('');
+const faceTwice = s => s + '<g transform="matrix(-1 0 0 1 100 0)">' + s + '</g>';
+const FACE_CROWN = 'M26 50C22 24 36 17 50 17S78 24 74 50C72 42 69 37 66 34C56 38 44 38 34 34C31 37 28 42 26 50z';
+// back liegt hinter dem Kopf, front davor
+const FACE_STYLE = {
+  none:{},
+  short:{ front:c => facePath(FACE_CROWN, c) },
+  side:{ front:c => facePath('M26 50C20 22 38 14 54 15C72 15 80 28 74 50C72 42 70 36 66 31C56 40 42 41 32 38C29 41 27 45 26 50z', c) },
+  spiky:{ front:c => facePath('M25 48L20 31 29 32 27 17 39 22 45 9 53 20 65 10 67 23 79 19 74 32 81 35 75 48C73 41 70 37 67 34C56 38 44 38 33 34C30 37 27 41 25 48z', c) },
+  curly:{ front:c => faceDots([[28, 40, 8], [31, 29, 9], [41, 21, 9.5], [53, 19, 9.5], [64, 24, 9], [71, 33, 8.5], [73, 43, 7], [27, 48, 5.5], [48, 28, 8], [59, 29, 7]], c) },
+  afro:{ back:c => faceDots([[50, 34, 31], [26, 45, 14], [74, 45, 14], [24, 34, 12], [76, 34, 12], [35, 14, 12], [65, 14, 12], [50, 10, 12]], c), front:c => facePath('M27 48C26 34 34 27 50 27S74 34 73 48C71 40 65 35 50 35S29 40 27 48z', c) },
+  long:{ back:c => facePath('M22 46C20 20 36 13 50 13S80 20 78 46C78 64 84 78 80 92H20C16 78 22 64 22 46z', c), front:c => facePath('M26 52C22 24 38 17 50 17S78 24 74 52C72 40 64 33 52 27C46 34 30 38 26 52z', c) },
+  bob:{ back:c => facePath('M21 44C19 20 36 13 50 13S81 20 79 44V66C79 74 70 74 66 72H34C30 74 21 74 21 66z', c), front:c => facePath('M26 48C22 24 38 17 50 17S78 24 74 48C73 44 72 41 71 39H29C28 41 27 44 26 48z', c) },
+  pony:{ back:c => facePath('M68 22C86 14 98 28 92 46C89 58 92 66 86 74C80 64 84 54 80 46C78 38 74 32 66 32z', c), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C72 38 62 30 50 30S28 38 26 48z', c) },
+  bun:{ back:c => faceDots([[50, 11, 11]], c), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C71 37 62 32 50 29C38 32 29 37 26 48z', c) },
+  buns:{ back:c => faceTwice(faceDots([[25, 19, 11]], c)), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C71 37 62 34 50 25C38 34 29 37 26 48z', c) },
+  braids:{ back:c => faceTwice(faceDots([[22, 58, 6.5], [20, 68, 6.5], [19, 78, 6], [19, 87, 5]], c)), front:c => facePath('M25 54C20 24 36 16 50 16S80 24 75 54C73 40 64 34 50 25C36 34 27 40 25 54z', c) },
+  ring:{ front:c => faceTwice(faceDots([[25, 45, 5.5], [25, 52, 5], [28, 38, 4.5]], c)) },
+  mohawk:{ front:c => facePath('M42 33C39 18 40 6 50 2C60 6 61 18 58 33C53 30 47 30 42 33z', c) },
+  scarfed:{ cloth:true, back:c => facePath('M20 48C18 20 36 12 50 12S82 20 80 48C80 66 88 78 86 96H14C12 78 20 66 20 48z', c), front:c => facePath('M22 50C20 22 36 14 50 14S80 22 78 50C78 72 66 86 50 86S22 72 22 50zM50 27C36 27 30 36 30 51C30 66 38 76 50 76S70 66 70 51C70 36 64 27 50 27z', c, ' fill-rule="evenodd"') + faceLine('M32 82C44 92 60 92 72 80', 'rgba(0,0,0,.2)', 2.5) + faceDots([[50, 20, 1.8], [38, 23, 1.8], [62, 23, 1.8], [28, 34, 1.8], [72, 34, 1.8], [25, 48, 1.8], [75, 48, 1.8], [27, 62, 1.8], [73, 62, 1.8], [35, 75, 1.8], [65, 75, 1.8], [50, 81, 1.8]], 'rgba(255,255,255,.85)') }
+};
+const FACE_EYES = {
+  dot:faceTwice(faceDots([[40.5, 50, 3]], FACE_INK) + faceLine('M36 42.500Q40 40.500 44 42', FACE_INK, 2)),
+  happy:faceTwice(faceLine('M36 51.500Q40.500 46 45 51.500', FACE_INK, 2.6)),
+  lash:faceTwice('<ellipse cx="40.500" cy="50" rx="4.600" ry="4.800" fill="#fff"/>' + faceDots([[41, 50.4, 2.9]], FACE_INK) + faceLine('M35.500 48.500Q40 43.500 45 47.500M35.500 48.500L33 46M37.500 46L36 43', FACE_INK, 1.9))
+};
+const FACE_MOUTH = {
+  smile:faceLine('M42 64Q50 71 58 64', FACE_INK, 2.6), flat:faceLine('M43.500 66H56.500', FACE_INK, 2.6),
+  open:facePath('M41 62.500H59C59 71 55 74 50 74S41 71 41 62.500z', '#7A1F2B') + facePath('M45 71.500Q50 67.500 55 71.500Q53 74 50 74T45 71.500z', '#F2857F'),
+  teeth:facePath('M41 62.500H59C59 69.500 55 72 50 72S41 69.500 41 62.500z', '#fff', ' stroke="' + FACE_INK + '" stroke-width="1.800" stroke-linejoin="round"'),
+  tongue:faceLine('M42 64H58', FACE_INK, 2.6) + facePath('M48 65H57V69.500a4.500 4.500 0 0 1-9 0z', '#EE6C78'),
+  lips:facePath('M41 66C44 62 48 61.500 50 63.500C52 61.500 56 62 59 66C55 71.500 45 71.500 41 66z', '#D12B45')
+};
+// Teile über dem Gesicht
+const FACE_EXTRA = {
+  specs:() => faceTwice('<circle cx="40" cy="50" r="7.800" fill="rgba(255,255,255,.35)" stroke="' + FACE_INK + '" stroke-width="2.200"/>' + faceLine('M32 49L27.500 47', FACE_INK, 2)) + faceLine('M47.800 49Q50 47 52.200 49', FACE_INK, 2.2),
+  square:() => faceTwice('<rect x="31.500" y="43.500" width="16" height="12.500" rx="2.500" fill="rgba(255,255,255,.35)" stroke="#B3261E" stroke-width="2.600"/>' + faceLine('M31.500 48L27.500 46.500', '#B3261E', 2)) + faceLine('M47.500 48H52.500', '#B3261E', 2.4),
+  shades:() => faceTwice(facePath('M30.500 44H48.500C48.500 53 45.500 57 40 57S30.500 53 30.500 44z', '#1D1826') + faceLine('M34 47L38 47', 'rgba(255,255,255,.55)', 1.8)) + faceLine('M27 45H73', '#1D1826', 2.4),
+  monocle:() => '<circle cx="59.500" cy="50" r="8" fill="rgba(255,255,255,.4)" stroke="#C79A1E" stroke-width="2.400"/>' + faceLine('M66 55C70 64 69 74 66 82', '#C79A1E', 1.5),
+  patch:() => faceLine('M28 40L73 54', '#1D1826', 2.2) + facePath('M52 44H68C69 53 65 58 60 58S51 53 52 44z', '#1D1826'),
+  freck:() => faceTwice(faceDots([[34, 58.5, 1.2], [38, 60, 1.2], [36, 62.5, 1.2]], '#B5622F')),
+  ears:() => faceTwice('<circle cx="26" cy="63" r="3.400" fill="#FFCB2E" stroke="#B98200" stroke-width="1.200"/>'),
+  cap:() => facePath('M25 37C24 18 38 12 50 12S76 18 75 37z', '#2F6FD0') + facePath('M24 35C40 30 66 30 92 38C90 43 82 43 74 41C56 37 40 38 25 41z', '#1F4E9C') + faceDots([[50, 12, 2.6]], '#1F4E9C'),
+  beanie:() => facePath('M25 36C24 16 38 10 50 10S76 16 75 36z', '#E5533D') + '<rect x="22.500" y="31" width="55" height="10" rx="5" fill="#fff"/>' + faceDots([[50, 8, 6.5]], '#fff'),
+  cowboy:() => facePath('M31 33C31 12 38 8 50 12C62 8 69 12 69 33z', '#9A6234') + facePath('M8 28C22 38 78 38 92 28C90 42 70 42 50 42S10 42 8 28z', '#7B4A24') + facePath('M31 29C42 33 58 33 69 29V33C58 37 42 37 31 33z', '#3E2412'),
+  straw:() => facePath('M30 32C30 14 38 11 50 11S70 14 70 32z', '#F0CF7A') + '<ellipse cx="50" cy="34" rx="42" ry="7" fill="#E3B957"/>' + facePath('M30 26C42 30 58 30 70 26V33C58 37 42 37 30 33z', '#D8433B'),
+  chef:() => faceDots([[33, 17, 11], [50, 12, 13], [67, 17, 11]], '#fff') + facePath('M31 20H69V37C58 34 42 34 31 37z', '#fff') + faceLine('M31.500 31C42 28.500 58 28.500 68.500 31', '#C9CEDB', 1.6),
+  crown:() => facePath('M29 34L25 12 38 22 50 8 62 22 75 12 71 34C58 30 42 30 29 34z', '#FFCB2E', ' stroke="#C48A00" stroke-width="1.600" stroke-linejoin="round"') + faceDots([[50, 24, 3], [37, 26, 2.2], [63, 26, 2.2]], '#D8433B'),
+  bandana:() => facePath('M25 40C22 20 36 14 50 14S78 20 75 40C60 33 40 33 25 40z', '#D8433B') + facePath('M73 33L88 28 84 37 91 43 74 40z', '#A82E28') + faceDots([[38, 24, 2.2], [50, 20, 2.2], [62, 24, 2.2], [44, 30, 2.2], [57, 30, 2.2]], '#fff'),
+  flower:() => '<g transform="translate(70 27)">' + faceDots([[0, -6.5, 4.8], [6.2, -2, 4.8], [3.8, 5.3, 4.8], [-3.800, 5.3, 4.8], [-6.200, -2, 4.8]], '#fff') + faceDots([[0, 0, 4]], '#FFB020') + '</g>',
+  bow:() => '<g transform="translate(50 15)">' + facePath('M0 0L-17-9V9zM0 0L17-9V9z', '#D8433B', ' stroke="#D8433B" stroke-width="3" stroke-linejoin="round"') + faceDots([[0, 0, 4.5]], '#A82E28') + '</g>',
+  phones:() => faceLine('M23 50C18 2 82 2 77 50', '#1D1826', 4.5) + faceTwice('<rect x="17" y="43" width="10" height="18" rx="5" fill="#E5533D"/>')
+};
+const FACE_HATS = ['cap', 'beanie', 'cowboy', 'straw', 'chef', 'crown', 'bandana'];
+const FACE_BEARD = {
+  stache:c => facePath('M50 58.500C46 56 38 57 34 63.500C40 66 46 65 50 62C54 65 60 66 66 63.500C62 57 54 56 50 58.500z', c),
+  goat:c => facePath('M43 70.500C47 73 53 73 57 70.500C58 78 55 84 50 84S42 78 43 70.500z', c),
+  full:(c, w) => facePath((w ? 'M23.500 50C22 74 34 88 50 88S78 74 76.500 50' : 'M26.500 50C25 74 36 88 50 88S75 74 73.500 50') + 'C72 58 66 60 60 59C56 57 53 57.500 50 59C47 57.500 44 57 40 59C34 60 28 58 ' + (w ? '23.500' : '26.500') + ' 50z', c)
+};
+const FACE_WEAR = {
+  tie:() => facePath('M46 86H54L52.500 91 56 110H44L47.500 91z', '#B3261E'),
+  bowtie:() => facePath('M50 90L38 84V97zM50 90L62 84V97z', '#FFB020', ' stroke="#FFB020" stroke-width="2.500" stroke-linejoin="round"') + faceDots([[50, 90.5, 3.4]], '#C47A00'),
+  scarf:() => '<rect x="31" y="79" width="38" height="12" rx="6" fill="#FF8A3D"/>' + facePath('M57 86H68V108H57z', '#FF8A3D') + faceLine('M41 80V90M51 80V90M57 97H68', '#fff', 2.6)
+};
+function faceSvg(i){
+  const f = FACE_LIST[i], st = FACE_STYLE[f.hair], hat = f.ex.some(x => FACE_HATS.includes(x)), part = (set, ...a) => f.ex.map(x => (set[x] ? set[x](...a) : '')).join('');
+  const rx = f.wide ? 27 : 24, shade = 'rgba(60,20,10,.13)', nose = f.wide ? '<ellipse cx="50" cy="56.500" rx="5" ry="4" fill="' + shade + '"/>' : faceLine('M50 52Q53.500 57 49.500 58', 'rgba(60,20,10,.4)', 2);
+  // Unter einem Hut wäre hohes Haar im Weg, deshalb bleibt dort nur, was seitlich herausschaut
+  const front = st.front && !(hat && ['spiky', 'mohawk', 'curly'].includes(f.hair)) ? st.front(f.col) : '', back = st.back && !(hat && ['bun', 'buns'].includes(f.hair)) ? st.back(f.col) : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 100 110"><rect y="-6" width="100" height="110" fill="#BFDDF2"/>' + back +
+    facePath('M10 110C10 92 26 86 40 84H60C74 86 90 92 90 110z', f.top) + facePath('M40 70H60V85C56 91 44 91 40 85z', f.skin) + facePath('M40 74C46 80 54 80 60 74V79C54 84 46 84 40 79z', shade) + part(FACE_WEAR) +
+    (st.cloth ? '' : faceTwice('<circle cx="' + (50 - rx) + '" cy="52" r="5" fill="' + f.skin + '"/>')) + '<ellipse cx="50" cy="50" rx="' + rx + '" ry="29" fill="' + f.skin + '"/>' +
+    faceTwice('<circle cx="34" cy="60" r="4.500" fill="#F0554A" opacity=".2"/>') + part({ full:FACE_BEARD.full, goat:FACE_BEARD.goat }, f.col, f.wide) + FACE_EYES[f.eyes] + nose + FACE_MOUTH[f.mouth] + part({ stache:FACE_BEARD.stache }, f.col) + front + part(FACE_EXTRA) + '</svg>';
+}
 const PARTY = {
   imposter:{ key:'impMatch', store:'imp', min:3, defaults:{ count:1, hint:true, laps:2, rounds:5 }, cats:IMP_CATS, short:'Einer kennt das geheime Wort nicht. Ab 3 Spielern.', next:'Nächste Runde',
     text:'Alle bekommen dasselbe geheime Wort aufs Handy, nur der Imposter nicht. Reihum gibt jeder laut einen Hinweis, dann stimmt ihr ab. Du brauchst kein Spotify.',
@@ -11139,6 +12016,13 @@ const PARTY = {
     start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
     main:() => ['day', 'dusk'].includes(I.phase), label:() => ({ deal:'Nacht beginnen', night:'Weiter ohne zu warten', hunter:'Ohne Schuss weiter', day:'Abstimmung starten', vote:'Abstimmung beenden', dusk:'Nacht beginnen' })[I.phase] || 'Weiter',
     extra:() => I.voice ? ['Nochmal vorlesen', wolfAgain] : null },
+  agent:{ key:'agentMatch', store:'agent', min:AGENT_MIN, unit:'Mission', defaults:{ len:5, bad:0 }, cats:AGENT_CATS, catName:'Einsatzorte', short:'Schickt Teams auf Missionen, aber einige von euch sind Verräter. Ab 5 Spielern, am besten zu sechst bis acht.', next:'Nächste Mission',
+    text:'Ihr seid ein Geheimdienst mit undichten Stellen. Reihum stellt jemand ein Team auf, alle stimmen ab, und auf der Mission können die Verräter heimlich sabotieren. Du brauchst kein Spotify.',
+    foot:'Die Agenten gewinnen, wenn die Mehrheit der Missionen glückt, die Verräter, wenn die Mehrheit scheitert. Schon eine Sabotage lässt eine Mission scheitern. Nur bei der vierten Mission braucht es ab 7 Spielern und 3 Verrätern zwei. Die Verräter kennen sich. Wie abgestimmt wurde, sehen danach alle. Bei Gleichstand ist ein Team abgelehnt. Nach vier abgelehnten Teams geht das fünfte ohne Abstimmung los.',
+    how:'Jeder ist heimlich Agent oder Verräter. Reihum stellt jemand ein Team für die nächste Mission auf, dann stimmen alle darüber ab. Wer mitgeht, gibt verdeckt eine Karte ab, und Verräter dürfen sabotieren. Findet heraus, wem ihr trauen könnt.',
+    rules:[['Missionen', 'len', [[3, '3, zwei entscheiden'], [5, '5, drei entscheiden']]], ['Verräter', 'bad', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]]],
+    start:agentStart, state:agentState, html:agentHtml, sync:agentSync, action:agentAction, force:agentForce, click:agentClick, menu:agentMenu,
+    main:() => I.phase === 'report', label:() => ({ deal:'Alle haben geschaut', pick:'Jemand anderes stellt auf', vote:'Abstimmung beenden', mission:'Fehlende Karten als Erfolg werten' })[I.phase] || 'Weiter', extra:() => null },
   ten:{ key:'tenMatch', store:'ten', min:TEN_MIN, adult:true, defaults:{ rounds:5, hard:false }, cats:TEN_CATS, catName:'Themen', short:'Nur für Erwachsene. Antwortet so heftig, wie eure geheime Zahl es verlangt. Ab 3 Spielern.', next:'Nächste Runde',
     text:'Nur für Erwachsene ab 18: Es geht um Sex, Alkohol und schwarzen Humor. Jeder antwortet laut so harmlos oder so heftig, wie die eigene geheime Zahl es verlangt. Du brauchst kein Spotify.',
     foot:'Ihr spielt zusammen. Zu Beginn brennt für jeden Spieler eine Flamme, höchstens acht. Deckt der Kapitän eine Zahl auf, die kleiner ist als die davor, geht eine Flamme aus. Brennt nach der letzten Runde noch eine, habt ihr gewonnen. Der Kapitän wechselt jede Runde und darf das Thema einmal tauschen. Ab 9 Spielern bekommt er keine eigene Zahl.',
@@ -11146,6 +12030,13 @@ const PARTY = {
     rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8']]], ['Flammen', 'hard', [[false, 'Eine pro Spieler'], [true, 'Schwer, halb so viele']]]],
     start:tenStart, state:tenState, html:tenHtml, sync:tenSync, action:tenAction, force:tenForce, click:tenClick,
     label:() => I.phase === 'deal' ? 'Alle haben geantwortet' : 'Anderer Kapitän', extra:() => I.phase === 'deal' ? ['Anderes Thema', tenSwap] : null },
+  spion:{ key:'spionMatch', store:'spion', min:SPION_MIN, defaults:{ rounds:4, time:6, size:20, all:true, roles:true }, cats:SPION_CATS, catName:'Orte', leastCats:2, short:'Alle kennen den geheimen Ort, nur der Spion nicht. Ab 3 Spielern, am besten zu 5 bis 8.', next:'Nächste Runde',
+    text:'Alle sind am selben geheimen Ort, nur der Spion weiß nicht, wo. Fragt euch gegenseitig aus, bis ihr ihn enttarnt oder er den Ort errät. Du brauchst kein Spotify.',
+    foot:'Punkte: Wird der Spion enttarnt oder rät er falsch, bekommen alle anderen 1 Punkt. Wer ihn mit einem Verdacht enttarnt, bekommt 1 Punkt extra. Errät der Spion den Ort, bekommt er ' + SPION_FREE + ' Punkte. Entkommt er, weil ihr jemand Unschuldigen wählt oder euch nicht einigt, bekommt er ' + SPION_AWAY + '. Den Ort erraten darf er nur, solange die Zeit läuft.',
+    how:'Fragt euch reihum aus: Wer antwortet, stellt die nächste Frage, aber nicht direkt zurück. Fragt so, dass der Spion den Ort nicht errät. Jeder darf einmal pro Runde die Zeit für einen Verdacht anhalten. Ist die Zeit um, stimmt ihr ab.',
+    rules:[['Zeit pro Runde', 'time', [[4, '4 min'], [6, '6 min'], [8, '8 min'], [10, '10 min']]], ['Runden', 'rounds', [[2, '2'], [4, '4'], [6, '6'], [8, '8']]], ['Orte zur Auswahl', 'size', [[12, '12'], [20, '20'], [30, '30']]], ['Ein Verdacht gilt, wenn', 'all', [[true, 'Alle zustimmen'], [false, 'Die Mehrheit zustimmt']]], ['Rollen am Ort', 'roles', [[true, 'Ja'], [false, 'Nein']]]],
+    start:spionStart, stop:() => { clearTimeout(spionTimer); spionTimer = null; }, state:spionState, html:spionHtml, sync:spionSync, action:spionAction, force:spionForce, after:wolfAfter, click:spionClick,
+    label:() => ({ deal:'Alle haben geschaut', talk:'Jetzt abstimmen', accuse:'Abstimmung beenden', guess:'Ohne Raten auflösen', vote:'Abstimmung beenden' })[I.phase] || 'Weiter', extra:() => null },
   kino:{ key:'kinoMatch', store:'kino', min:KINO_MIN, defaults:{ laps:2 }, cats:[], leastCats:0, short:'Ein Hinweis, viele Bilder: Welche Karte war gemeint? Ab 3 Spielern.', next:'Nächste Runde',
     text:'Reihum gibt jemand einen Hinweis zu einer eigenen Bildkarte. Die anderen legen passende Karten dazu, dann ratet ihr, welche gemeint war. Du brauchst kein Spotify.',
     foot:'Punkte: Finden einige die richtige Karte, aber nicht alle, bekommen sie und wer erzählt hat je ' + KINO_FULL + '. Finden sie alle oder niemand, geht leer aus, wer erzählt hat, und alle anderen bekommen ' + KINO_REST + '. Dazu gibt es ' + KINO_FOOL + ' Punkt für jeden, der auf deine Karte hereinfällt. Zu dritt legt jeder zwei Karten dazu.',
@@ -11160,6 +12051,13 @@ const PARTY = {
     rules:[['Runden', 'rounds', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]], ['Zeit pro Zug', 'time', [[45, '45 s'], [60, '60 s'], [90, '90 s']]], ['Überspringen', 'cost', [[false, 'Kostenlos'], [true, 'Kostet 1 Punkt']]], ['Töne am Haupthandy', 'sound', [[true, 'An'], [false, 'Aus']]]],
     start:tabuStart, stop:() => { clearTimeout(tabuTimer); tabuTimer = null; boardTuneStop(); }, state:tabuState, html:tabuHtml, sync:tabuSync, action:tabuAction, force:tabuForce, after:tabuAfter, click:tabuClick, host:tabuHost,
     main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', get:'Team überspringen', play:'Zeit beenden' })[I.phase] || 'Weiter', extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null },
+  face:{ key:'faceMatch', store:'face', min:2, defaults:{ mode:'team', rounds:3, size:24 }, cats:[], leastCats:0, short:'Fragen stellen, Figuren wegklappen, die geheime Figur finden. Ab 2 Spielern, auch in Teams.', next:'Nächste Runde',
+    text:'Jedes Team hat eine geheime Figur. Stellt den anderen laut Ja-oder-Nein-Fragen und klappt am Handy alle Figuren weg, die nicht passen. Du brauchst kein Spotify.',
+    foot:'Wer die gesuchte Figur zuerst findet, bekommt 1 Punkt, und die Runde ist vorbei. Ein falscher Tipp kostet den Zug. Bei zwei Teams sucht ihr gegenseitig eure Figuren, bei mehr Teams sucht jedes die Figur vom nächsten. In Teams dürfen alle Figuren wegklappen, aber nur der Teamleiter antwortet und tippt.',
+    how:'Jedes Team hat eine geheime Figur. Reihum stellt ihr laut Fragen wie „Trägt die Figur eine Brille?“ und klappt weg, was nicht passt. Wer die gesuchte Figur zuerst nennt, gewinnt die Runde.',
+    rules:[['Wer spielt', 'mode', [['team', 'In Teams'], ['solo', 'Jeder für sich']]], ['Figuren', 'size', FACE_SIZES.map(n => [n, String(n)])], ['Runden', 'rounds', [[1, '1'], [3, '3'], [5, '5']]]],
+    start:faceStart, state:faceState, html:faceHtml, sync:faceSync, action:faceAction, force:faceForce, keep:faceKeep, after:teamSheetEnd, click:faceClick, host:faceHost,
+    main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', flip:'Weiter ohne zu warten' })[I.phase] || (I.solo ? 'Zug überspringen' : 'Team überspringen'), extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null },
   code:{ key:'codeMatch', store:'code', min:CODE_MIN, defaults:{ rounds:1, time:0 }, cats:CODE_CATS, catName:'Wörter', short:'Zwei Teams, 25 Wörter und Hinweise aus nur einem Wort. Ab 4 Spielern.', next:'Nächste Runde',
     text:'Zwei Teams suchen auf demselben Spielfeld ihre Wörter. Nur die Hinweisgeber kennen die Lösung und sagen ein einziges Wort und eine Zahl. Zeigt das Spielfeld am besten auf dem Fernseher. Du brauchst kein Spotify.',
     foot:'Das Team, das anfängt, sucht 9 Wörter, das andere 8. Nach einem Hinweis darf das Team ein Wort mehr aufdecken als die genannte Zahl. Bei 0 und ∞ gibt es keine Grenze. Ein neutrales Wort oder eins der anderen beendet den Zug, und wer die Bombe aufdeckt, verliert sofort. Pro Team deckt ein Handy auf, die anderen schlagen Wörter vor. Der Hinweisgeber wechselt jede Runde. Bei mehreren Runden gewinnt, wer mehr davon holt. Wurde aus Versehen etwas aufgedeckt, kannst du es am Haupthandy zurücknehmen.',
@@ -15330,7 +16228,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500, tabuUsed:1500, codeUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, spionUsed:1500, brandUsed:1500, tabuUsed:1500, codeUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -15464,12 +16362,18 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g stroke="#fff" stroke-width="4" stroke-linejoin="round">' + [0, 1, 2, 3, 1, 0, 2, 3, 1, 0, 2].map((c, i) => '<path d="M' + (i * 56 - 113) + ' ' + (2 + Math.abs(i - 5) * 4) + 'h56v62h-56z" fill="' + BRAND_COL[c][1] + '"/>').join('') + '</g>' + [[139, 45, '#1F5FBF'], [251, 45, '#C1272D']].map(([x, y, c]) => '<circle cx="' + x + '" cy="' + y + '" r="19" fill="' + c + '" stroke="#fff" stroke-width="5"/>').join('') + '</svg>' },
   { name:'Werwölfe', desc:'Ab 4 Spielern, mit Erzähler', cls:'gwolf', open:() => openParty('wolf'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' },
+  { name:'Secret Agents', desc:'Ab 5 Spielern, mit Verrätern', cls:'gagent', open:() => openParty('agent'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 46) scale(.74)"><path d="M-40 230V74c0-14 18-24 40-24s40 10 40 24v156z" fill="#1E1503"/><path d="M-34-8h68v32c0 22-15 38-34 38s-34-16-34-38z" fill="#FFE3B8"/><path d="M-37-16c0-28 7-40 19-40 7 0 11 5 18 5s11-5 18-5c12 0 19 12 19 40z" fill="#1E1503"/><path d="M-37-26h74v10h-74z" fill="#C1272D"/><path d="M-68-12c18-7 118-7 136 0-20 9-116 9-136 0z" fill="#1E1503"/><path d="M-29 3h25v7c0 8-5 13-12 13s-13-5-13-13zM4 3h25v7c0 8-6 13-13 13S4 18 4 10z" fill="#1E1503"/><path d="M-5 5H5v4H-5z" fill="#1E1503"/></g></svg>' },
   { name:'Top Ten 18+', desc:'Nur für Erwachsene, ab 3 Spielern', cls:'gten', open:() => openParty('ten'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' },
+  { name:'Der Spion', desc:'Geheimer Ort, ab 3 Spielern', cls:'gspion', open:() => openParty('spion'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(120 74)"><path d="M0 56-34 10a42 42 0 1 1 68 0z" fill="#FFD23D"/><path d="M-9-2c0-12 18-12 18-1 0 8-9 8-9 16" fill="none" stroke="#0A3550" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.500" fill="#0A3550"/></g><g transform="translate(262 62)"><circle r="44" fill="#BFE6F5" fill-opacity=".3" stroke="#fff" stroke-width="9"/><path d="M33 33 62 62" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M-27-6h54M-17-8c0-16 4-21 17-21s17 5 17 21z" fill="#0A3550" stroke="#0A3550" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-10" cy="9" r="7" fill="#0A3550"/><circle cx="10" cy="9" r="7" fill="#0A3550"/></g></svg>' },
   { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[118, 78, -14, '#2A2560', '<circle cx="12" cy="-26" r="13" fill="#FFF3D6"/><path d="M-36 20q9-8 18 0t18 0 18 0 18 0v34h-72z" fill="#3E7CC4"/>'], [272, 78, 14, '#1F6B5E', '<path d="M-30 40V10l30-28 30 28v30z" fill="#FFC94D"/><path d="M-9 40V18H9v22z" fill="#5A3826"/>'], [195, 70, 0, '#FFF3D6', '<path d="M-32 4C-18-16 18-16 32 4 18 24-18 24-32 4z" fill="#fff"/><circle cy="4" r="14" fill="#D9569F"/><circle cy="4" r="6.500" fill="#430C3B"/>']].map(([x, y, r, c, in_]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-42" y="-60" width="84" height="122" rx="12" fill="#fff"/><rect x="-36" y="-54" width="72" height="110" rx="8" fill="' + c + '"/>' + in_ + '</g>').join('') + '</svg>' },
   { name:'Verbotene Wörter', desc:'Erklären in Teams, ab 4 Spielern', cls:'gtabu', open:() => openParty('tabu'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><path d="M92 14h206a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H176l-34 26v-26H92a22 22 0 0 1-22-22V36a22 22 0 0 1 22-22z" fill="#fff"/><g fill="#5C0A14"><rect x="98" y="38" width="96" height="14" rx="7"/><rect x="98" y="70" width="60" height="14" rx="7"/></g><g transform="translate(262 62)" fill="none" stroke="#D91F36" stroke-width="10"><circle r="29"/><path d="M-20-20 20 20" stroke-linecap="round"/></g></svg>' },
+  { name:'Wer bin ich?', desc:'Figuren raten, auch im Team', cls:'gface', open:() => openParty('face'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['Cleo', 77], ['Fiete', 195], ['Lotte', 313]].map(([n, x]) => '<rect x="' + (x - 51) + '" y="12" width="102" height="112" rx="16" fill="#fff"/><svg x="' + (x - 45) + '" y="18" width="90" height="100"' + faceSvg(FACE_LIST.findIndex(f => f.n === n)).slice(4)).join('') + '</svg>' },
   { name:'Decknamen', desc:'Zwei Teams, ab 4 Spielern', cls:'gcode', open:() => openParty('code'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + ['wrwbw', 'bwxwr', 'wbrwb'].map((row, y) => [...row].map((c, x) => '<rect x="' + (47 + x * 60) + '" y="' + (10 + y * 38) + '" width="54" height="32" rx="7" fill="' + { w:'#FFF4DE', r:'#E5484D', b:'#3D7BE6', x:'#120B05' }[c] + '"/>' + (c === 'w' ? '<path d="M' + (59 + x * 60) + ' ' + (26 + y * 38) + 'h30" stroke="#B79A6C" stroke-width="5" stroke-linecap="round"/>' : c === 'x' ? '<path d="M' + (67 + x * 60) + ' ' + (19 + y * 38) + 'l14 14m0-14l-14 14" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>' : '')).join('')).join('') + '</svg>' }
 ];;;
