@@ -161,6 +161,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
 .gcard.gkino .gfoot{background:rgba(48,6,42,.84)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
+.gcard.gface{background:linear-gradient(160deg,#4FA3DB,#1F689F 55%,#0C3557)}
+.gcard.gface .gfoot{background:rgba(6,34,58,.84)}
 .gcard.gboard{background:linear-gradient(160deg,#17408F,#0D2766 55%,#071641)}
 .gcard.gboard .gfoot{background:rgba(5,14,44,.88)}
 .gcard .gart{position:absolute;left:50%;top:0;height:140px;width:auto;transform:translateX(-50%)}
@@ -641,6 +643,40 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .tabnews{font-size:1.5rem}
 #tvBody .tabhits .tchip{font-size:1.3rem}
 @media(max-height:720px){html:not(.tv) .tabcard{padding-bottom:.5rem}html:not(.tv) .tabcard h2{margin-top:.35rem;font-size:1.75rem}html:not(.tv) .tabcard ul{margin-top:.5rem}html:not(.tv) .tabcard li{padding:.2rem 0;font-size:1.0625rem}html:not(.tv) .tabbuzz{width:124px;margin-top:.7rem;font-size:1.125rem}html:not(.tv) .tabnews{margin-top:.5rem}}
+/* Wer bin ich? */
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .5rem;margin-top:.7rem}
+.fcard{display:block;min-width:0;padding:0;border:0;border-radius:14px;background:none;color:var(--text);text-align:center}
+.ftile{display:block;border-radius:14px;background:var(--fill)}
+.fcard img{display:block;width:100%;aspect-ratio:100/110;border-radius:14px;transform-origin:50% 100%;transition:transform .32s var(--ease),opacity .32s var(--ease);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none}
+.fcard b{display:block;margin-top:.2rem;font-size:.875rem;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard.down img{transform:perspective(420px) rotateX(76deg);opacity:.4}
+.fcard.down b{color:var(--muted);font-weight:400;text-decoration:line-through}
+.fcard.on img{box-shadow:0 0 0 4px var(--accent-fill)}
+.fcard.on b{color:var(--accent)}
+.fown{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;padding:.6rem;border-radius:22px;background:var(--surface)}
+.fown img{flex:none;width:3.4rem;aspect-ratio:100/110;border-radius:14px}
+.fown small{display:block;color:var(--muted);font-size:.875rem;line-height:1.3}
+.fown b{display:block;font-size:1.125rem;line-height:1.25}
+.fown.big img{width:8.5rem;border-radius:16px}
+.fown.big b{font-size:1.625rem;letter-spacing:-.02em}
+.fyn{margin-top:0}
+.fyn .btn{min-height:64px;font-size:1.25rem}
+.fgoal{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem .8rem;margin:1.3rem .15rem 0}
+.fgoal h2{font-size:1.125rem}
+.fgoal span{font-size:.9375rem;font-variant-numeric:tabular-nums}
+.fshow{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.9rem .7rem;margin-top:1rem}
+.fshow figure{margin:0;min-width:0;max-width:11rem}
+.fshow img{display:block;width:100%;aspect-ratio:100/110;border-radius:16px}
+.fshow .real img{outline:4px solid var(--ok);outline-offset:1px}
+.fshow figcaption{margin-top:.45rem;text-align:center;font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere}
+.fshow figcaption b{display:block;font-weight:600}
+.fshow figcaption span{color:var(--muted)}
+#tvBody>.iplay:has(.fgrid){max-width:none}
+#tvBody .fgrid{grid-template-columns:repeat(8,minmax(0,9.5rem));justify-content:center;gap:.9rem 1rem}
+#tvBody .fcard b{font-size:1.15rem}
+#tvBody .fshow{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem}
+#tvBody .fshow figure{width:11rem}
+@media (prefers-reduced-motion:reduce){.fcard img{transition:none}}
 /* Hauptmenü */
 
 .musicbtn{display:block;width:100%;text-align:left}
@@ -4579,7 +4615,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4904,7 +4940,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -11011,6 +11047,322 @@ function tabuClick(act, v, st, b){
 }
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
+/* ---------- Wer bin ich? ----------
+   Brettspiel mit Figuren zum Wegklappen. Jedes Team hat eine geheime Figur und sucht die vom nächsten Team in der Runde, bei zwei Teams also gegenseitig.
+   Fragen und Antworten laufen laut, das Handy zeigt die Figuren und hält die Antwort fest. */
+const FACE_SIZES = [16, 24];
+const faceUrls = {};
+const faceUrl = i => faceUrls[i] || (faceUrls[i] = URL.createObjectURL(new Blob([faceSvg(i)], { type:'image/svg+xml' })));
+const faceIds = t => String(t || '').split(',').filter(Boolean).map(Number);
+const faceLive = i => !!I.teams[i] && I.teams[i].fig != null && boardTeam(i).length > 0;
+const faceAfter = i => { const n = I.teams.length; for (let j = 1; j < n; j++) if (faceLive((i + j) % n)) return (i + j) % n; return null; };
+function faceStart(r){
+  I = { game:'face', phase:'teams', round:0, rounds:r.rounds, step:1, solo:r.mode === 'solo', size:r.size, teams:[], old:{}, pl:{}, order:[], turn:0, first:null, deck:[], ans:null, note:null };
+  if (!I.solo) { I.round = 1; teamStart(); boardJoin(); partyPush(); return; }
+  boardJoin(); I.turn = rnd(I.teams.length); faceRound();
+}
+function faceGo(phase){ I.phase = phase; I.step++; for (const p of Object.values(I.pl)) p.ready = false; }
+function faceRound(){
+  boardJoin();
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length);
+  if (live.length < 2) { faceOver(); return; }
+  I.started = (I.started || 0) + 1; I.round = I.started;
+  I.deck = shuffle(FACE_LIST.map((_, i) => i)).slice(0, I.size).sort((a, b) => FACE_LIST[a].n.localeCompare(FACE_LIST[b].n, 'de'));
+  const figs = shuffle([...I.deck]);
+  I.teams.forEach((t, i) => Object.assign(t, { fig:live.includes(i) ? figs.pop() : null, down:[], aim:null, moved:false }));
+  live.forEach(i => { I.teams[i].aim = faceAfter(i); });
+  // Jede Runde fängt das nächste Team an
+  I.turn = I.first === null ? (faceLive(I.turn) ? I.turn : live[0]) : faceAfter(I.first) ?? live[0];
+  I.first = I.turn; I.ans = I.note = I.won = null;
+  faceGo('ask'); partyPush();
+}
+function faceNext(){ I.turn = faceAfter(I.turn) ?? I.turn; I.ans = null; faceGo('ask'); }
+function faceGuess(c){
+  const t = I.teams[I.turn];
+  if (!I.deck.includes(c)) return false;
+  if (I.teams[t.aim].fig === c) { t.s++; I.won = I.turn; I.note = null; faceGo('reveal'); return true; }
+  if (!t.down.includes(c)) t.down.push(c);
+  const note = { t:I.turn, c }; faceNext(); I.note = note; return true;
+}
+function faceOver(){
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length), max = Math.max(0, ...live.map(i => I.teams[i].s)), best = max ? live.filter(i => I.teams[i].s === max) : [];
+  for (const p of Object.values(I.pl)) { p.score = p.team == null ? 0 : I.teams[p.team].s; p.plus = 0; }
+  I.winners = Object.keys(I.pl).filter(k => best.includes(I.pl[k].team)); I.phase = 'over'; I.step++;
+  eveAdd(GAME_NAMES.face, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), group:p.team })));
+  partyPush(); store.del(PARTY.face.key);
+}
+const faceContinue = () => { if (I.round < I.rounds) faceRound(); else faceOver(); };
+function faceReady(force){ if (!teamReady(force)) return false; faceRound(); return true; }
+function faceSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin();
+  if (I.phase === 'ask' || I.phase === 'flip') {
+    const live = I.teams.map((_, i) => i).filter(faceLive);
+    if (live.length < 2) { toast('Für „Wer bin ich?“ braucht es mindestens zwei ' + (I.solo ? 'Spieler.' : 'Teams.')); faceOver(); return; }
+    // Ist das gesuchte Team weg, geht es mit der Figur vom nächsten weiter. Dafür stehen alle Figuren wieder.
+    let lost = false;
+    for (const i of live) if (!faceLive(I.teams[i].aim)) { Object.assign(I.teams[i], { aim:faceAfter(i), down:[], moved:true }); if (i === I.turn) lost = true; }
+    if (!faceLive(I.turn)) faceNext(); else if (lost) { I.ans = null; faceGo('ask'); }
+  }
+  if (I.phase === 'reveal') { faceCheck(); return; }
+  partyPush();
+}
+function faceCheck(){
+  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (act.length > 1 && act.every(k => I.pl[k].ready)) { faceContinue(); return; }
+  partyPush();
+}
+function faceAction(k, a){
+  const p = I.pl[k];
+  if (!p) return;
+  if (I.phase === 'teams') { if (a.step !== I.step || !teamAction(k, a)) return; if (a.t === 'ready' && faceReady(false)) return; partyPush(); return; }
+  if (a.round !== I.round) return;
+  const t = I.teams[p.team], play = I.phase === 'ask' || I.phase === 'flip';
+  // Umgeklappte Figuren reisen bei jeder Aktion mit, damit auch bei schnellem Tippen keine verloren geht
+  let did = false;
+  if (play && t && a.f && a.aim === t.aim) for (const x of String(a.f).split(',')) {
+    const [c, d] = x.split(':').map(Number);
+    if (!I.deck.includes(c) || t.down.includes(c) === !!d) continue;
+    t.down = d ? [...t.down, c] : t.down.filter(y => y !== c); did = true;
+  }
+  const now = a.step === I.step && t, cap = now && teamCap(p.team) === k, asked = now && play && p.team === I.teams[I.turn].aim;
+  if (a.t === 'lead' && now && play) did = teamLead(p.team, k) || did;
+  else if (a.t === 'say' && asked && cap && I.phase === 'ask') { I.ans = !!a.y; I.note = null; I.teams[I.turn].moved = false; faceGo('flip'); did = true; }
+  else if (a.t === 'fix' && asked && cap && I.phase === 'flip') { I.ans = !!a.y; did = true; }
+  else if (a.t === 'done' && cap && I.phase === 'flip' && p.team === I.turn) { faceNext(); did = true; }
+  else if (a.t === 'tip' && cap && I.phase === 'ask' && p.team === I.turn) did = faceGuess(Number(a.c)) || did;
+  else if (a.t === 'ready' && I.phase === 'reveal') { p.ready = true; faceCheck(); return; }
+  if (did) partyPush();
+}
+function faceForce(){
+  if (I.phase === 'teams') { faceReady(true); return; }
+  if (I.phase === 'reveal') { faceContinue(); return; }
+  faceNext(); I.note = null; partyPush();
+}
+function faceHost(act, v){ if (partyRunning() && I.phase === 'teams') teamClick(act, v, partyState(), null); }
+// Die eigene Figur und das eigene Brett stehen nur im eigenen Eintrag unter „sec“
+function faceState(){
+  const on = onlineKeys(), pl = {}, sec = {}, open = I.phase === 'reveal' || I.phase === 'over', play = I.phase !== 'teams' && I.phase !== 'over';
+  for (const [k, p] of Object.entries(I.pl)) {
+    const t = I.teams[p.team];
+    pl[k] = { name:p.name, team:p.team, score:t ? t.s : 0, plus:0, ready:!!p.ready, on:on.has(k) };
+    if (play && t && t.fig != null) sec[k] = { fig:t.fig, down:t.down.join(',') };
+  }
+  return { game:'face', mode:'face', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, pl, sec, turn:I.turn, deck:I.deck.join(','), ans:I.ans, note:I.note, won:I.won ?? null,
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? boardTeam(i)[0] || null : teamCap(i), s:t.s, m:boardTeam(i).map(k => I.pl[k].name), aim:t.aim ?? null, moved:!!t.moved, left:I.deck.length - (t.down || []).length, on:play && t.fig != null, fig:open ? t.fig ?? null : null }))),
+    winners:I.winners || null, kicked:room.kicked };
+}
+const faceImg = c => '<img src="' + faceUrl(c) + '" alt="" draggable="false">';
+// Noch nicht bestätigte Klapper vom eigenen Handy
+function facePending(st){
+  const key = (seat.code || '') + '|' + st.round + '|' + st.deck + '|' + ((JSON.parse(st.teams || '[]')[(st.pl[seat.key] || {}).team] || {}).aim ?? '');
+  if (seat.faceKey !== key) { seat.faceKey = key; seat.faceFlips = {}; }
+  return seat.faceFlips;
+}
+function faceDown(st, me){
+  const down = new Set(faceIds(((st.sec || {})[me] || {}).down)), wait = facePending(st);
+  for (const [c, d] of Object.entries(wait)) { if (down.has(Number(c)) === !!d) delete wait[c]; else if (d) down.add(Number(c)); else down.delete(Number(c)); }
+  return down;
+}
+const faceGuessing = st => seat.faceTip && seat.faceTip.step === st.step ? seat.faceTip : null;
+const faceLeft = n => n === 1 ? 'noch 1 Figur' : 'noch ' + n + ' Figuren';
+// flat: ohne Klappstand, um zu erkennen, ob sich sonst etwas geändert hat
+function faceGrid(st, down, o = {}){
+  return '<div class="fgrid" id="fGrid">' + faceIds(st.deck).map(c => {
+    const d = down.has(c), n = FACE_LIST[c].n, inner = '<span class="ftile">' + faceImg(c) + '</span><b>' + esc(n) + '</b>';
+    return o.act ? '<button type="button" class="fcard' + (d ? ' down' : '') + (o.pick === c ? ' on' : '') + '" data-act="' + o.act + '" data-v="' + c + '" aria-pressed="' + (o.act === 'ftip' ? o.pick === c : d) + '" aria-label="' + esc(n) + (d ? ', weggeklappt' : '') + '">' + inner + '</button>' : '<div class="fcard">' + inner + '</div>';
+  }).join('') + '</div>';
+}
+function faceRank(st, teams, my){
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s).sort((a, b) => b.s - a.s), ws = st.phase === 'over' ? (st.winners || []).map(k => (st.pl[k] || {}).team) : [];
+  return '<div class="box rank"><h2 style="margin-bottom:.3rem">' + (st.phase === 'over' ? 'Endstand' : 'Punkte') + '</h2>' + live.map(t => '<div class="rrow' + (ws.includes(t.i) ? ' w' : '') + '"><span class="rk">' + (1 + live.filter(x => x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n + (st.solo && t.i === my ? ' (du)' : '')) + (st.solo ? '' : '<small>' + esc(t.m.join(', ')) + '</small>') + '</span><span class="rs">' + t.s + (st.phase === 'reveal' && st.won === t.i ? ' <span class="ok">+1</span>' : '') + '</span></div>').join('') + '</div>';
+}
+function faceHtml(st, me, flat){
+  const teams = JSON.parse(st.teams || '[]'), mine = me && st.pl[me], my = mine && mine.team != null ? mine.team : null, tn = i => teams[i] ? teams[i].n : '', solo = st.solo, two = (a, b) => solo ? a : b;
+  if (st.phase === 'over') {
+    const best = [...new Set((st.winners || []).map(k => st.pl[k] && st.pl[k].team))].filter(i => i != null);
+    return (best.length ? winHtml(best.map(tn), solo && best.length === 1 && best[0] === my, tn(my), teams[best[0]].s === 1 ? '1 Punkt' : teams[best[0]].s + ' Punkte') : whoHtml(GAME_NAMES.face, 'Unentschieden', 'Niemand hat Punkte.')) + faceRank(st, teams, my) + eveBox(st.eve, me);
+  }
+  if (st.phase === 'teams') return teamsHtml(st, me, teams);
+  const sec = (st.sec || {})[me], inGame = !!sec, btn = (act, label, cls, v, off) => '<button type="button" class="btn ' + cls + '" data-act="' + act + '"' + (v === undefined ? '' : ' data-v="' + v + '"') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  if (st.phase === 'reveal') {
+    const w = teams[st.won], fig = teams[w.aim] ? teams[w.aim].fig : null, won = my === st.won, name = fig == null ? '' : FACE_LIST[fig].n;
+    return headHtml(won ? 'Richtig getippt!' : w.n + ' gewinnt die Runde', (won ? two('Du bekommst', 'Ihr bekommt') + ' 1 Punkt. ' : '') + 'Gesucht war ' + name + '.', { pin:teamPin(w), cls:won ? 'good' : '' }) +
+      (me && mine ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand', 'primary')) + '</div>' : '') +
+      '<div class="fshow">' + teams.map((t, i) => t.fig == null ? '' : '<figure class="' + (i === w.aim ? 'real' : '') + '">' + faceImg(t.fig) + '<figcaption><b>' + esc(FACE_LIST[t.fig].n) + '</b><span>' + esc(two(i === my ? 'deine Figur' : t.n, t.n)) + '</span></figcaption></figure>').join('') + '</div>' + faceRank(st, teams, my);
+  }
+  const turn = teams[st.turn], aim = turn.aim, act = my === st.turn, asked = my !== null && my === aim, lead = my !== null && teams[my].cap === me, capName = my !== null && st.pl[teams[my].cap] ? st.pl[teams[my].cap].name : '', flip = st.phase === 'flip', yes = st.ans ? 'Ja' : 'Nein';
+  const tip = act && lead && !flip ? faceGuessing(st) : null, down = flat || !inGame ? new Set() : faceDown(st, me), size = faceIds(st.deck).length;
+  let head, body = '', foot = '';
+  const watch = me && !inGame ? '<div class="result info">Ab der nächsten Runde bist du dabei.</div>' : '';
+  const n = st.note, note = n && !flip ? '<div class="result info">' + esc((n.t === my ? two('Du hast', 'Ihr habt') : tn(n.t) + ' hat') + ' auf ' + FACE_LIST[n.c].n + ' getippt. Das war leider falsch.') + '</div>' : '';
+  if (act) {
+    if (tip) { head = headHtml('Wer ist es?', 'Tippe auf die Figur. ' + two('Liegst du', 'Liegt ihr') + ' falsch, sind die Nächsten dran.', { pin:teamPin(turn) }); foot = btn('fsay', tip.c == null ? 'Tippe auf eine Figur' : 'Auf ' + FACE_LIST[tip.c].n + ' tippen', 'primary', undefined, tip.c == null) + btn('fback', 'Doch lieber fragen', 'secondary'); }
+    else if (flip) { head = headHtml('Antwort: ' + yes, two('Klapp', 'Klappt') + ' alle Figuren weg, die nicht passen.', { pin:teamPin(teams[aim]), cls:st.ans ? 'good' : 'no' }); foot = lead ? btn('fdone', 'Fertig', 'primary') : ''; }
+    else { head = headHtml(two('Du bist dran', 'Ihr seid dran'), two('Stell ', 'Stellt ') + tn(aim) + ' laut eine Frage, die man mit Ja oder Nein beantworten kann.', { pin:teamPin(turn) }); foot = lead ? btn('fguess', two('Ich weiß, wer es ist', 'Wir wissen, wer es ist'), 'secondary') : ''; }
+    if (!lead) body = capWait(capName, flip ? 'tippt auf „Fertig“, wenn alles passt.' : 'tippt, wenn ihr die Figur wisst.');
+  } else if (asked) {
+    if (flip) { head = headHtml(two('Du hast ', 'Ihr habt ') + yes + ' gesagt', tn(st.turn) + ' klappt jetzt Figuren weg.', { pin:teamPin(turn) }); body = lead ? '<div class="actions">' + btn('ffix', 'Vertippt? Doch ' + (st.ans ? 'Nein' : 'Ja'), 'secondary', st.ans ? 0 : 1) + '</div>' : ''; }
+    else { head = headHtml(tn(st.turn) + ' fragt ' + two('dich', 'euch'), two('Hör zu und antworte', 'Hört zu und antwortet') + ' ehrlich zu ' + two('deiner', 'eurer') + ' Figur.', { pin:teamPin(turn) }); body = lead ? '<div class="actions two fyn">' + btn('fyes', 'Ja', 'good') + btn('fno', 'Nein', 'no') + '</div>' : capWait(capName, 'antwortet für euer Team.'); }
+  } else head = headHtml(tn(st.turn) + (flip ? ' klappt Figuren weg' : ' ist dran'), flip ? tn(aim) + ' hat ' + yes + ' gesagt.' : (solo ? tn(st.turn) + ' fragt gerade ' : 'Die Frage geht an ') + tn(aim) + '.', { pin:teamPin(turn) });
+  const own = inGame ? '<div class="fown' + (asked && !flip ? ' big' : '') + '">' + faceImg(sec.fig) + '<span><small>' + two('Deine', 'Eure') + ' geheime Figur</small><b>' + esc(FACE_LIST[sec.fig].n) + '</b></span></div>' : '';
+  const bar = '<div class="brside bbar"><div class="brteams">' + teams.map((t, i) => t.on && t.m.length ? '<div class="' + (i === st.turn ? 'hot' : '') + '">' + teamPin(t) + '<b>' + esc(t.n) + '</b><span data-fleft="' + i + '">' + (flat ? '' : faceLeft(t.left)) + '</span></div>' : '').join('') + '</div></div>';
+  const goal = inGame ? '<div class="fgoal"><h2>Gesucht: Figur von ' + esc(tn(teams[my].aim)) + '</h2><span class="muted" id="fLeft">' + (flat ? '' : faceLeft(size - down.size)) + '</span></div>' + (teams[my].moved ? '<div class="result info">' + esc(two('Du suchst', 'Ihr sucht') + ' jetzt diese Figur, weil jemand den Raum verlassen hat. Alle Figuren stehen wieder.') + '</div>' : '') : '';
+  return head + watch + note + body + own + goal + faceGrid(st, down, inGame ? { act:tip ? 'ftip' : 'fcard', pick:tip ? tip.c : null } : {}) + (foot ? '<div class="actions stick">' + foot + '</div>' : '') + bar;
+}
+// Ändern sich nur Klapper, bleibt das Brett stehen, sonst bräche die Bewegung mittendrin ab
+function faceKeep(st){
+  if (st.phase !== 'ask' && st.phase !== 'flip') { seat.faceSig = ''; return false; }
+  const sig = faceHtml(st, seat.key, true), same = $('#fGrid') && seat.faceSig === sig;
+  seat.faceSig = sig;
+  if (!same || !(st.sec || {})[seat.key]) return false;
+  const down = faceDown(st, seat.key), teams = JSON.parse(st.teams);
+  document.querySelectorAll('#pMain .fcard').forEach(b => { const c = Number(b.dataset.v), d = down.has(c); b.classList.toggle('down', d); b.setAttribute('aria-label', FACE_LIST[c].n + (d ? ', weggeklappt' : '')); if (b.dataset.act === 'fcard') b.setAttribute('aria-pressed', String(d)); });
+  $('#fLeft').textContent = faceLeft(faceIds(st.deck).length - down.size);
+  document.querySelectorAll('#pMain [data-fleft]').forEach(e => { e.textContent = faceLeft(teams[e.dataset.fleft].left); });
+  return true;
+}
+function faceClick(act, v, st, b){
+  if (st.phase === 'teams') return boardClick(act, v, st, b);
+  const wait = facePending(st), go = a => { const f = Object.entries(wait).map(([c, d]) => c + ':' + d).join(','); send({ step:st.step, ...a, ...(f ? { f, aim:JSON.parse(st.teams)[st.pl[seat.key].team].aim } : {}) }); }, draw = () => drawParty(seat.room, st);
+  if (act === 'fcard') { const c = Number(v); wait[c] = faceDown(st, seat.key).has(c) ? 0 : 1; go({ t:'flip' }); draw(); return true; }
+  if (act === 'fguess' || act === 'fback') { seat.faceTip = act === 'fguess' ? { step:st.step, c:null } : null; draw(); return true; }
+  if (act === 'ftip') { seat.faceTip = { step:st.step, c:Number(v) }; draw(); return true; }
+  const say = { fyes:{ t:'say', y:1 }, fno:{ t:'say', y:0 }, ffix:{ t:'fix', y:Number(v) }, fdone:{ t:'done' }, fsay:{ t:'tip', c:(seat.faceTip || {}).c }, lead:{ t:'lead' } }[act];
+  if (!say) return false;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  go(say); return true;
+}
+/* Eigene, erfundene Figuren aus gezeichneten Teilen. Eine Zeile je Figur:
+   Name|Haut 1–5|Frisur|Haarfarbe|Kopf|Augen|Mund|Extras|Oberteil. Extras stehen einzeln in FACE_EXTRA, zum Beispiel Brille, Bart oder Hut. */
+const FACE_SKIN = ['#FFE0C7', '#F2C09A', '#CF9264', '#96603F', '#66412D'], FACE_INK = '#2A2233';
+const FACE_HAIR = { s:'#2B2430', b:'#6E4427', g:'#F2C14B', r:'#D3552A', w:'#DAD7E3', p:'#EC6FA6', t:'#2FA39B' };
+const FACE_TOP = { r:'#D8433B', b:'#3D74C9', g:'#3F9A5C', y:'#F5BE3D', v:'#7C5CC9', w:'#FFFFFF', k:'#3A3546' };
+const FACE_LIST = `Alma|1|long|r||dot|smile|specs,freck|g
+Anton|2|short|b||dot|flat|stache,tie|w
+Bela|3|curly|s||dot|open|phones|y
+Berta|1|bun|w||happy|smile|specs,ears|v
+Bruno|2|none|b|w|dot|smile|full|r
+Carlo|3|side|s||dot|teeth|shades,stache|k
+Cleo|5|afro|s||lash|lips|ears|y
+Dana|4|braids|s||lash|smile|bow|b
+Diego|3|short|s||dot|smile|cowboy,goat|r
+Dora|1|bob|p||lash|lips|bow|k
+Edda|2|pony|g||lash|open|cap|b
+Egon|1|ring|w|w|dot|flat|square,stache|g
+Emil|1|spiky|r||dot|open|freck,bowtie|b
+Enzo|2|ring|s||dot|open|chef,stache|w
+Fiete|1|none|g|w|dot|smile|beanie,full|b
+Flora|2|long|g||lash|smile|flower|g
+Frida|2|bun|s||lash|lips|flower,ears|r
+Gerd|1|none|w|w|happy|smile|specs|b
+Greta|1|braids|g||dot|teeth|beanie|r
+Hanno|4|short|s||dot|smile|square,tie|b
+Hedi|1|bob|w||happy|lips|straw,ears|y
+Henk|2|mohawk|t||dot|flat|ears|k
+Ida|3|bob|s||lash|smile|specs,scarf|r
+Ivo|5|none|s||dot|teeth|full,ears|g
+Jette|1|pony|r||dot|tongue|freck,phones|v
+Jona|4|curly|b||happy|open|scarf|g
+Kalle|2|side|g||dot|smile|cap,freck|r
+Kira|3|long|t||lash|flat|patch|k
+Lotte|1|buns|p||happy|open|freck|y
+Ludo|2|spiky|g||dot|teeth|shades|v
+Malik|4|none|s|w|happy|smile|goat,specs|y
+Marta|3|scarfed|t||lash|smile||v
+Merle|1|short|t||dot|smile|ears,tie|w
+Milo|5|afro|s||happy|teeth|square,bowtie|r
+Nele|2|long|b||lash|open|crown|v
+Nuri|3|scarfed|p||happy|lips|specs|b
+Olga|1|bun|g||lash|lips|square,scarf|k
+Oskar|1|side|w||dot|flat|monocle,stache,bowtie|k
+Otto|2|ring|r|w|happy|teeth|full|y
+Pablo|3|long|s||dot|teeth|full|w
+Pina|5|braids|p||dot|open|shades|b
+Romy|2|bob|r||dot|smile|crown,freck|g
+Rufus|1|curly|r|w|dot|smile|patch,full|r
+Samba|5|buns|s||lash|smile|ears,scarf|v
+Selma|4|bob|g||lash|teeth|straw|w
+Theo|2|curly|b||dot|smile|bowtie,square|g
+Till|1|none|b||dot|tongue|cap,goat|g
+Zora|4|pony|r||lash|lips|bandana,ears|r`.split('\n').map(l => { const [n, skin, hair, col, head, eyes, mouth, ex, top] = l.split('|'); return { n, skin:FACE_SKIN[skin - 1], hair, col:FACE_HAIR[col], wide:head === 'w', eyes, mouth, ex:ex.split(',').filter(Boolean), top:FACE_TOP[top], key:top }; });
+const facePath = (d, f, x) => '<path d="' + d + '" fill="' + f + '"' + (x || '') + '/>';
+const faceLine = (d, s, w) => '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+const faceDots = (l, f) => l.map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>').join('');
+const faceTwice = s => s + '<g transform="matrix(-1 0 0 1 100 0)">' + s + '</g>';
+const FACE_CROWN = 'M26 50C22 24 36 17 50 17S78 24 74 50C72 42 69 37 66 34C56 38 44 38 34 34C31 37 28 42 26 50z';
+// back liegt hinter dem Kopf, front davor
+const FACE_STYLE = {
+  none:{},
+  short:{ front:c => facePath(FACE_CROWN, c) },
+  side:{ front:c => facePath('M26 50C20 22 38 14 54 15C72 15 80 28 74 50C72 42 70 36 66 31C56 40 42 41 32 38C29 41 27 45 26 50z', c) },
+  spiky:{ front:c => facePath('M25 48L20 31 29 32 27 17 39 22 45 9 53 20 65 10 67 23 79 19 74 32 81 35 75 48C73 41 70 37 67 34C56 38 44 38 33 34C30 37 27 41 25 48z', c) },
+  curly:{ front:c => faceDots([[28, 40, 8], [31, 29, 9], [41, 21, 9.5], [53, 19, 9.5], [64, 24, 9], [71, 33, 8.5], [73, 43, 7], [27, 48, 5.5], [48, 28, 8], [59, 29, 7]], c) },
+  afro:{ back:c => faceDots([[50, 34, 31], [26, 45, 14], [74, 45, 14], [24, 34, 12], [76, 34, 12], [35, 14, 12], [65, 14, 12], [50, 10, 12]], c), front:c => facePath('M27 48C26 34 34 27 50 27S74 34 73 48C71 40 65 35 50 35S29 40 27 48z', c) },
+  long:{ back:c => facePath('M22 46C20 20 36 13 50 13S80 20 78 46C78 64 84 78 80 92H20C16 78 22 64 22 46z', c), front:c => facePath('M26 52C22 24 38 17 50 17S78 24 74 52C72 40 64 33 52 27C46 34 30 38 26 52z', c) },
+  bob:{ back:c => facePath('M21 44C19 20 36 13 50 13S81 20 79 44V66C79 74 70 74 66 72H34C30 74 21 74 21 66z', c), front:c => facePath('M26 48C22 24 38 17 50 17S78 24 74 48C73 44 72 41 71 39H29C28 41 27 44 26 48z', c) },
+  pony:{ back:c => facePath('M68 22C86 14 98 28 92 46C89 58 92 66 86 74C80 64 84 54 80 46C78 38 74 32 66 32z', c), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C72 38 62 30 50 30S28 38 26 48z', c) },
+  bun:{ back:c => faceDots([[50, 11, 11]], c), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C71 37 62 32 50 29C38 32 29 37 26 48z', c) },
+  buns:{ back:c => faceTwice(faceDots([[25, 19, 11]], c)), front:c => facePath('M26 48C22 24 36 17 50 17S78 24 74 48C71 37 62 34 50 25C38 34 29 37 26 48z', c) },
+  braids:{ back:c => faceTwice(faceDots([[22, 58, 6.5], [20, 68, 6.5], [19, 78, 6], [19, 87, 5]], c)), front:c => facePath('M25 54C20 24 36 16 50 16S80 24 75 54C73 40 64 34 50 25C36 34 27 40 25 54z', c) },
+  ring:{ front:c => faceTwice(faceDots([[25, 45, 5.5], [25, 52, 5], [28, 38, 4.5]], c)) },
+  mohawk:{ front:c => facePath('M42 33C39 18 40 6 50 2C60 6 61 18 58 33C53 30 47 30 42 33z', c) },
+  scarfed:{ cloth:true, back:c => facePath('M20 48C18 20 36 12 50 12S82 20 80 48C80 66 88 78 86 96H14C12 78 20 66 20 48z', c), front:c => facePath('M22 50C20 22 36 14 50 14S80 22 78 50C78 72 66 86 50 86S22 72 22 50zM50 27C36 27 30 36 30 51C30 66 38 76 50 76S70 66 70 51C70 36 64 27 50 27z', c, ' fill-rule="evenodd"') + faceLine('M32 82C44 92 60 92 72 80', 'rgba(0,0,0,.2)', 2.5) + faceDots([[50, 20, 1.8], [38, 23, 1.8], [62, 23, 1.8], [28, 34, 1.8], [72, 34, 1.8], [25, 48, 1.8], [75, 48, 1.8], [27, 62, 1.8], [73, 62, 1.8], [35, 75, 1.8], [65, 75, 1.8], [50, 81, 1.8]], 'rgba(255,255,255,.85)') }
+};
+const FACE_EYES = {
+  dot:faceTwice(faceDots([[40.5, 50, 3]], FACE_INK) + faceLine('M36 42.500Q40 40.500 44 42', FACE_INK, 2)),
+  happy:faceTwice(faceLine('M36 51.500Q40.500 46 45 51.500', FACE_INK, 2.6)),
+  lash:faceTwice('<ellipse cx="40.500" cy="50" rx="4.600" ry="4.800" fill="#fff"/>' + faceDots([[41, 50.4, 2.9]], FACE_INK) + faceLine('M35.500 48.500Q40 43.500 45 47.500M35.500 48.500L33 46M37.500 46L36 43', FACE_INK, 1.9))
+};
+const FACE_MOUTH = {
+  smile:faceLine('M42 64Q50 71 58 64', FACE_INK, 2.6), flat:faceLine('M43.500 66H56.500', FACE_INK, 2.6),
+  open:facePath('M41 62.500H59C59 71 55 74 50 74S41 71 41 62.500z', '#7A1F2B') + facePath('M45 71.500Q50 67.500 55 71.500Q53 74 50 74T45 71.500z', '#F2857F'),
+  teeth:facePath('M41 62.500H59C59 69.500 55 72 50 72S41 69.500 41 62.500z', '#fff', ' stroke="' + FACE_INK + '" stroke-width="1.800" stroke-linejoin="round"'),
+  tongue:faceLine('M42 64H58', FACE_INK, 2.6) + facePath('M48 65H57V69.500a4.500 4.500 0 0 1-9 0z', '#EE6C78'),
+  lips:facePath('M41 66C44 62 48 61.500 50 63.500C52 61.500 56 62 59 66C55 71.500 45 71.500 41 66z', '#D12B45')
+};
+// Teile über dem Gesicht
+const FACE_EXTRA = {
+  specs:() => faceTwice('<circle cx="40" cy="50" r="7.800" fill="rgba(255,255,255,.35)" stroke="' + FACE_INK + '" stroke-width="2.200"/>' + faceLine('M32 49L27.500 47', FACE_INK, 2)) + faceLine('M47.800 49Q50 47 52.200 49', FACE_INK, 2.2),
+  square:() => faceTwice('<rect x="31.500" y="43.500" width="16" height="12.500" rx="2.500" fill="rgba(255,255,255,.35)" stroke="#B3261E" stroke-width="2.600"/>' + faceLine('M31.500 48L27.500 46.500', '#B3261E', 2)) + faceLine('M47.500 48H52.500', '#B3261E', 2.4),
+  shades:() => faceTwice(facePath('M30.500 44H48.500C48.500 53 45.500 57 40 57S30.500 53 30.500 44z', '#1D1826') + faceLine('M34 47L38 47', 'rgba(255,255,255,.55)', 1.8)) + faceLine('M27 45H73', '#1D1826', 2.4),
+  monocle:() => '<circle cx="59.500" cy="50" r="8" fill="rgba(255,255,255,.4)" stroke="#C79A1E" stroke-width="2.400"/>' + faceLine('M66 55C70 64 69 74 66 82', '#C79A1E', 1.5),
+  patch:() => faceLine('M28 40L73 54', '#1D1826', 2.2) + facePath('M52 44H68C69 53 65 58 60 58S51 53 52 44z', '#1D1826'),
+  freck:() => faceTwice(faceDots([[34, 58.5, 1.2], [38, 60, 1.2], [36, 62.5, 1.2]], '#B5622F')),
+  ears:() => faceTwice('<circle cx="26" cy="63" r="3.400" fill="#FFCB2E" stroke="#B98200" stroke-width="1.200"/>'),
+  cap:() => facePath('M25 37C24 18 38 12 50 12S76 18 75 37z', '#2F6FD0') + facePath('M24 35C40 30 66 30 92 38C90 43 82 43 74 41C56 37 40 38 25 41z', '#1F4E9C') + faceDots([[50, 12, 2.6]], '#1F4E9C'),
+  beanie:() => facePath('M25 36C24 16 38 10 50 10S76 16 75 36z', '#E5533D') + '<rect x="22.500" y="31" width="55" height="10" rx="5" fill="#fff"/>' + faceDots([[50, 8, 6.5]], '#fff'),
+  cowboy:() => facePath('M31 33C31 12 38 8 50 12C62 8 69 12 69 33z', '#9A6234') + facePath('M8 28C22 38 78 38 92 28C90 42 70 42 50 42S10 42 8 28z', '#7B4A24') + facePath('M31 29C42 33 58 33 69 29V33C58 37 42 37 31 33z', '#3E2412'),
+  straw:() => facePath('M30 32C30 14 38 11 50 11S70 14 70 32z', '#F0CF7A') + '<ellipse cx="50" cy="34" rx="42" ry="7" fill="#E3B957"/>' + facePath('M30 26C42 30 58 30 70 26V33C58 37 42 37 30 33z', '#D8433B'),
+  chef:() => faceDots([[33, 17, 11], [50, 12, 13], [67, 17, 11]], '#fff') + facePath('M31 20H69V37C58 34 42 34 31 37z', '#fff') + faceLine('M31.500 31C42 28.500 58 28.500 68.500 31', '#C9CEDB', 1.6),
+  crown:() => facePath('M29 34L25 12 38 22 50 8 62 22 75 12 71 34C58 30 42 30 29 34z', '#FFCB2E', ' stroke="#C48A00" stroke-width="1.600" stroke-linejoin="round"') + faceDots([[50, 24, 3], [37, 26, 2.2], [63, 26, 2.2]], '#D8433B'),
+  bandana:() => facePath('M25 40C22 20 36 14 50 14S78 20 75 40C60 33 40 33 25 40z', '#D8433B') + facePath('M73 33L88 28 84 37 91 43 74 40z', '#A82E28') + faceDots([[38, 24, 2.2], [50, 20, 2.2], [62, 24, 2.2], [44, 30, 2.2], [57, 30, 2.2]], '#fff'),
+  flower:() => '<g transform="translate(70 27)">' + faceDots([[0, -6.5, 4.8], [6.2, -2, 4.8], [3.8, 5.3, 4.8], [-3.800, 5.3, 4.8], [-6.200, -2, 4.8]], '#fff') + faceDots([[0, 0, 4]], '#FFB020') + '</g>',
+  bow:() => '<g transform="translate(50 15)">' + facePath('M0 0L-17-9V9zM0 0L17-9V9z', '#D8433B', ' stroke="#D8433B" stroke-width="3" stroke-linejoin="round"') + faceDots([[0, 0, 4.5]], '#A82E28') + '</g>',
+  phones:() => faceLine('M23 50C18 2 82 2 77 50', '#1D1826', 4.5) + faceTwice('<rect x="17" y="43" width="10" height="18" rx="5" fill="#E5533D"/>')
+};
+const FACE_HATS = ['cap', 'beanie', 'cowboy', 'straw', 'chef', 'crown', 'bandana'];
+const FACE_BEARD = {
+  stache:c => facePath('M50 58.500C46 56 38 57 34 63.500C40 66 46 65 50 62C54 65 60 66 66 63.500C62 57 54 56 50 58.500z', c),
+  goat:c => facePath('M43 70.500C47 73 53 73 57 70.500C58 78 55 84 50 84S42 78 43 70.500z', c),
+  full:(c, w) => facePath((w ? 'M23.500 50C22 74 34 88 50 88S78 74 76.500 50' : 'M26.500 50C25 74 36 88 50 88S75 74 73.500 50') + 'C72 58 66 60 60 59C56 57 53 57.500 50 59C47 57.500 44 57 40 59C34 60 28 58 ' + (w ? '23.500' : '26.500') + ' 50z', c)
+};
+const FACE_WEAR = {
+  tie:() => facePath('M46 86H54L52.500 91 56 110H44L47.500 91z', '#B3261E'),
+  bowtie:() => facePath('M50 90L38 84V97zM50 90L62 84V97z', '#FFB020', ' stroke="#FFB020" stroke-width="2.500" stroke-linejoin="round"') + faceDots([[50, 90.5, 3.4]], '#C47A00'),
+  scarf:() => '<rect x="31" y="79" width="38" height="12" rx="6" fill="#FF8A3D"/>' + facePath('M57 86H68V108H57z', '#FF8A3D') + faceLine('M41 80V90M51 80V90M57 97H68', '#fff', 2.6)
+};
+function faceSvg(i){
+  const f = FACE_LIST[i], st = FACE_STYLE[f.hair], hat = f.ex.some(x => FACE_HATS.includes(x)), part = (set, ...a) => f.ex.map(x => (set[x] ? set[x](...a) : '')).join('');
+  const rx = f.wide ? 27 : 24, shade = 'rgba(60,20,10,.13)', nose = f.wide ? '<ellipse cx="50" cy="56.500" rx="5" ry="4" fill="' + shade + '"/>' : faceLine('M50 52Q53.500 57 49.500 58', 'rgba(60,20,10,.4)', 2);
+  // Unter einem Hut wäre hohes Haar im Weg, deshalb bleibt dort nur, was seitlich herausschaut
+  const front = st.front && !(hat && ['spiky', 'mohawk', 'curly'].includes(f.hair)) ? st.front(f.col) : '', back = st.back && !(hat && ['bun', 'buns'].includes(f.hair)) ? st.back(f.col) : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 100 110"><rect y="-6" width="100" height="110" fill="#BFDDF2"/>' + back +
+    facePath('M10 110C10 92 26 86 40 84H60C74 86 90 92 90 110z', f.top) + facePath('M40 70H60V85C56 91 44 91 40 85z', f.skin) + facePath('M40 74C46 80 54 80 60 74V79C54 84 46 84 40 79z', shade) + part(FACE_WEAR) +
+    (st.cloth ? '' : faceTwice('<circle cx="' + (50 - rx) + '" cy="52" r="5" fill="' + f.skin + '"/>')) + '<ellipse cx="50" cy="50" rx="' + rx + '" ry="29" fill="' + f.skin + '"/>' +
+    faceTwice('<circle cx="34" cy="60" r="4.500" fill="#F0554A" opacity=".2"/>') + part({ full:FACE_BEARD.full, goat:FACE_BEARD.goat }, f.col, f.wide) + FACE_EYES[f.eyes] + nose + FACE_MOUTH[f.mouth] + part({ stache:FACE_BEARD.stache }, f.col) + front + part(FACE_EXTRA) + '</svg>';
+}
 const PARTY = {
   imposter:{ key:'impMatch', store:'imp', min:3, defaults:{ count:1, hint:true, laps:2, rounds:5 }, cats:IMP_CATS, short:'Einer kennt das geheime Wort nicht. Ab 3 Spielern.', next:'Nächste Runde',
     text:'Alle bekommen dasselbe geheime Wort aufs Handy, nur der Imposter nicht. Reihum gibt jeder laut einen Hinweis, dann stimmt ihr ab. Du brauchst kein Spotify.',
@@ -11096,7 +11448,14 @@ const PARTY = {
     how:'Einer erklärt dem eigenen Team Begriffe, ohne die fünf verbotenen Wörter auf der Karte zu sagen. Die Gegner sehen die Karte mit und drücken den Buzzer, wenn doch eins fällt. Jeder erratene Begriff bringt einen Punkt.',
     rules:[['Runden', 'rounds', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]], ['Zeit pro Zug', 'time', [[45, '45 s'], [60, '60 s'], [90, '90 s']]], ['Überspringen', 'cost', [[false, 'Kostenlos'], [true, 'Kostet 1 Punkt']]], ['Töne am Haupthandy', 'sound', [[true, 'An'], [false, 'Aus']]]],
     start:tabuStart, stop:() => { clearTimeout(tabuTimer); tabuTimer = null; boardTuneStop(); }, state:tabuState, html:tabuHtml, sync:tabuSync, action:tabuAction, force:tabuForce, after:tabuAfter, click:tabuClick, host:tabuHost,
-    main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', get:'Team überspringen', play:'Zeit beenden' })[I.phase] || 'Weiter', extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null }
+    main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', get:'Team überspringen', play:'Zeit beenden' })[I.phase] || 'Weiter', extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null },
+  face:{ key:'faceMatch', store:'face', min:2, defaults:{ mode:'team', rounds:3, size:24 }, cats:[], leastCats:0, short:'Fragen stellen, Figuren wegklappen, die geheime Figur finden. Ab 2 Spielern, auch in Teams.', next:'Nächste Runde',
+    text:'Jedes Team hat eine geheime Figur. Stellt den anderen laut Ja-oder-Nein-Fragen und klappt am Handy alle Figuren weg, die nicht passen. Du brauchst kein Spotify.',
+    foot:'Wer die gesuchte Figur zuerst findet, bekommt 1 Punkt, und die Runde ist vorbei. Ein falscher Tipp kostet den Zug. Bei zwei Teams sucht ihr gegenseitig eure Figuren, bei mehr Teams sucht jedes die Figur vom nächsten. In Teams dürfen alle Figuren wegklappen, aber nur der Teamleiter antwortet und tippt.',
+    how:'Jedes Team hat eine geheime Figur. Reihum stellt ihr laut Fragen wie „Trägt die Figur eine Brille?“ und klappt weg, was nicht passt. Wer die gesuchte Figur zuerst nennt, gewinnt die Runde.',
+    rules:[['Wer spielt', 'mode', [['team', 'In Teams'], ['solo', 'Jeder für sich']]], ['Figuren', 'size', FACE_SIZES.map(n => [n, String(n)])], ['Runden', 'rounds', [[1, '1'], [3, '3'], [5, '5']]]],
+    start:faceStart, state:faceState, html:faceHtml, sync:faceSync, action:faceAction, force:faceForce, keep:faceKeep, after:teamSheetEnd, click:faceClick, host:faceHost,
+    main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', flip:'Weiter ohne zu warten' })[I.phase] || (I.solo ? 'Zug überspringen' : 'Team überspringen'), extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -15400,7 +15759,9 @@ const GAMES = [
   { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[118, 78, -14, '#2A2560', '<circle cx="12" cy="-26" r="13" fill="#FFF3D6"/><path d="M-36 20q9-8 18 0t18 0 18 0 18 0v34h-72z" fill="#3E7CC4"/>'], [272, 78, 14, '#1F6B5E', '<path d="M-30 40V10l30-28 30 28v30z" fill="#FFC94D"/><path d="M-9 40V18H9v22z" fill="#5A3826"/>'], [195, 70, 0, '#FFF3D6', '<path d="M-32 4C-18-16 18-16 32 4 18 24-18 24-32 4z" fill="#fff"/><circle cy="4" r="14" fill="#D9569F"/><circle cy="4" r="6.500" fill="#430C3B"/>']].map(([x, y, r, c, in_]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-42" y="-60" width="84" height="122" rx="12" fill="#fff"/><rect x="-36" y="-54" width="72" height="110" rx="8" fill="' + c + '"/>' + in_ + '</g>').join('') + '</svg>' },
   { name:'Verbotene Wörter', desc:'Erklären in Teams, ab 4 Spielern', cls:'gtabu', open:() => openParty('tabu'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><path d="M92 14h206a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H176l-34 26v-26H92a22 22 0 0 1-22-22V36a22 22 0 0 1 22-22z" fill="#fff"/><g fill="#5C0A14"><rect x="98" y="38" width="96" height="14" rx="7"/><rect x="98" y="70" width="60" height="14" rx="7"/></g><g transform="translate(262 62)" fill="none" stroke="#D91F36" stroke-width="10"><circle r="29"/><path d="M-20-20 20 20" stroke-linecap="round"/></g></svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><path d="M92 14h206a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H176l-34 26v-26H92a22 22 0 0 1-22-22V36a22 22 0 0 1 22-22z" fill="#fff"/><g fill="#5C0A14"><rect x="98" y="38" width="96" height="14" rx="7"/><rect x="98" y="70" width="60" height="14" rx="7"/></g><g transform="translate(262 62)" fill="none" stroke="#D91F36" stroke-width="10"><circle r="29"/><path d="M-20-20 20 20" stroke-linecap="round"/></g></svg>' },
+  { name:'Wer bin ich?', desc:'Figuren raten, auch im Team', cls:'gface', open:() => openParty('face'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['Cleo', 77], ['Fiete', 195], ['Lotte', 313]].map(([n, x]) => '<rect x="' + (x - 51) + '" y="12" width="102" height="112" rx="16" fill="#fff"/><svg x="' + (x - 45) + '" y="18" width="90" height="100"' + faceSvg(FACE_LIST.findIndex(f => f.n === n)).slice(4)).join('') + '</svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
