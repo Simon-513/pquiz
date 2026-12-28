@@ -162,6 +162,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gspion .gfoot{background:rgba(5,30,47,.84)}
 .gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
 .gcard.gkino .gfoot{background:rgba(48,6,42,.84)}
+.gcard.gcode{background:linear-gradient(160deg,#A07847,#5E411F 55%,#2A1B0B)}
+.gcard.gcode .gfoot{background:rgba(32,20,7,.86)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
 .gcard.gface{background:linear-gradient(160deg,#4FA3DB,#1F689F 55%,#0C3557)}
 .gcard.gface .gfoot{background:rgba(6,34,58,.84)}
@@ -635,6 +637,54 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .iplay:has(.rank) .kgrid figure{width:10.5rem}
 #tvBody .kgrid.many figure{width:9.5rem}
 #tvBody .ksub{font-size:1.4rem}
+/* Decknamen */
+.cwrap{display:flex;flex-direction:column;--c0:#C1272D;--c1:#1F5FBF;--cn:#CDBA92;--cx:#17171A}
+.cscore{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.cscore>div{display:flex;align-items:center;gap:.6rem;min-width:0;padding:.5rem .75rem;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 2px transparent}
+.cscore .c0{--c:var(--c0)}.cscore .c1{--c:var(--c1)}
+.cscore b{font-family:var(--head);font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums}
+.cscore span{min-width:0;font-weight:600;font-size:.9375rem;line-height:1.2;overflow-wrap:anywhere}
+.cscore small{display:block;font-weight:400;font-size:.8125rem;color:var(--muted)}
+.cscore .hot{background:var(--c);color:#fff}
+.cscore .hot small{color:#fff}
+.cclue{display:flex;align-items:center;flex-wrap:wrap;gap:0 .8rem;margin-bottom:.5rem;padding:.6rem .9rem .7rem;border-radius:16px;background:var(--surface);container-type:inline-size}
+.cclue small{flex:1 0 100%;color:var(--muted);font-size:.875rem}
+.cclue b{flex:1;min-width:0;font-family:var(--head);font-size:min(1.75rem,calc((100cqw - 5rem)/(var(--n)*.62)));line-height:1.15;letter-spacing:-.015em;white-space:nowrap}
+.cclue strong{display:grid;place-items:center;min-width:2.6rem;height:2.6rem;border-radius:99px;color:#fff;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.cclue.c0 strong{background:var(--c0)}.cclue.c1 strong{background:var(--c1)}
+.cboard{margin:.7rem -.5rem 0}
+.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;container-type:inline-size}
+.cw{position:relative;display:grid;place-items:center;min-width:0;min-height:3.4rem;padding:0 1px;border:0;border-radius:10px;background:var(--surface);color:var(--text);text-align:center;transition:transform .15s var(--ease)}
+.cw span{font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-size:calc(29.5cqw/var(--n))}
+button.cw:active{transform:scale(.95)}
+.cw i{position:absolute;left:.3rem;bottom:.2rem;font-style:normal;font-size:.625rem;line-height:1}
+.cw em{position:absolute;right:.15rem;top:.15rem;display:flex;gap:1px;font-style:normal}
+.cw u{display:grid;place-items:center;width:1.05rem;height:1.05rem;border-radius:50%;background:var(--accent-fill);color:#fff;font-size:.625rem;font-weight:700;text-decoration:none}
+.cw.c0{background:var(--c0);color:#fff}.cw.c1{background:var(--c1);color:#fff}.cw.cn{background:var(--cn);color:#2B2212}.cw.cx{background:var(--cx);color:#fff;box-shadow:inset 0 0 0 1px #77777D}
+.solve:not(.end) .open{opacity:.32}
+.end .cw:not(.open){opacity:.65}
+.cw.last{outline:3px solid var(--text);outline-offset:-1px;animation:bhop .45s var(--ease) both}
+.solve:not(.end) .cw.last{animation:none}
+.cw.mine{box-shadow:inset 0 0 0 3px var(--accent-fill)}
+.cnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(2.9rem,1fr));gap:.4rem;margin-top:.6rem}
+.cnums button{min-height:46px;padding:0;border:0;border-radius:12px;background:var(--surface);font-weight:600;font-size:1.125rem;font-variant-numeric:tabular-nums}
+.cnums button.on{background:var(--accent-fill);color:var(--on-accent)}
+.clog .drow{gap:.75rem}
+.clog .drow .dn{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.clog .drow .dn b{font-variant-numeric:tabular-nums}
+.cg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.2rem}
+.cg i{display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;color:#fff;font-style:normal;font-size:.75rem;font-weight:700}
+.cg .c0{background:var(--c0)}.cg .c1{background:var(--c1)}.cg .cn{background:var(--cn);color:#2B2212}.cg .cx{background:var(--cx);box-shadow:inset 0 0 0 1px #77777D}
+@media (prefers-reduced-motion:reduce){.cw.last{animation:none}}
+@media(min-width:820px){main:has(.cwrap){max-width:70rem}.cwrap{display:grid;grid-template-columns:1.7fr 1fr;grid-template-rows:auto 1fr;gap:0 1.6rem}.cboard{grid-row:1/span 2;grid-column:1;margin:0}.cgrid{gap:.5rem}.cw{min-height:0;aspect-ratio:1.5;border-radius:14px}.ctop,.cbot{grid-column:2}}
+#tvBody>.iplay:has(.cwrap){max-width:none}
+#tvBody .cwrap{gap:0 2.2rem;grid-template-columns:2.1fr 1fr}
+#tvBody .cw u{width:1.7rem;height:1.7rem;font-size:1rem}
+#tvBody .cw i{font-size:1rem;left:.5rem;bottom:.4rem}
+#tvBody .cclue b{font-size:min(2.6rem,calc((100cqw - 7rem)/(var(--n)*.62)))}
+#tvBody .cclue strong{min-width:3.6rem;height:3.6rem;font-size:2.2rem}
+#tvBody .cscore b{font-size:2.6rem}
+#tvBody .clog .drow:nth-of-type(n+6){display:none}
 /* Verbotene Wörter */
 .gcard.gtabu{background:linear-gradient(160deg,#F0503C,#B01E24 55%,#5C0A14)}
 .gcard.gtabu .gfoot{background:rgba(62,5,12,.82)}
@@ -4630,7 +4680,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?', spion:'Der Spion' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', agent:'Secret Agents', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?', spion:'Der Spion', code:'Decknamen' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4955,7 +5005,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 }, spion:{ rounds:2, time:4 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, agent:{ len:3 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 }, spion:{ rounds:2, time:4 }, code:{ rounds:1 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -5038,7 +5088,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('spion') ? ' Der Spion geht ab ' + SPION_MIN + ' Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('agent') ? ' Secret Agents geht ab ' + AGENT_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('spion') ? ' Der Spion geht ab ' + SPION_MIN + ' Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('agent') ? ' Secret Agents geht ab ' + AGENT_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '') + (p.list.includes('code') ? ' Decknamen geht ab ' + CODE_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -5192,7 +5242,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
+const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : s.game === 'code' && !s.round ? 'Teams bilden' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -7310,14 +7360,16 @@ function boardClick(act, v, st, b){
   else send({ t:act, step:st.step });
   return true;
 }
-/* ---------- Teams bilden (Quizboard und Markenquiz) ----------
+/* ---------- Teams bilden (Quizboard, Markenquiz und Decknamen) ----------
    Jeder gründet am eigenen Handy ein Team oder tritt einem bei. Das Haupthandy kann alles ändern. */
 const TEAM_MAX = 6, TEAM_LEN = 18, TEAM_COLOR_NAMES = ['Rot', 'Blau', 'Grün', 'Lila', 'Orange', 'Türkis'];
+// Decknamen spielen immer genau zwei Teams, und dort zählt statt des Teamleiters, wer die Hinweise gibt
+const teamMax = g => (g === 'code' ? 2 : TEAM_MAX), teamRole = g => (g === 'code' ? 'Hinweisgeber' : 'Teamleiter');
 const teamById = id => I.teams.findIndex(t => t.id === id);
 const teamNone = () => { const on = onlineKeys(); return Object.keys(I.pl).filter(k => on.has(k) && I.pl[k].team == null); };
 const teamClean = (n, own) => { n = String(n || '').replace(/\s+/g, ' ').trim().slice(0, TEAM_LEN); const has = x => I.teams.some(t => t !== own && nameKey(t.n) === nameKey(x)); if (!n || !has(n)) return n; let i = 2; while (has(n + ' ' + i)) i++; return n + ' ' + i; };
 function teamAdd(name, by, color){
-  if (I.teams.length >= TEAM_MAX) return -1;
+  if (I.teams.length >= teamMax(I.game)) return -1;
   const free = TEAM_COLOR_NAMES.map((_, i) => i).filter(i => !I.teams.some(t => t.c === i)), c = free.includes(color) ? color : free[0];
   I.teams.push({ id:randStr(5), n:teamClean(name) || teamClean('Team ' + TEAM_COLOR_NAMES[c]), c, s:0, by:by || null });
   return I.teams.length - 1;
@@ -7381,14 +7433,14 @@ function teamAction(k, a){
 }
 function teamsHtml(st, me, teams){
   const my = me && st.pl[me] ? st.pl[me].team : null, boss = !tv.code && !!I, on = Object.entries(st.pl).filter(([, p]) => p.on), none = Object.entries(st.pl).filter(([, p]) => p.on && p.team == null);
-  const lead = k => (teams.some(t => t.cap === k) ? '<small>Teamleiter</small>' : '');
+  const role = teamRole(st.game), lead = k => (teams.some(t => t.cap === k) ? '<small>' + role + '</small>' : '');
   const who = ([k, p]) => boss ? '<button type="button" class="tchip" data-act="who" data-v="' + esc(k) + '" aria-label="' + esc(p.name) + ' zuordnen">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</button>' : '<span class="tchip">' + esc(p.name) + (p.ready ? ' ✓' : '') + lead(k) + '</span>';
-  return headHtml('Teams bilden', me ? (my == null ? 'Gründe ein Team oder tritt einem bei.' : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : 'Gründet Teams am eigenen Handy.') +
+  return headHtml('Teams bilden', me ? (my == null ? (st.game === 'code' ? 'Tritt einem Team bei.' : 'Gründe ein Team oder tritt einem bei.') : 'Du bist in „' + teams[my].n + '“.') : boss ? 'Jeder wählt am eigenen Handy. Zum Zuordnen auf einen Namen tippen.' : st.game === 'code' ? 'Wählt euer Team am eigenen Handy.' : 'Gründet Teams am eigenen Handy.') +
     teams.map((t, i) => { const m = Object.entries(st.pl).filter(([, p]) => p.team === i), mine = my === i;
       return '<section class="bteam"><div class="thead">' + teamPin(t) + '<b>' + esc(t.n) + '</b>' + (mine || boss ? '<button type="button" class="tbtn" data-act="tedit" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' bearbeiten">' + (boss ? 'Bearbeiten' : 'Umbenennen') + '</button>' : '') + (me && !mine ? '<button type="button" class="tbtn join" data-act="team" data-v="' + esc(t.id) + '" aria-label="' + esc(t.n) + ' beitreten">Beitreten</button>' : '') + '</div>' +
-        '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + ((mine || boss) && m.length > 1 ? '<button type="button" class="tchip" data-act="tcap" data-v="' + esc(t.id) + '" aria-label="Teamleiter von ' + esc(t.n) + ' wählen">Teamleiter ändern</button>' : '') + '</div></section>'; }).join('') +
+        '<div class="tchips">' + (m.map(who).join('') || '<span>noch leer</span>') + ((mine || boss) && m.length > 1 ? '<button type="button" class="tchip" data-act="tcap" data-v="' + esc(t.id) + '" aria-label="' + role + ' von ' + esc(t.n) + ' wählen">' + role + ' ändern</button>' : '') + '</div></section>'; }).join('') +
     (none.length ? '<div class="box tnone"><b>Noch ohne Team</b><div class="tchips">' + none.map(who).join('') + '</div></div>' : '') +
-    (tv.code ? '' : '<div class="actions">' + (teams.length < TEAM_MAX ? '<button type="button" class="btn secondary" data-act="tnew">' + (me ? 'Eigenes Team gründen' : 'Team hinzufügen') + '</button>' : '') +
+    (tv.code ? '' : '<div class="actions">' + (teams.length < teamMax(st.game) ? '<button type="button" class="btn secondary" data-act="tnew">' + (me ? 'Eigenes Team gründen' : 'Team hinzufügen') + '</button>' : '') +
       (me && my != null && !st.pl[me].ready ? '<button type="button" class="btn primary" data-act="ready">Passt so</button>' : '') + '</div>') +
     '<p class="status">' + (me && st.pl[me] && st.pl[me].ready ? 'Warte auf die anderen. ' : '') + on.filter(([, p]) => p.ready).length + ' von ' + on.length + ' sind bereit</p>';
 }
@@ -7411,8 +7463,8 @@ function teamClick(act, v, st, me){
     s.name(t.n, '', 'Name speichern', w => { if (!w) return; if (!boss) send({ t:'name', i:v, w, step:st.step }); else if (live() && teamById(v) >= 0) { const x = I.teams[teamById(v)]; x.n = teamClean(w, x); partyPush(); } });
     if (boss) s.btn('Team auflösen', 'secondary', () => { s.close(); if (live() && teamById(v) >= 0) { teamDrop(teamById(v)); partyPush(); } });
   });
-  else if (act === 'tcap' && t) teamSheet('Teamleiter von ' + t.n, s => {
-    $('#peekBody').append(txt('p', 'muted', 'Nur dieses Handy gibt die Antwort für das Team ab.'));
+  else if (act === 'tcap' && t) teamSheet(teamRole(st.game) + ' von ' + t.n, s => {
+    $('#peekBody').append(txt('p', 'muted', st.game === 'code' ? 'Nur diese Person sieht die Lösung und gibt die Hinweise.' : 'Nur dieses Handy gibt die Antwort für das Team ab.'));
     Object.entries(st.pl).filter(([, p]) => teams[p.team] === t).forEach(([k, p]) => s.btn(p.name + (t.cap === k ? ' ✓' : ''), t.cap === k ? 'primary' : 'secondary', () => {
       s.close(); if (!boss) send({ t:'cap', i:v, w:k, step:st.step }); else if (live() && teamLead(teamById(v), k)) partyPush();
     }));
@@ -11299,6 +11351,295 @@ function tabuClick(act, v, st, b){
   send(act === 'tabu' ? { t:'tabu', no:st.no, i:st.n } : { t:act, step:st.step });
   return true;
 }
+/* ---------- Decknamen ----------
+   Zwei Teams, 25 Wörter. Pro Team kennt nur eine Person die Lösung und gibt Hinweise aus einem Wort und einer Zahl, die anderen decken auf.
+   Aufdecken kann pro Team nur ein Handy, die anderen tippen Vorschläge an, die alle sehen. Die Wortliste ist selbst zusammengestellt. */
+const CODE_WORDS = {
+'Alltag und Zuhause':'Besen Bürste Decke Dose Eimer Faden Gabel Hocker Kamm Kerze Kissen Klammer Knopf Koffer Korb Lappen Leiter Löffel Matratze Nadel Ofen Pfanne Pinsel Regal Ring Rolle Sack Schere Schirm Schloss Schrank Schublade Schüssel Seife Sieb Spiegel Spüle Stempel Stuhl Teller Teppich Topf Treppe Tür Uhr Vase Vorhang Waage Wanne Wecker Zange Zaun Brille Mantel Stiefel Gürtel Kragen Tasche Mütze Schleife Kette Zelt Karton Ordner Kreide Heft Marke Locher Falle Haken Riegel Klingel Kamin Sofa Kiste Kanne Watte Wolle Reifen Griff',
+'Natur und Tiere':'Adler Ameise Bär Biene Dachs Eule Fuchs Grille Hahn Hai Hummel Igel Käfer Kater Krebs Kröte Laus Maulwurf Möwe Motte Otter Pfau Pferd Qualle Rabe Raupe Schlange Schnecke Schwan Spinne Storch Wal Wespe Wurm Zebra Ast Blatt Blitz Blüte Busch Donner Eis Erde Feder Fell Flosse Höhle Horn Kaktus Kiefer Kralle Laub Mond Moos Nebel Nest Pilz Quelle Regen Rinde Sand Schatten Schnee Sonne Stamm Stern Strom Sturm Sumpf Tau Teich Wald Welle Wiese Wind Wolke Wurzel Wüste Zweig Vulkan',
+'Orte und Reisen':'Bahnhof Bank Berg Brücke Burg Café Dorf Fabrik Fähre Flughafen Gleis Hafen Hotel Insel Kanal Kino Kirche Küste Labor Markt Mühle Museum Palast Park Pass Pyramide Rathaus Schule Stadion Strand Tempel Theater Tor Tunnel Turm Zirkus Zoo Ägypten Alpen Afrika Athen Berlin China Hamburg Indien Island London Mexiko Paris Rom Spanien Venedig Wien Karte Kompass Anker Boot Bus Flügel Gepäck Kutsche Rad Rakete Sattel Schiff Segel Taxi Visum Wagen Zug Grenze Ampel Kreuzung Kurve Keller Küche Praxis Friedhof Garten Sauna',
+'Menschen und Körper':'Arzt Bauer Boxer Braut Bruder Clown Detektiv Dieb Fahrer Fischer Friseur Gärtner Gast Kellner Kind König Lehrer Maler Matrose Mönch Nachbar Oma Pfarrer Pilot Pirat Prinz Richter Ritter Sänger Schneider Soldat Taucher Trainer Verkäufer Wächter Zeuge Zwilling Arm Auge Backe Bart Bauch Bein Blut Daumen Faust Ferse Finger Haar Hals Haut Herz Knie Knochen Kopf Leber Lippe Locke Lunge Muskel Nagel Narbe Nase Nerv Niere Ohr Rücken Schulter Sohle Stimme Stirn Träne Wimper Zahn Zehe Zopf Zunge',
+'Essen und Trinken':'Ananas Apfel Banane Bier Birne Bohne Brezel Brot Butter Curry Ei Erbse Essig Feige Filet Gurke Honig Ingwer Kaffee Kakao Karotte Käse Keks Kirsche Kloß Knoblauch Kuchen Kürbis Mais Mandel Marmelade Mehl Milch Minze Müsli Nudel Nuss Öl Olive Orange Paprika Pfeffer Pflaume Pizza Pommes Quark Reis Rosine Rübe Saft Sahne Salat Salz Schinken Schorle Senf Soße Spargel Spieß Suppe Tee Toast Tomate Torte Traube Waffel Wasser Wein Wurst Zimt Zitrone Zucker Zwiebel Korken Strohhalm Theke Rezept Hunger Kruste Teig',
+'Technik und Spiel':'Akku Antenne Batterie Bohrer Bremse Computer Drucker Film Filter Funk Hammer Hebel Kabel Kamera Kran Laser Lupe Magnet Maus Motor Netz Pumpe Radio Rohr Roboter Schalter Schraube Sender Signal Tastatur Taste Virus Welt Ball Bauklotz Bogen Brett Dame Domino Figur Flöte Geige Gitarre Joker Kegel Kreisel Läufer Mannschaft Orgel Pauke Pfeife Pfeil Pokal Puppe Puzzle Rennen Rutsche Satz Schaukel Schläger Spritze Staffel Tanz Trommel Trumpf Turnier Würfel Ziel Pedal Takt Note Scheibe Platte Tafel Sprung Titel Punkt Rahmen',
+'Märchen und Krimi':'Agent Akte Alarm Alibi Beute Beweis Bombe Drache Einhorn Elfe Engel Fluch Geheimnis Geist Gericht Gift Gold Grab Hexe Himmel Hölle Juwel Kessel Kerker Kobold Krone Kugel Lampe Maske Kutte Messer Monster Mord Mumie Nixe Orakel Pistole Rache Rätsel Riese Safe Sarg Schatz Schwert Siegel Skelett Spion Spur Tarnung Teufel Thron Tresor Tatort Umhang Vampir Verrat Versteck Wunder Wunsch Zauberer Zepter Zwerg Handschuh Knoten Kreuz Leiche Zelle Fackel Pakt Tinte Code Dolch Held Troll Motiv Rüstung Festung Legende Flucht'
+};
+const CODE_CATS = Object.keys(CODE_WORDS), CODE_MIN = 4, CODE_SIZE = 25, CODE_MANY = 99, CODE_LEN = 24;
+let codeTimer = null;
+// Lösung und Spielfeld sind je 25 Zeichen: 0 und 1 sind die Teams, n ist neutral, x die Bombe, ein Punkt heißt verdeckt
+const codeLeft = (key, open, t) => [...key].filter((c, i) => c === String(t) && open[i] === '.').length;
+const codeSpy = i => I.spy[i] && I.pl[I.spy[i]] ? I.spy[i] : null;
+// Bisher am seltensten Hinweisgeber. Die Zählung gilt im selben Raum auch fürs nächste Spiel.
+const codeTurns = () => { const s = store.get('codeSpies', null); return s && s.room === room.code && s.n ? s.n : {}; };
+function codeNextSpy(i, not){
+  const n = codeTurns(), on = onlineKeys(), l = boardTeam(i).filter(k => k !== not), here = l.filter(k => on.has(k));
+  return (here.length ? here : l).sort((a, b) => (n[a] || 0) - (n[b] || 0) || a.localeCompare(b, 'de'))[0] || null;
+}
+function codeSetSpy(i, k){
+  I.spy[i] = k; if (!k) return;
+  const n = codeTurns(); n[k] = (n[k] || 0) + 1; store.set('codeSpies', { room:room.code, n });
+  I.pl[k].mark = null; if (I.teams[i].cap === k) I.teams[i].cap = null;
+}
+// Wer im Team aufdeckt. Der Hinweisgeber darf es nie.
+const codeCap = i => teamCap(i, codeSpy(i));
+function codeStart(r){
+  I = { game:'code', phase:'teams', round:0, rounds:r.rounds, step:1, time:r.time, cats:pickedCats('code', r), teams:[], old:{}, pl:{}, order:[], spy:[null, null], turn:0, first:0, log:[] };
+  teamStart(); I.teams.splice(2);
+  for (const [k, i] of Object.entries(I.old)) if (i > 1) delete I.old[k];
+  // Immer Rot gegen Blau, damit die Karten zu den Teams passen
+  I.teams.forEach((t, i) => { if (/^Team /.test(t.n)) t.n = 'Team ' + TEAM_COLOR_NAMES[i]; t.c = i; t.by = t.cap = null; });
+  while (I.teams.length < 2) teamAdd('');
+  boardJoin(); partyPush();
+}
+function codeReady(force){
+  const few = I.teams.length > 1 && !teamNone().length ? I.teams.find((_, i) => boardTeam(i).length < 2) : null;
+  if (few) { if (force) toast('„' + few.n + '“ braucht mindestens 2 Leute: eine Person gibt Hinweise, die andere rät.'); return false; }
+  const caps = I.teams.map((t, i) => (t.cap && I.pl[t.cap] && I.pl[t.cap].team === i ? t.cap : null));
+  if (!teamReady(force)) return false;
+  I.first = I.turn; codeRound(caps); return true;
+}
+function codeWords(){
+  let pool = I.cats.filter(c => CODE_WORDS[c]).flatMap(c => CODE_WORDS[c].split(' '));
+  if (new Set(pool).size < CODE_SIZE) pool = CODE_CATS.flatMap(c => CODE_WORDS[c].split(' '));
+  pool = [...new Set(pool)];
+  let used = store.get('codeUsed', []), free = pool.filter(w => !used.includes(w));
+  if (free.length < CODE_SIZE) { const all = new Set(pool); used = used.filter(w => !all.has(w)); free = pool; }
+  const l = shuffle([...free]).slice(0, CODE_SIZE);
+  store.set('codeUsed', [...used, ...l]); return l;
+}
+function codeRound(caps){
+  if (I.round) I.first = 1 - I.first;
+  I.round++; I.turn = I.first; I.words = codeWords(); I.open = '.'.repeat(CODE_SIZE);
+  I.key = shuffle([...String(I.first).repeat(9), ...String(1 - I.first).repeat(8), ...'n'.repeat(7), 'x']).join('');
+  Object.assign(I, { log:[], last:null, win:null, why:'', prev:null });
+  for (const i of [0, 1]) codeSetSpy(i, (caps && caps[i]) || codeNextSpy(i));
+  codeGo('clue');
+}
+function codeGo(phase){
+  clearTimeout(codeTimer); codeTimer = null;
+  I.phase = phase; I.step++; I.end = I.time && ['clue', 'guess'].includes(phase) ? fbNow() + I.time * 1000 : 0;
+  for (const p of Object.values(I.pl)) { p.mark = null; p.ready = false; }
+  codeWait();
+}
+function codeWait(){
+  if (!I.end) { clearTimeout(codeTimer); codeTimer = null; return; }
+  if (codeTimer) return;
+  // Nach dem Neuladen des Haupthandys gibt es die volle Zeit noch einmal
+  if (I.end < fbNow()) I.end = fbNow() + I.time * 1000;
+  const end = I.end;
+  codeTimer = setTimeout(() => { codeTimer = null; if (!I || I.game !== 'code' || I.end !== end) return; codePass(); partyPush(); }, end - fbNow() + 800);
+}
+// Der Zug geht an das andere Team
+function codePass(){ I.prev = null; I.turn = 1 - I.turn; codeGo('clue'); }
+const codeClue = () => (I.phase === 'guess' ? I.log[I.log.length - 1] : null);
+const codeMax = n => (n === 0 || n === CODE_MANY ? CODE_MANY : n + 1);
+/* Ein Hinweis ist ein einzelnes Wort und darf nicht in einem verdeckten Wort stecken oder umgekehrt.
+   Kurze Wörter zählen nur bei genauer Übereinstimmung, sonst wäre bei „Tor“ auch „Motor“ verboten. */
+function codeBad(w, words, open){
+  w = String(w || '').trim();
+  if (!w) return 'Gib zuerst einen Hinweis ein.';
+  if (/\s/.test(w) || !/\p{L}/u.test(w)) return 'Der Hinweis darf nur ein einzelnes Wort sein.';
+  const x = slfPlain(w), hit = words.find((b, i) => { if (open[i] !== '.') return false; const y = slfPlain(b), [s, l] = x.length < y.length ? [x, y] : [y, x]; return s === l || (s.length > 3 && (l.startsWith(s) || l.endsWith(s))); });
+  return hit ? '„' + hit + '“ liegt noch verdeckt auf dem Feld. Nimm ein anderes Wort.' : '';
+}
+function codeOpen(i, k){
+  const c = I.key[i], clue = codeClue(), t = I.turn;
+  I.prev = JSON.parse(JSON.stringify({ open:I.open, turn:t, log:I.log, last:I.last }));
+  I.open = I.open.slice(0, i) + c + I.open.slice(i + 1); I.step++;
+  clue.g.push(c); I.last = { i, c, t, k };
+  for (const p of Object.values(I.pl)) p.mark = null;
+  const done = [0, 1].find(x => !codeLeft(I.key, I.open, x));
+  if (c === 'x') codeWon(1 - t, 'bomb');
+  else if (done !== undefined) codeWon(done, done === t ? 'all' : 'gift');
+  else if (c !== String(t) || clue.g.length >= codeMax(clue.n)) { const prev = I.prev; codePass(); I.prev = prev; }
+}
+function codeWon(t, why){
+  I.win = t; I.why = why; I.teams[t].s++;
+  codeGo('reveal');
+  // Steht der Sieger schon fest, fallen die übrigen Runden aus
+  I.full = I.full || I.rounds; if (I.teams[t].s > I.full / 2) I.rounds = I.round;
+}
+// Aus Versehen aufgedeckt: Das Haupthandy kann den letzten Tipp zurücknehmen, solange noch kein neuer Hinweis da ist
+const codeCanBack = () => !!(I && I.prev && ['clue', 'guess', 'reveal'].includes(I.phase));
+function codeBack(){
+  if (!codeCanBack()) return;
+  if (I.phase === 'reveal') { I.teams[I.win].s--; I.rounds = I.full || I.rounds; I.win = null; I.why = ''; }
+  Object.assign(I, I.prev, { prev:null }); codeGo('guess'); partyPush();
+}
+function codeNext(){ if (I.round < I.rounds) { codeRound(); partyPush(); } else codeOver(); }
+function codeOver(){
+  clearTimeout(codeTimer); codeTimer = null;
+  const t = I.teams[0].s > I.teams[1].s ? 0 : 1;
+  for (const p of Object.values(I.pl)) { p.score = I.teams[p.team].s; p.plus = 0; }
+  I.winners = Object.keys(I.pl).filter(k => I.pl[k].team === t); I.phase = 'over'; I.step++; I.end = 0;
+  eveAdd(GAME_NAMES.code, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:p.team === t, group:p.team })));
+  partyPush(); store.del(PARTY.code.key);
+}
+// Alle haben die Auflösung gesehen
+function codeDone(){
+  const on = onlineKeys(), act = Object.keys(I.pl).filter(k => on.has(k));
+  if (act.length < 2 || !act.every(k => I.pl[k].ready)) return false;
+  codeNext(); return true;
+}
+function codeSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin();
+  if (I.phase === 'clue' || I.phase === 'guess') {
+    // Nur wer den Raum verlässt, wird ersetzt. Ein gesperrtes Handy darf die Lösung nicht weitergeben.
+    for (const i of [0, 1]) if (!codeSpy(i)) { codeSetSpy(i, codeNextSpy(i)); I.step++; }
+  }
+  if (I.phase === 'reveal' && codeDone()) return;
+  codeWait(); partyPush();
+}
+function codeAction(k, a){
+  const p = I.pl[k];
+  if (!p) return;
+  if (I.phase === 'reveal') {
+    if (a.t !== 'ready' || a.round !== I.round) return;
+    p.ready = true; if (!codeDone()) partyPush(); return;
+  }
+  if (a.step !== I.step) return;
+  if (I.phase === 'teams') { if (!teamAction(k, a)) return; if (a.t === 'ready') codeReady(false); partyPush(); return; }
+  const spy = k === codeSpy(p.team);
+  if (p.team !== I.turn) return;
+  if (I.phase === 'clue' && a.t === 'clue' && spy) {
+    const n = Number(a.n), w = String(a.w || '').trim().slice(0, CODE_LEN);
+    if (!(n === CODE_MANY || (Number.isInteger(n) && n >= 0 && n <= 9)) || codeBad(w, I.words, I.open)) return;
+    I.log.push({ t:I.turn, w, n, g:[] }); I.prev = null; codeGo('guess');
+  }
+  else if (I.phase !== 'guess' || spy) return;
+  else if (a.t === 'mark') { const c = Number(a.c); p.mark = a.c !== '' && I.open[c] === '.' ? c : null; }
+  else if (a.t === 'lead') { if (!teamLead(p.team, k)) return; }
+  else if (k !== codeCap(p.team)) return;
+  else if (a.t === 'open' && I.open[Number(a.c)] === '.') codeOpen(Number(a.c), k);
+  else if (a.t === 'stop' && codeClue().g.length) codePass();
+  else return;
+  partyPush();
+}
+function codeForce(){
+  if (I.phase === 'teams') { if (!codeReady(true)) return; }
+  else if (I.phase === 'reveal') { codeNext(); return; }
+  else codePass();
+  partyPush();
+}
+async function codeSwap(){
+  const i = I.turn, was = codeSpy(i), step = I.step, k = codeNextSpy(i, was);
+  if (!k) { toast('In diesem Team ist sonst niemand.'); return; }
+  if (!(await ask(partyName(k) + ' sieht dann die Lösung und gibt ab jetzt die Hinweise für „' + I.teams[i].n + '“.', 'Wechseln'))) return;
+  if (!I || I.game !== 'code' || I.step !== step || !I.pl[k]) return;
+  codeSetSpy(i, k); codeGo('clue'); partyPush();
+}
+function codeHost(act, v){
+  if (!partyRunning()) return;
+  if (I.phase === 'teams') teamClick(act, v, partyState(), null);
+  else if (act === 'back') codeBack();
+}
+// Die Lösung geht vor dem Rundenende nur an die beiden Hinweisgeber
+function codeState(){
+  const on = onlineKeys(), pl = {}, sec = {}, live = I.phase === 'clue' || I.phase === 'guess', teams = I.phase === 'teams', end = I.phase === 'reveal' || I.phase === 'over';
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k), mark:p.mark ?? null };
+  if (live) for (const i of [0, 1]) if (codeSpy(i)) sec[codeSpy(i)] = { key:I.key };
+  return { game:'code', mode:'code', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, call:I.step, pl, sec, turn:I.turn, end:I.end || 0,
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id, n:t.n, c:t.c, s:t.s, cap:teams ? (t.cap && I.pl[t.cap] && I.pl[t.cap].team === i ? t.cap : codeNextSpy(i)) : codeCap(i), spy:codeSpy(i), left:I.key ? codeLeft(I.key, I.open, i) : 0, m:boardTeam(i).map(k => I.pl[k].name) }))),
+    words:I.words ? I.words.join('|') : '', open:I.open || '', key:end ? I.key : null, log:JSON.stringify(I.log), last:I.last || null, win:I.win ?? null, why:I.why || '', back:codeCanBack(), winners:I.winners || null, kicked:room.kicked };
+}
+const codeNum = n => (n === CODE_MANY ? '∞' : String(n));
+const CODE_NAMES = { n:'neutral', x:'Bombe' }, CODE_ICONS = { 0:'●', 1:'◆', x:'✕' };
+// Geschätzte Breite in Buchstaben, danach richtet sich die Schriftgröße auf der Karte
+const codeWide = w => Math.max(7, [...w].reduce((n, c) => n + (/[mwMW]/.test(c) ? 1.5 : /[ijltfrI]/.test(c) ? .62 : 1), 0)).toFixed(1);
+function codeGrid(st, teams, key, marks, tap){
+  const words = st.words.split('|'), pick = tap ? codePick(st) : null, end = st.phase === 'reveal' || st.phase === 'over', last = st.last && st.phase !== 'over' ? st.last.i : -1;
+  const kind = c => (teams[c] ? 'Karte von ' + teams[c].n : CODE_NAMES[c]);
+  return '<div class="cgrid' + (key ? ' solve' : '') + (end ? ' end' : '') + '">' + words.map((w, i) => {
+    const o = st.open[i], shut = o === '.', c = shut ? key ? key[i] : '' : o, m = shut ? marks[i] || [] : [];
+    const cls = 'cw' + (c ? ' c' + c : '') + (shut ? key ? ' hint' : '' : ' open') + (i === last ? ' last' : '') + (pick === i ? ' mine' : '');
+    const say = w + (c ? ', ' + kind(c) : '') + (!shut && (key || end) ? ', aufgedeckt' : '') + (m.length ? ', vorgeschlagen von ' + listNames(m.map(x => x.name)) : '');
+    const body = '<span style="--n:' + codeWide(w) + '">' + esc(w) + '</span>' + (CODE_ICONS[c] ? '<i aria-hidden="true">' + CODE_ICONS[c] + '</i>' : '') + (m.length ? '<em aria-hidden="true">' + m.map(x => '<u>' + esc([...x.name][0].toUpperCase()) + '</u>').join('') + '</em>' : '');
+    return tap && shut ? '<button type="button" class="' + cls + '" data-act="mark" data-v="' + i + '" aria-pressed="' + (pick === i) + '" aria-label="' + esc(say) + '">' + body + '</button>' : '<div class="' + cls + '" role="img" aria-label="' + esc(say) + '">' + body + '</div>';
+  }).join('') + '</div>';
+}
+// Die eigene Auswahl gilt sofort, bis der Raum sie bestätigt
+const codePick = st => { const v = seat.pick != null ? Number(seat.pick) : (st.pl[seat.key] || {}).mark ?? -1; return v >= 0 && st.open[v] === '.' ? v : null; };
+function codeNews(st, teams){
+  const l = st.last; if (!l || !st.words) return '';
+  const w = '„' + st.words.split('|')[l.i] + '“ ';
+  return l.c === 'x' ? w + 'war die Bombe.' : l.c === 'n' ? w + 'war neutral.' : l.c === String(l.t) ? w + 'war richtig.' : w + 'gehört ' + teams[l.c].n + '.';
+}
+const codeLog = (log, teams) => !log.length ? '' : '<div class="box clog"><h2>Hinweise</h2>' + [...log].reverse().map(x => '<div class="drow">' + teamPin(teams[x.t]) + '<span class="dn">' + esc(x.w) + ' <b>' + codeNum(x.n) + '</b></span><span class="cg" role="img" aria-label="' + x.g.filter(c => c === String(x.t)).length + ' richtig">' + x.g.map(c => '<i class="c' + c + '">' + (c === String(x.t) ? '✓' : '✗') + '</i>').join('') + '</span></div>').join('') + '</div>';
+function codeHtml(st, me){
+  const teams = JSON.parse(st.teams || '[]'), log = JSON.parse(st.log || '[]'), mine = me && st.pl[me], my = mine ? mine.team : null, nm = k => (st.pl[k] || {}).name || '', boss = !tv.code && !!I;
+  const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  if (st.phase === 'teams') {
+    const few = teams.some((_, i) => Object.values(st.pl).filter(p => p.team === i).length < 2);
+    return teamsHtml(st, me, teams) + (few ? '<p class="brhint">Jedes Team braucht mindestens 2 Leute.</p>' : '');
+  }
+  if (st.phase === 'over') {
+    const w = teams[0].s > teams[1].s ? 0 : 1, row = [w, 1 - w];
+    return winHtml([teams[w].n], false, my !== null ? teams[my].n : '', teams[w].s + ' zu ' + teams[1 - w].s + (st.round === 1 ? ' nach einer Runde' : ' nach ' + st.round + ' Runden')) +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + row.map((i, j) => '<div class="rrow' + (j ? '' : ' w') + '"><span class="rk">' + (j + 1) + '.</span><span class="rn">' + esc(teams[i].n) + '<small>' + esc(teams[i].m.join(', ')) + '</small></span><span class="rs">' + teams[i].s + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  const spy = my !== null && teams[my].spy === me, key = st.key || ((st.sec || {})[me] || {}).key || '', t = teams[st.turn], ours = my !== null && my === st.turn, clue = st.phase === 'guess' ? log[log.length - 1] : null, news = codeNews(st, teams);
+  const hidden = spy && !st.key && seat.codeHide, cap = t.cap, lead = ours && cap === me, guess = !!clue && ours && !spy;
+  const marks = {}; for (const [k, p] of Object.entries(st.pl)) if (clue && p.team === st.turn && p.mark != null) (marks[p.mark] = marks[p.mark] || []).push({ k, name:p.name });
+  const score = '<div class="cscore">' + teams.map((x, i) => '<div class="c' + i + (st.phase !== 'reveal' && i === st.turn ? ' hot' : '') + '"><b>' + x.left + '</b><span>' + esc(x.n) + '<small>' + (st.rounds > 1 || st.round > 1 ? (x.s === 1 ? '1 Sieg, ' : x.s + ' Siege, ') : '') + (x.spy ? 'Hinweise: ' + esc(nm(x.spy)) : '') + '</small></span></div>').join('') + '</div>';
+  const few = st.phase === 'reveal' ? '' : teams.filter((_, i) => Object.values(st.pl).filter(p => p.team === i).length < 2).map(x => '<div class="result info">' + esc(x.n) + ' braucht noch jemanden. Wer dem Raum beitritt, kommt in dieses Team.</div>').join('');
+  const back = boss && st.back ? '<button type="button" class="nav sm brback" data-act="back">Letztes Aufdecken zurücknehmen</button>' : '';
+  const head = (title, sub, cls) => headHtml(title, sub, { cls, left:st.end, pin:teamPin(st.phase === 'reveal' ? teams[st.win] : t) });
+  const wrap = (top, bot) => '<div class="cwrap"><div class="ctop">' + top + score + few + '</div><div class="cboard">' + codeGrid(st, teams, hidden ? '' : key, marks, guess) + '</div><div class="cbot">' + bot + back + codeLog(log, teams) + '</div></div>';
+  const veil = spy && !st.key ? '<div class="actions">' + btn('veil', hidden ? 'Lösung zeigen' : 'Lösung verdecken', false, 'secondary') + '</div>' : '';
+  if (st.phase === 'reveal') {
+    const w = teams[st.win], o = teams[1 - st.win], on = Object.values(st.pl).filter(p => p.on);
+    return wrap(head(w.n + ' gewinnt' + (st.rounds > 1 ? ' die Runde' : '') + '!', st.why === 'bomb' ? news + ' Damit verliert ' + o.n + '.' : st.why === 'gift' ? o.n + ' hat das letzte Wort selbst aufgedeckt.' : 'Alle eigenen Wörter sind gefunden.', my === null ? '' : my === st.win ? 'good' : 'no'),
+      mine ? '<div class="actions">' + (mine.ready ? '<p class="status">Warte auf die anderen …</p>' : btn('ready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand')) + '</div>' : '<p class="status">' + on.filter(p => p.ready).length + ' von ' + on.length + ' sind bereit</p>');
+  }
+  if (!clue) {
+    if (ours && spy) {
+      const n = Number(seat.codeN ?? -1), num = [...Array.from({ length:Math.min(9, t.left) }, (_, i) => i + 1), 0, CODE_MANY];
+      return wrap(head('Gib einen Hinweis', (news ? news + ' ' : '') + 'Ein Wort und wie viele eurer Wörter dazu passen.'),
+        '<label class="gnum"><span>Dein Hinweis</span><input class="field ltext" id="cWord" data-q="' + st.step + '" type="text" maxlength="' + CODE_LEN + '" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>' +
+        '<div class="cnums" role="group" aria-label="Anzahl der Wörter">' + num.map(x => '<button type="button" class="' + (x === n ? 'on' : '') + '" aria-pressed="' + (x === n) + '" data-act="cnum" data-v="' + x + '"' + (x === CODE_MANY ? ' aria-label="unbegrenzt"' : '') + '>' + codeNum(x) + '</button>').join('') + '</div>' +
+        '<div class="actions">' + btn('clue', 'Hinweis geben') + '</div>' + veil);
+    }
+    return wrap(head(ours ? 'Ihr seid dran' : t.n + ' ist dran', (news ? news + ' ' : '') + (t.spy ? nm(t.spy) + ' überlegt sich einen Hinweis.' : '')), veil);
+  }
+  const max = codeMax(clue.n), rest = max === CODE_MANY ? 'beliebig viele Versuche' : max - clue.g.length === 1 ? 'noch 1 Versuch' : 'noch ' + (max - clue.g.length) + ' Versuche';
+  const say = '<div class="cclue c' + st.turn + '"><small>Hinweis' + (t.spy ? ' von ' + esc(nm(t.spy)) : '') + '</small><b style="--n:' + codeWide(clue.w) + '">' + esc(clue.w) + '</b><strong>' + codeNum(clue.n) + '</strong></div>';
+  const pick = guess ? codePick(st) : null, word = pick === null ? '' : st.words.split('|')[pick];
+  const act = !guess ? spy && ours ? '<p class="brhint">Lass dir nichts anmerken.</p>' + veil : veil
+    : lead ? '<div class="actions">' + btn('open', word ? '„' + word + '“ aufdecken' : 'Tippe auf ein Wort', !word) + (clue.g.length ? btn('stop', 'Zug beenden', false, 'secondary') : '') + '</div>'
+    : capWait(nm(cap), 'deckt für euch auf. Tippe Wörter an, um sie vorzuschlagen.');
+  return wrap(head(guess ? 'Ihr ratet' : t.n + ' rät', (clue.g.length && news ? news + ' ' : '') + upFirst(rest) + '.') + say, act);
+}
+// Wer gerade einen Hinweis tippt, behält sein Feld
+const codeKeep = st => { const f = $('#cWord'); return !!(f && st.phase === 'clue' && f.dataset.q === String(st.step)); };
+function codeAfter(st, me){
+  teamSheetEnd(st);
+  if (!st.end) { boardEnd = null; return; }
+  boardEnd = { key:'code' + st.end, at:Date.now() + st.end - fbNow(), sent:true };
+  if (!boardTick) boardTick = setInterval(boardCount, 200);
+  boardCount();
+}
+function codeClick(act, v, st, b){
+  if (st.phase === 'teams') return boardClick(act, v, st, b);
+  if (act === 'back') { if (I) codeBack(); return true; }
+  if (act === 'veil') {
+    const f = $('#cWord'), w = f ? f.value : ''; seat.codeHide = !seat.codeHide; if (f) f.remove(); drawParty(seat.room, st);
+    if (f && $('#cWord')) $('#cWord').value = w; return true;
+  }
+  if (act === 'cnum') { seat.codeN = Number(v); document.querySelectorAll('.cnums button').forEach(x => { const on = x.dataset.v === v; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', String(on)); }); return true; }
+  if (act === 'mark') { const off = codePick(st) === Number(v); seat.pick = off ? '-1' : v; send({ t:'mark', c:off ? '' : Number(v), step:st.step }); drawParty(seat.room, st); return true; }
+  if (!['clue', 'open', 'stop', 'lead'].includes(act)) return false;
+  const a = { t:act, step:st.step };
+  if (act === 'clue') {
+    const f = $('#cWord'), bad = codeBad(f.value, st.words.split('|'), st.open);
+    if (bad) { toast(bad); f.focus(); return true; }
+    if (seat.codeN == null) { toast('Wähle noch, wie viele Wörter dazu passen.'); return true; }
+    Object.assign(a, { w:f.value.trim(), n:seat.codeN }); seat.codeN = null;
+  }
+  if (act === 'open') { const c = codePick(st); if (c === null) return true; a.c = c; }
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  send(a); return true;
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 /* ---------- Wer bin ich? ----------
@@ -11716,7 +12057,15 @@ const PARTY = {
     how:'Jedes Team hat eine geheime Figur. Reihum stellt ihr laut Fragen wie „Trägt die Figur eine Brille?“ und klappt weg, was nicht passt. Wer die gesuchte Figur zuerst nennt, gewinnt die Runde.',
     rules:[['Wer spielt', 'mode', [['team', 'In Teams'], ['solo', 'Jeder für sich']]], ['Figuren', 'size', FACE_SIZES.map(n => [n, String(n)])], ['Runden', 'rounds', [[1, '1'], [3, '3'], [5, '5']]]],
     start:faceStart, state:faceState, html:faceHtml, sync:faceSync, action:faceAction, force:faceForce, keep:faceKeep, after:teamSheetEnd, click:faceClick, host:faceHost,
-    main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', flip:'Weiter ohne zu warten' })[I.phase] || (I.solo ? 'Zug überspringen' : 'Team überspringen'), extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null }
+    main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', flip:'Weiter ohne zu warten' })[I.phase] || (I.solo ? 'Zug überspringen' : 'Team überspringen'), extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null },
+  code:{ key:'codeMatch', store:'code', min:CODE_MIN, defaults:{ rounds:1, time:0 }, cats:CODE_CATS, catName:'Wörter', short:'Zwei Teams, 25 Wörter und Hinweise aus nur einem Wort. Ab 4 Spielern.', next:'Nächste Runde',
+    text:'Zwei Teams suchen auf demselben Spielfeld ihre Wörter. Nur die Hinweisgeber kennen die Lösung und sagen ein einziges Wort und eine Zahl. Zeigt das Spielfeld am besten auf dem Fernseher. Du brauchst kein Spotify.',
+    foot:'Das Team, das anfängt, sucht 9 Wörter, das andere 8. Nach einem Hinweis darf das Team ein Wort mehr aufdecken als die genannte Zahl. Bei 0 und ∞ gibt es keine Grenze. Ein neutrales Wort oder eins der anderen beendet den Zug, und wer die Bombe aufdeckt, verliert sofort. Pro Team deckt ein Handy auf, die anderen schlagen Wörter vor. Der Hinweisgeber wechselt jede Runde. Bei mehreren Runden gewinnt, wer mehr davon holt. Wurde aus Versehen etwas aufgedeckt, kannst du es am Haupthandy zurücknehmen.',
+    how:'Auf dem Feld liegen 25 Wörter. Euer Hinweisgeber sieht, welche euch gehören, und nennt ein Wort und eine Zahl, zum Beispiel „Ozean 3“. Ihr deckt auf, was dazu passt. Wer zuerst alle eigenen Wörter findet, gewinnt. Vorsicht vor der Bombe!',
+    rules:[['Runden', 'rounds', [[1, '1'], [3, '3'], [5, '5']]], ['Zeit für Hinweis und Raten', 'time', [[0, 'Ohne'], [60, '1 min'], [120, '2 min'], [180, '3 min']]]],
+    start:codeStart, stop:() => { clearTimeout(codeTimer); codeTimer = null; }, state:codeState, html:codeHtml, sync:codeSync, action:codeAction, force:codeForce, keep:codeKeep, after:codeAfter, click:codeClick, host:codeHost,
+    main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', clue:'Ohne Hinweis weiter', guess:'Zug beenden' })[I.phase] || 'Weiter',
+    extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'clue' ? ['Anderer Hinweisgeber', codeSwap] : null }
 };
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
@@ -15879,7 +16228,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, spionUsed:1500, brandUsed:1500, tabuUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, spionUsed:1500, brandUsed:1500, tabuUsed:1500, codeUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -16024,7 +16373,9 @@ const GAMES = [
   { name:'Verbotene Wörter', desc:'Erklären in Teams, ab 4 Spielern', cls:'gtabu', open:() => openParty('tabu'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><path d="M92 14h206a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H176l-34 26v-26H92a22 22 0 0 1-22-22V36a22 22 0 0 1 22-22z" fill="#fff"/><g fill="#5C0A14"><rect x="98" y="38" width="96" height="14" rx="7"/><rect x="98" y="70" width="60" height="14" rx="7"/></g><g transform="translate(262 62)" fill="none" stroke="#D91F36" stroke-width="10"><circle r="29"/><path d="M-20-20 20 20" stroke-linecap="round"/></g></svg>' },
   { name:'Wer bin ich?', desc:'Figuren raten, auch im Team', cls:'gface', open:() => openParty('face'),
-    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['Cleo', 77], ['Fiete', 195], ['Lotte', 313]].map(([n, x]) => '<rect x="' + (x - 51) + '" y="12" width="102" height="112" rx="16" fill="#fff"/><svg x="' + (x - 45) + '" y="18" width="90" height="100"' + faceSvg(FACE_LIST.findIndex(f => f.n === n)).slice(4)).join('') + '</svg>' }
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['Cleo', 77], ['Fiete', 195], ['Lotte', 313]].map(([n, x]) => '<rect x="' + (x - 51) + '" y="12" width="102" height="112" rx="16" fill="#fff"/><svg x="' + (x - 45) + '" y="18" width="90" height="100"' + faceSvg(FACE_LIST.findIndex(f => f.n === n)).slice(4)).join('') + '</svg>' },
+  { name:'Decknamen', desc:'Zwei Teams, ab 4 Spielern', cls:'gcode', open:() => openParty('code'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + ['wrwbw', 'bwxwr', 'wbrwb'].map((row, y) => [...row].map((c, x) => '<rect x="' + (47 + x * 60) + '" y="' + (10 + y * 38) + '" width="54" height="32" rx="7" fill="' + { w:'#FFF4DE', r:'#E5484D', b:'#3D7BE6', x:'#120B05' }[c] + '"/>' + (c === 'w' ? '<path d="M' + (59 + x * 60) + ' ' + (26 + y * 38) + 'h30" stroke="#B79A6C" stroke-width="5" stroke-linecap="round"/>' : c === 'x' ? '<path d="M' + (67 + x * 60) + ' ' + (19 + y * 38) + 'l14 14m0-14l-14 14" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>' : '')).join('')).join('') + '</svg>' }
 ];;;
 function hubRow(o){
   const b = el('button', 'grow', '<span class="gi" style="background:' + o.color + '">' + o.icon + '</span><span class="gx"><b>' + esc(o.name) + '</b><span>' + esc(o.desc) + '</span></span><span class="chev" aria-hidden="true">›</span>');
