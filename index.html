@@ -6968,12 +6968,40 @@ function boardJoin(){
 }
 function boardGo(phase){
   clearTimeout(boardTimer); boardTimer = null;
-    I.phase = phase; I.step++;
+  I.phase = phase; I.step++; I.fine = I.raised = null;
   if (!boardSounds()) boardHush();
   for (const p of Object.values(I.pl)) p.pass = false;
   boardWait();
 }
-const boardLeft = () => I.phase === 'buzz' ? BOARD_BUZZ : I.phase === 'answer' && !boardMod() && I.time ? I.time + (I.q && (I.q.tune || I.q.song) ? 10 : 0) : 0;
+/* Bedenkzeit nach der Auflösung: „Weiter“ geht für Spieler erst, wenn alle anderen zugestimmt oder Einspruch erhoben haben oder die Zeit um ist.
+   Das Haupthandy kann jederzeit weiter. Wertet ein Mensch, gibt nur er weiter. */
+const OBJ_SECS = 15;
+const objMod = () => (I.game === 'brand' ? brandMod() : boardMod()), objNext = () => (I.game === 'brand' ? brandPlan().next : boardNextTurn());
+function objOpen(){
+  if (I.phase !== 'result' || I.objEnd === I.step || objMod()) return [];
+  const on = onlineKeys(), next = objNext(), said = I.fine || [];
+  return Object.keys(I.pl).filter(k => on.has(k) && I.pl[k].team !== next && !said.includes(k) && I.att.some(a => a.t !== I.pl[k].team) && !I.att.some(a => a.no.includes(k)));
+}
+const objLeft = () => (objOpen().length ? OBJ_SECS : 0);
+const objFine = k => { I.fine = [...(I.fine || []).filter(x => x !== k), k]; };
+function objFlip(k, a){
+  const p = I.pl[k], x = String(a.x || '').split(',');
+  I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); });
+  // Der erste Einspruch gibt den anderen nochmal die volle Zeit, um mitzustimmen
+  if (I.att.some(m => m.no.includes(k)) && !(I.raised || []).includes(k)) { I.raised = [...(I.raised || []), k]; return true; }
+  return false;
+}
+const objState = () => ({ wait:objOpen(), again:(I.raised || []).length });
+// Knöpfe unter der Auflösung: judge = wertet selbst, mine = ist als Nächstes dran, who = Name dafür
+function objHtml(st, me, judge, mine, who){
+  if (!me) return '';
+  const wait = st.wait || [], next = off => '<button type="button" class="btn primary" data-act="next"' + (off ? ' disabled' : '') + '>Weiter</button>', note = t => '<p class="status">' + esc(t) + '</p>';
+  if (st.mod) return judge ? '<div class="actions">' + next() + '</div>' : note((st.qm && st.pl[st.qm] ? st.pl[st.qm].name : 'Das Haupthandy') + ' macht weiter …');
+  if (wait.includes(me)) return '<div class="actions"><button type="button" class="btn secondary" data-act="fine">Passt so</button></div>' + note('Nicht einverstanden? Tippe oben auf „' + (I ? 'Doch richtig“ oder „Doch falsch' : 'Einspruch') + '“.');
+  if (!mine) return note(wait.length ? 'Warte auf die anderen …' : who + ' macht weiter …');
+  return '<div class="actions">' + next(wait.length) + '</div>' + (wait.length ? note(listNames(wait.map(k => st.pl[k].name)) + (wait.length > 1 ? ' prüfen' : ' prüft') + ' noch die Wertung.') : '');
+}
+const boardLeft = () => I.phase === 'result' ? objLeft() : I.phase === 'buzz' ? BOARD_BUZZ : I.phase === 'answer' && !boardMod() && I.time ? I.time + (I.q && (I.q.tune || I.q.song) ? 10 : 0) : 0;
 // Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit die letzte Eingabe noch ankommt.
 function boardWait(){
   const left = boardLeft(), step = I.step;
@@ -6982,9 +7010,9 @@ function boardWait(){
   boardTimer = setTimeout(() => {
     boardTimer = null;
     if (!I || I.game !== 'board' || I.step !== step || !boardLeft()) return;
-    if (I.phase === 'buzz') boardGo('result'); else boardJudge(false, '');
+    if (I.phase === 'result') I.objEnd = I.step; else if (I.phase === 'buzz') boardGo('result'); else boardJudge(false, '');
     partyPush();
-  }, left * 1000 + 1500);
+  }, left * 1000 + (I.phase === 'result' ? 0 : 1500));
 }
 function boardPick(c, r){
   const cat = I.boards[I.round - 1][c];
@@ -7064,8 +7092,9 @@ function boardAction(k, a){
     p.pass = true; const on = onlineKeys();
     if (boardOpen().every(i => boardTeam(i).filter(x => on.has(x)).every(x => I.pl[x].pass))) boardGo('result');
   }
-  else if (I.phase === 'result' && a.t === 'flip' && !boardMod()) { const x = String(a.x || '').split(','); I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); }); }
-  else if (I.phase === 'result' && a.t === 'next' && p.team === boardNextTurn()) { boardNext(); return; }
+  else if (I.phase === 'result' && a.t === 'flip' && !boardMod()) { if (objFlip(k, a)) { clearTimeout(boardTimer); boardTimer = null; boardWait(); } }
+  else if (I.phase === 'result' && a.t === 'fine') objFine(k);
+  else if (I.phase === 'result' && a.t === 'next' && !boardMod() && !objOpen().length && p.team === boardNextTurn()) { boardNext(); return; }
   else return;
   partyPush();
 }
@@ -7085,13 +7114,13 @@ function boardHost(act, v){
   if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
     if (act === 'again') { boardUnlock(); boardSound(); return; }
   if (act === 'field' && I.phase === 'pick') { if (boardPick(...v.split(',').map(Number))) partyPush(); }
-  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !boardMarks()[v].ok; I.att[v].no = []; partyPush(); }
+  if (act === 'flip' && I.phase === 'result' && I.att[v]) { I.att[v].ok = !boardMarks()[v].ok; I.att[v].no = []; if (selfActive()) objFine(nameKey(selfPlay().name)); partyPush(); }
 }
 // Lösungen gehen erst mit der Auflösung an die Handys. Listen als Text, weil Firebase leere Listen weglässt.
 function boardState(){
   const on = onlineKeys(), marks = I.q ? boardMarks() : [], pl = {}, show = I.phase === 'result';
   for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, pass:!!p.pass, on:on.has(k) };
-  return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(),
+  return { game:'board', mode:'board', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, solo:I.solo, mod:boardMod(), pl, turn:I.turn, by:I.by, next:show ? boardNextTurn() : null, left:boardLeft(), ...objState(),
     teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? null : teamCap(i), s:boardScore(i, marks), m:boardTeam(i).map(k => I.pl[k].name) }))),
     board:JSON.stringify(I.boards[I.round - 1].map(c => ({ c:c.c, d:c.done }))), q:I.q ? { cat:I.q.cat, text:I.q.text, pts:I.q.pts, pic:I.q.pic, snd:I.q.song ? 'song' : I.q.tune ? 'tune' : null } : null, note:I.note || null,
     att:JSON.stringify(marks), sol:show ? (I.q.song ? I.q.song.artist + ' – ' + (stripExtras(I.q.song.title) || I.q.song.title) : I.q.a[0]) : null, winners:I.winners || null, kicked:room.kicked };
@@ -7133,13 +7162,12 @@ function boardHtml(st, me){
     return headHtml('Wer buzzert?', open ? worth : me ? (passed ? 'Du hast gepasst.' : 'Jetzt dürfen die anderen.') : 'Die anderen dürfen am eigenen Handy buzzern.', { left:st.left }) + card +
       (open ? '<button type="button" class="buzzer" data-act="buzz">Buzzer</button><div class="actions"><button type="button" class="btn secondary" data-act="pass">Ich passe</button></div>' : '') + tries + bar;
   }
-  const go = my !== null && my === st.next;
   const won = marks.find(m => m.ok && !m.void), du = won && st.solo && my === won.t;
-  return headHtml(won ? 'Richtig!' : 'Niemand hatte es', won ? (du ? 'Du bekommst ' : tn(won.t) + ' bekommt ') + won.pts + ' Punkte' : 'Die Lösung steht in der Karte.', { cls:won ? 'good' : '', pin:won ? teamPin(teams[won.t]) : '' }) + card + tries +
-    (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(st.next)) + ' macht weiter …</p>' : '') + bar;
+  return headHtml(won ? 'Richtig!' : 'Niemand hatte es', won ? (du ? 'Du bekommst ' : tn(won.t) + ' bekommt ') + won.pts + ' Punkte' : 'Die Lösung steht in der Karte.', { cls:won ? 'good' : '', pin:won ? teamPin(teams[won.t]) : '', left:st.left }) + card + tries +
+    objHtml(st, me, false, my !== null && my === st.next, tn(st.next)) + bar;
 }
 function boardFlips(st){
-  const key = (seat.code || '') + '|' + st.step;
+  const key = (seat.code || '') + '|' + st.game + '|' + st.step + '|' + JSON.stringify(st.q);
   if (seat.flipKey !== key) { seat.flipKey = key; seat.flips = []; }
   return seat.flips;
 }
@@ -7147,7 +7175,7 @@ function boardKeep(st){ const f = $('#bAns'); return !!(f && st.phase === 'answe
 function boardAfter(st, me){
   teamSheetEnd(st);
   if (!st.left) { boardEnd = null; return; }
-  const key = st.step + '|' + st.phase + '|' + (me || '');
+  const key = st.step + '|' + st.phase + '|' + (st.again || 0) + '|' + (me || '');
   if (!boardEnd || boardEnd.key !== key) boardEnd = { key, at:Date.now() + st.left * 1000 };
   if (!boardTick) boardTick = setInterval(boardCount, 200);
   boardCount();
@@ -7170,7 +7198,7 @@ function boardClick(act, v, st, b){
   }
   if (act === 'team') { send({ t:'team', i:v, step:st.step }); return true; }
   if (st.phase === 'teams' && teamClick(act, v, st, seat.key)) return true;
-  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'again', 'lead'].includes(act)) return false;
+  if (!['ready', 'field', 'ans', 'skip', 'buzz', 'pass', 'next', 'fine', 'again', 'lead'].includes(act)) return false;
   if (act === 'ans' && !$('#bAns').value.trim()) { $('#bAns').focus(); return true; }
   b.disabled = true; setTimeout(() => { if (!b.classList.contains('gone')) b.disabled = false; }, 2500);
   if (act === 'field') { const [c, r] = v.split(',').map(Number); send({ t:'pick', c, r, step:st.step }); }
@@ -8323,9 +8351,9 @@ function brandReady(force){
 }
 function brandGo(phase){
   clearTimeout(brandTimer); brandTimer = null;
-  I.phase = phase; I.step++; brandWait();
+  I.phase = phase; I.step++; I.fine = I.raised = null; brandWait();
 }
-const brandLeft = () => I.phase === 'answer' && !brandMod() && I.time ? I.time : 0;
+const brandLeft = () => I.phase === 'result' ? objLeft() : I.phase === 'answer' && !brandMod() && I.time ? I.time : 0;
 function brandWait(){
   const left = brandLeft(), step = I.step;
   if (!left) { clearTimeout(brandTimer); brandTimer = null; return; }
@@ -8333,8 +8361,9 @@ function brandWait(){
   brandTimer = setTimeout(() => {
     brandTimer = null;
     if (!I || I.game !== 'brand' || I.step !== step || !brandLeft()) return;
-    brandJudge(false, ''); partyPush();
-  }, left * 1000 + 1500);
+    if (I.phase === 'result') I.objEnd = I.step; else brandJudge(false, '');
+    partyPush();
+  }, left * 1000 + (I.phase === 'result' ? 0 : 1500));
 }
 // Den Quizmaster stellt die Gegenseite, reihum. Er rät nicht mit, deshalb müssen danach noch genug Spieler übrig sein, sonst wertet die App.
 function brandPickQm(){
@@ -8442,8 +8471,9 @@ function brandAction(k, a){
   else if (I.phase === 'answer' && (a.t === 'yes' || a.t === 'no') && qm) brandJudge(a.t === 'yes', '');
   else if (I.phase === 'answer' && a.t === 'lead' && p.team === I.by && !qm) { if (!teamLead(I.by, k)) return; }
   else if (a.t === 'fix' && qm) { if (!brandFix(a.i)) return; }
-  else if (I.phase === 'result' && a.t === 'flip' && !brandMod()) { const x = String(a.x || '').split(','); I.att.forEach((m, i) => { m.no = m.no.filter(y => y !== k); if (m.t !== p.team && x.includes(String(i))) m.no.push(k); }); }
-  else if (I.phase === 'result' && a.t === 'next' && (qm || (selfActive() && k === nameKey(selfPlay().name)) || p.team === brandPlan().next)) { brandNext(); return; }
+  else if (I.phase === 'result' && a.t === 'flip' && !brandMod()) { if (objFlip(k, a)) { clearTimeout(brandTimer); brandTimer = null; brandWait(); } }
+  else if (I.phase === 'result' && a.t === 'fine') objFine(k);
+  else if (I.phase === 'result' && a.t === 'next' && (qm || (!brandMod() && !objOpen().length && p.team === brandPlan().next))) { brandNext(); return; }
   else return;
   partyPush();
 }
@@ -8457,14 +8487,14 @@ function brandForce(){
 function brandHost(act, v){
   if (!partyRunning()) return;
   if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
-  if (act === 'flip' && brandFix(v)) partyPush();
+  if (act === 'flip' && brandFix(v)) { if (selfActive()) objFine(nameKey(selfPlay().name)); partyPush(); }
   if (act === 'back') brandBack();
 }
 // Die Lösung geht vor der Auflösung nur mit, wenn ein Quizmaster sie braucht. Angezeigt wird sie dann nur bei ihm.
 function brandState(){
   const on = onlineKeys(), pl = {}, show = I.phase === 'result', plan = show ? brandPlan() : null, qm = brandQm(), c = I.card, q = c && c.qs[I.qi], live = c && ['answer', 'result'].includes(I.phase);
   for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
-  return { game:'brand', mode:'brand', phase:I.phase, round:I.round, rounds:0, step:I.step, solo:I.solo, mod:brandMod(), qm, pl, turn:I.turn, by:I.by, left:brandLeft(),
+  return { game:'brand', mode:'brand', phase:I.phase, round:I.round, rounds:0, step:I.step, solo:I.solo, mod:brandMod(), qm, pl, turn:I.turn, by:I.by, left:brandLeft(), ...objState(),
     teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id || null, n:t.n, c:t.c, cap:I.solo ? null : teamCap(i, qm), s:plan ? plan.pos[i] : t.s, m:boardTeam(i).map(k => I.pl[k].name) }))),
     card:live ? { k:c.k, t:c.t, pic:c.pic, four:c.four ? c.four.join(',') : null } : null, qi:I.qi, q:live ? q.q : null, sol:live && (show || qm) ? (show ? q.a[0] : q.a.join(', ')) : null,
     att:JSON.stringify(live ? brandMarks() : []), plan:plan ? { h:plan.h, win:plan.win, last:plan.last, next:plan.next, was:plan.h !== null ? I.teams[plan.h].s : null } : null, one:live && I.run[I.by] ? 1 : 0,
@@ -8524,13 +8554,13 @@ function brandHtml(st, me){
       : mine ? '<p class="brhint">' + (st.solo ? 'Sag deine' : 'Sag eure') + ' Antwort laut. ' + esc(judge) + '</p>' : name && !me ? '<p class="brhint">Quizmaster: ' + esc(name) + '</p>' : '';
     return '<div class="brgrid"><div>' + head(teams[st.by], you(st.by, 'Du bist dran', 'Ihr seid dran'), sub) + card + act + tries + back + '</div>' + board(zone ? null : aim) + '</div>';
   }
-  const h = plan.h ?? null, go = me && (qm || boss || my === plan.next), inZone = h !== null && teams[h].s >= BRAND_GOAL, du = st.solo && my !== null && my === h;
+  const h = plan.h ?? null, inZone = h !== null && teams[h].s >= BRAND_GOAL, du = st.solo && my !== null && my === h;
   const what = plan.win !== undefined && plan.win !== null ? (du ? 'Du gewinnst!' : tn(h) + ' gewinnt!') : h === null ? 'Niemand zieht' : (du ? 'Du ' : tn(h) + ' ') + (plan.was >= BRAND_GOAL ? (du ? 'brauchst' : 'braucht') + ' noch eine richtige Antwort' : (du ? 'ziehst' : 'zieht') + (inZone ? ' ins Ziel ein' : ' auf Feld ' + teams[h].s));
   return '<div class="brgrid"><div>' + head(h === null ? null : teams[h], h === null ? 'Leider falsch' : 'Richtig!', what, h === null ? 'no' : 'good') + card + tries +
-    (go ? '<div class="actions"><button type="button" class="btn primary" data-act="next">Weiter</button></div>' : me ? '<p class="status">' + esc(tn(plan.next)) + ' macht weiter …</p>' : '') + '</div>' + board(null, h) + '</div>';
+    objHtml(st, me, qm, my !== null && my === plan.next, tn(plan.next)) + '</div>' + board(null, h) + '</div>';
 }
 function brandClick(act, v, st, b){
-  if (st.phase === 'teams' || act === 'flip' || act === 'ans' || act === 'skip' || act === 'next') return boardClick(act, v, st, b);
+  if (st.phase === 'teams' || act === 'flip' || act === 'ans' || act === 'skip' || act === 'next' || act === 'fine') return boardClick(act, v, st, b);
   if (act === 'back') { if (I) brandBack(); return true; }
   if (!['draw', 'yes', 'no', 'fix', 'lead'].includes(act)) return false;
   b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
@@ -12045,6 +12075,7 @@ const hasMark = p => !!p && p.canMark !== null && p.canMark !== undefined;
 function unmarked(){ if (!M || M.mode !== 'bingo' || M.phase !== 'reveal') return []; const on = onlineKeys(); return M.order.filter(k => on.has(k) && hasMark(M.pl[k])); }
 function skipMarks(){ for (const k of unmarked()) M.pl[k].canMark = null; nextRound(); }
 /* Spielleiter ändert die Wertung einer Person in dieser Runde. Karten, Felder und Sieg werden neu berechnet. */
+const FIX_SECS = 8;
 function verdictKeys(){
   if (!M || !M.revealed || !M.cards.length || M.mode === 'solo') return [];
   return (M.mode === 'turns' ? [M.phase === 'ready' ? M.lastTurn : M.turn] : M.mode === 'together' && M.tieBefore ? M.tieBefore : M.order).filter(k => M.pl[k]);
@@ -12091,6 +12122,8 @@ function reveal(){
   clearPause();
 
   M.timer = null; M.gap = false; M.late = false; M.revealed = true; M.phase = 'reveal'; M.ready = {};
+  // So lange kann niemand die nächste Karte ziehen, damit das Haupthandy die Wertung noch ändern kann
+  M.fix = fbNow() + FIX_SECS * 1000;
 
   M.tieBefore = M.tie ? [...M.tie] : null;
 
@@ -12413,7 +12446,7 @@ function handleAction(k, p, a){
 
   if (a.t === 'draw') {
 
-    if (M.mode !== 'turns' || a.round !== M.round) return;
+    if (M.mode !== 'turns' || a.round !== M.round || fbNow() < (M.fix || 0)) return;
 
     // Nach dem Aufdecken darf der Nächste sofort selbst ziehen, ohne dass am Haupthandy jemand „Weiter“ tippt.
 
@@ -12575,7 +12608,7 @@ function pushState(){
 
     newCard:open ? M.newCard : null, winners:M.winners, pl, intro:M.phase === 'loading' && M.intro ? M.intro : null,
 
-    n:M.deck.pos, total:M.deck.cards.length, kicked:room.kicked, played:M.tieBefore || null
+    fix:open && M.mode === 'turns' ? M.fix || 0 : 0, n:M.deck.pos, total:M.deck.cards.length, kicked:room.kicked, played:M.tieBefore || null
 
   };
 
@@ -13749,6 +13782,8 @@ function drawTimelineArea(st, meP, myTurn){
     // Gleich unter dem Kasten, damit man nicht scrollen muss
 
     const b = txt('button', 'btn primary', 'Karte ziehen'); b.type = 'button'; b.onclick = () => { b.disabled = true; b.textContent = 'Gesendet'; send({ t:'draw' }); }; $('#pDraw').append(b);
+    const wait = () => { const s = Math.ceil(((st.fix || 0) - FB.now()) / 1000 + .2); b.disabled = s > 0; b.textContent = s > 0 ? 'Karte ziehen in ' + s : 'Karte ziehen'; if (s > 0) setTimeout(() => { if (b.isConnected) wait(); }, 250); };
+    if (st.fix) wait();
 
   }
 
