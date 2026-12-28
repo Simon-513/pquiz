@@ -590,6 +590,29 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .iplay:has(.rank) .kgrid figure{width:10.5rem}
 #tvBody .kgrid.many figure{width:9.5rem}
 #tvBody .ksub{font-size:1.4rem}
+/* Verbotene Wörter */
+.gcard.gtabu{background:linear-gradient(160deg,#F0503C,#B01E24 55%,#5C0A14)}
+.gcard.gtabu .gfoot{background:rgba(62,5,12,.82)}
+.tabcard{text-align:center}
+.tabcard .brtop{text-align:left}
+.tabcard h2{font-family:var(--head);font-size:clamp(1.8rem,9vw,2.5rem);font-weight:700;line-height:1.1}
+.tabcard ul{list-style:none;margin:.9rem 0 0;padding:.2rem 0 0;border-top:1px solid var(--line)}
+.tabcard li{padding:.4rem 0;font-size:1.1875rem;font-weight:600;line-height:1.3;color:var(--bad);overflow-wrap:anywhere}
+.tabcard li+li{border-top:1px solid var(--line)}
+.tabgo .btn{min-height:64px;font-size:1.1875rem}
+.tabbuzz{width:min(44vw,170px);margin:1rem auto .2rem;font-size:1.375rem}
+.tabnews{min-height:1.5em;margin:.8rem 0 0;text-align:center;color:var(--muted);font-weight:600}
+.tabnews.ok{color:var(--ok)}
+.tabnews.bad,.tabhits .bad{color:var(--bad)}
+.brturn em.low{color:var(--bad)}
+.brturn.tabbig em{min-width:5rem;font-size:3.6rem;line-height:1}
+.brtry .mk.none{background:var(--fill)}
+.tabseg{margin:0 0 .7rem}
+.tabseg button{flex:1;min-height:44px;padding:.3rem .2rem}
+#tvBody .brturn.tabbig em{font-size:6.5rem}
+#tvBody .tabnews{font-size:1.5rem}
+#tvBody .tabhits .tchip{font-size:1.3rem}
+@media(max-height:720px){html:not(.tv) .tabcard{padding-bottom:.5rem}html:not(.tv) .tabcard h2{margin-top:.35rem;font-size:1.75rem}html:not(.tv) .tabcard ul{margin-top:.5rem}html:not(.tv) .tabcard li{padding:.2rem 0;font-size:1.0625rem}html:not(.tv) .tabbuzz{width:124px;margin-top:.7rem;font-size:1.125rem}html:not(.tv) .tabnews{margin-top:.5rem}}
 /* Wer bin ich? */
 .fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .5rem;margin-top:.7rem}
 .fcard{display:block;min-width:0;padding:0;border:0;border-radius:14px;background:none;color:var(--text);text-align:center}
@@ -4562,7 +4585,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino', face:'Wer bin ich?' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino', tabu:'Verbotene Wörter', face:'Wer bin ich?' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4887,7 +4910,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 }, face:{ rounds:1, size:16 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 }, tabu:{ rounds:2 }, face:{ rounds:1, size:16 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4970,7 +4993,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '') + (p.list.includes('tabu') ? ' Verbotene Wörter geht ab ' + TABU_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -6828,11 +6851,11 @@ async function boardPrep(r){
 /* Ton auf dem Haupthandy. Browser erlauben ihn erst nach einem Tippen, deshalb wird er beim ersten Tippen freigeschaltet. */
 let boardAudio = null, boardNotes = [];
 function boardUnlock(){
-  if (!I || I.game !== 'board') return;
-  activateSdk();
+  if (!I || !['board', 'tabu'].includes(I.game)) return;
+  if (I.game === 'board') activateSdk();
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   // Ohne Spotify-Songs im Spiel darf die Melodie auch bei stummgeschaltetem iPhone klingen. Sonst würde sie Spotify anhalten.
-  try { if (navigator.audioSession) navigator.audioSession.type = I.boards.some(b => b.some(c => c.c === BOARD_SONGS)) ? 'ambient' : 'playback'; } catch {}
+  try { if (navigator.audioSession) navigator.audioSession.type = (I.boards || []).some(b => b.some(c => c.c === BOARD_SONGS)) ? 'ambient' : 'playback'; } catch {}
   if (!boardAudio) boardAudio = new C();
   if (boardAudio.state !== 'running') boardAudio.resume().catch(() => {});
 }
@@ -10150,6 +10173,607 @@ function kinoSvg(i){
       return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ') scale(' + (flip ? -s : s) + ' ' + s + ')">' + kinoPart(flip ? n.slice(1) : n, KINO_COL[c] || KINO_COL.W) + '</g>';
     }).join('') + '<path fill="url(#v)" d="M0 0h200v300H0z"/></svg>';
 }
+/* ---------- Verbotene Wörter ----------
+   Zwei oder mehr Teams. Wer dran ist, erklärt dem eigenen Team Begriffe, ohne die verbotenen Wörter zu sagen. Die Gegner sehen die Karte mit und melden Verstöße.
+   Nach jedem Zug prüfen alle die Liste, dort lässt sich jede Wertung ändern, bevor sie zählt.
+   Zeilen: Begriff|fünf verbotene Wörter. Die Karten sind selbst geschrieben. */
+const TABU_CARDS = {
+'Alltag und Zuhause':`Zahnbürste|putzen,Mund,Bad,Paste,morgens
+Wecker|aufstehen,klingeln,morgens,Uhr,schlafen
+Regenschirm|nass,Wetter,aufspannen,trocken,Tropfen
+Kühlschrank|kalt,Küche,Lebensmittel,Tür,Strom
+Staubsauger|Boden,Teppich,sauber,Beutel,laut
+Schlüsselbund|Tür,aufschließen,Schloss,Haus,Ring
+Waschmaschine|Wäsche,sauber,schleudern,Trommel,Kleidung
+Bügeleisen|Hemd,heiß,glatt,Falten,Dampf
+Mülltonne|Abfall,wegwerfen,Eimer,Abholung,stinken
+Treppenhaus|Stufen,Etage,hoch,Nachbarn,Aufzug
+Bettdecke|schlafen,warm,Kissen,zudecken,Federn
+Spiegel|sehen,Bad,Glas,Gesicht,Bild
+Steckdose|Strom,Stecker,Kabel,Wand,laden
+Sofakissen|Couch,weich,Wohnzimmer,sitzen,Bezug
+Einkaufszettel|Supermarkt,Liste,schreiben,kaufen,vergessen
+Klopapier|Toilette,Rolle,abwischen,weiß,Blatt
+Föhn|Haare,trocken,heiß,Luft,nass
+Kerze|Wachs,Docht,anzünden,Flamme,Licht
+Briefkasten|Post,einwerfen,gelb,Umschlag,Zusteller
+Umzug|Wohnung,Kisten,tragen,neu,Möbel
+Wäscheklammer|aufhängen,Leine,trocknen,Holz,nass
+Geschirrspüler|Teller,sauber,Küche,einräumen,Tabs
+Hausschuhe|Füße,warm,Pantoffeln,anziehen,drinnen
+Fernbedienung|Fernseher,umschalten,Knopf,Batterie,Programm
+Badewanne|Wasser,Schaum,liegen,duschen,warm
+Gießkanne|Blumen,Wasser,Garten,Pflanzen,trocken
+Hängematte|Baum,schaukeln,liegen,entspannen,Seil
+Taschenlampe|dunkel,Licht,Batterie,leuchten,Nacht
+Socken|Füße,Schuhe,Paar,anziehen,Loch
+Heizung|warm,Winter,Wohnung,aufdrehen,kalt
+Fußmatte|Tür,Schuhe,abtreten,Eingang,sauber
+Fensterputzer|Glas,sauber,wischen,Leiter,Scheibe
+Rasenmäher|Gras,Garten,schneiden,laut,kurz
+Hausmeister|reparieren,Schule,Gebäude,kaputt,Schlüssel
+Parkplatz|Auto,abstellen,suchen,frei,Lücke
+Montag|Woche,Anfang,Wochenende,Arbeit,Sonntag
+Stau|Autobahn,stehen,Verkehr,warten,Ferien
+Handtuch|abtrocknen,nass,Bad,Strand,duschen
+Pflaster|Wunde,kleben,Blut,verletzt,Finger
+Müdigkeit|schlafen,gähnen,Bett,wach,Kaffee`,
+'Essen und Trinken':`Döner|Fleisch,Türkei,Brot,Soße,Spieß
+Spaghetti|Nudeln,Italien,Tomaten,lang,Bolognese
+Pommes|Kartoffel,frittiert,Ketchup,Mayo,Salz
+Currywurst|Soße,Imbiss,scharf,Bratwurst,Berlin
+Spiegelei|Huhn,Pfanne,braten,gelb,Frühstück
+Zwiebel|weinen,schneiden,Schale,scharf,Ringe
+Wassermelone|grün,rot,Kerne,Sommer,Obst
+Kaugummi|kauen,Blase,Minze,klebrig,spucken
+Popcorn|Kino,Mais,süß,salzig,knallen
+Sushi|Japan,Fisch,Reis,roh,Stäbchen
+Knoblauch|stinken,Vampir,Zehe,Mundgeruch,scharf
+Brezel|Bayern,Salz,Lauge,Teig,Knoten
+Käsefondue|Brot,schmelzen,Schweiz,Topf,eintauchen
+Zuckerwatte|Kirmes,rosa,klebrig,Stiel,süß
+Banane|gelb,krumm,Affe,schälen,Obst
+Grillkohle|Feuer,Fleisch,schwarz,Sommer,anzünden
+Marmelade|Brot,Frühstück,Glas,Erdbeere,süß
+Honig|Biene,süß,Glas,gelb,klebrig
+Schnitzel|paniert,Wien,Fleisch,Schwein,braten
+Eiswürfel|kalt,gefroren,Getränk,Wasser,Glas
+Kaffee|schwarz,wach,Tasse,Bohnen,trinken
+Bierdeckel|Kneipe,Glas,Pappe,rund,Unterlage
+Glühwein|Weihnachtsmarkt,heiß,rot,Winter,Alkohol
+Senf|scharf,gelb,Wurst,Tube,Ketchup
+Lebkuchen|Weihnachten,Nürnberg,Gewürze,backen,Herz
+Ananas|Hawaii,Pizza,gelb,stachelig,Obst
+Rosenkohl|grün,Gemüse,klein,Winter,bitter
+Suppe|Löffel,Teller,flüssig,heiß,Brühe
+Pfannkuchen|flach,Teig,Eier,wenden,Pfanne
+Tiefkühlpizza|Ofen,Käse,Italien,gefroren,schnell
+Schokolade|süß,Tafel,Kakao,braun,Milch
+Gurke|grün,Salat,Gemüse,sauer,lang
+Energydrink|Dose,wach,Koffein,Flügel,süß
+Pfeffer|Salz,Gewürz,scharf,schwarz,Mühle
+Speisekarte|Restaurant,bestellen,Essen,Kellner,Preise
+Avocado|grün,Kern,Toast,Guacamole,weich
+Milchreis|Zimt,süß,kochen,Zucker,weiß
+Strohhalm|trinken,Glas,saugen,Plastik,Cocktail
+Vegetarier|Fleisch,Gemüse,essen,Tiere,vegan
+Mitternachtssnack|Hunger,dunkel,Kühlschrank,essen,spät`,
+'Tiere und Natur':`Pinguin|Antarktis,Vogel,schwarz,Eis,watscheln
+Giraffe|Hals,lang,Afrika,hoch,Flecken
+Igel|Stacheln,Winterschlaf,Garten,rollen,klein
+Maulwurf|Erde,Hügel,blind,graben,Garten
+Schmetterling|Raupe,Flügel,bunt,fliegen,Bauch
+Schildkröte|Panzer,langsam,alt,Tier,Salat
+Faultier|langsam,Baum,hängen,schlafen,müde
+Regenwurm|Erde,Boden,lang,Vogel,kriechen
+Tintenfisch|Arme,Meer,acht,schwarz,Saugnäpfe
+Kaktus|Stacheln,Wüste,Pflanze,Wasser,grün
+Regenbogen|Farben,Sonne,Himmel,bunt,Goldtopf
+Vulkan|Lava,Ausbruch,Berg,heiß,Feuer
+Gewitter|Blitz,Donner,Regen,laut,Himmel
+Schneemann|Winter,Karotte,kalt,bauen,Kugeln
+Sonnenblume|gelb,Kerne,groß,Feld,Pflanze
+Papagei|sprechen,bunt,Vogel,Pirat,Schulter
+Mücke|stechen,jucken,Blut,Sommer,summen
+Eichhörnchen|Nüsse,Baum,Schwanz,rot,klettern
+Känguru|Australien,Beutel,hüpfen,boxen,Tasche
+Fledermaus|Nacht,Höhle,Vampir,fliegen,hängen
+Pferd|reiten,Stall,Sattel,Hufe,wiehern
+Hamster|Rad,Käfig,Backen,Haustier,klein
+Biene|Honig,stechen,gelb,summen,Blüte
+Wal|Meer,groß,Säugetier,Fontäne,blau
+Pilz|Wald,sammeln,giftig,Hut,Champignon
+Vollmond|Nacht,rund,Werwolf,Himmel,hell
+Ebbe|Flut,Meer,Wasser,Nordsee,Watt
+Erdbeben|wackeln,Boden,Katastrophe,Haus,Richter
+Tannenbaum|Weihnachten,Nadeln,grün,schmücken,Wald
+Krokodil|Zähne,Maul,grün,Reptil,Fluss
+Spinne|Netz,acht,Beine,Angst,Fliege
+Zebra|Streifen,schwarz,weiß,Pferd,Afrika
+Dackel|Hund,kurz,Beine,lang,Jäger
+Brennnessel|jucken,Pflanze,wehtun,Haut,Tee
+Chamäleon|Farbe,Zunge,tarnen,Echse,Augen
+Schnecke|langsam,Haus,Schleim,kriechen,Salat
+Löwe|Mähne,König,Afrika,brüllen,Katze
+Hahn|krähen,Huhn,morgens,Kamm,Bauernhof
+Nebel|sehen,weiß,Herbst,Wolke,feucht
+Wüste|Sand,heiß,Kamel,trocken,Sahara`,
+'Orte und Reisen':`Flughafen|Flugzeug,Koffer,starten,Terminal,Urlaub
+Campingplatz|Zelt,Wohnwagen,Urlaub,Natur,Schlafsack
+Eiffelturm|Paris,Frankreich,hoch,Stahl,Wahrzeichen
+Freibad|schwimmen,Sommer,Rutsche,Pommes,Becken
+Bahnhof|Zug,Gleis,Verspätung,fahren,ankommen
+Friedhof|Grab,tot,Beerdigung,Kreuz,Blumen
+Mallorca|Insel,Ballermann,Spanien,Urlaub,Party
+Oktoberfest|München,Bier,Zelt,Dirndl,Maß
+Bibliothek|Bücher,leise,lesen,ausleihen,Regal
+Krankenhaus|Arzt,Patient,Bett,Operation,Notaufnahme
+Zoo|Tiere,Käfig,Gehege,Eintritt,Affen
+Leuchtturm|Meer,Schiffe,Licht,Küste,hoch
+Pyramide|Ägypten,Pharao,Dreieck,Wüste,Grab
+Freizeitpark|Achterbahn,Eintritt,Spaß,anstehen,Karussell
+Tankstelle|Benzin,Auto,Diesel,bezahlen,voll
+Rathaus|Stadt,Bürgermeister,Heirat,Amt,Gebäude
+Skigebiet|Schnee,Piste,Lift,Alpen,Winter
+Kreuzfahrt|Schiff,Meer,Urlaub,Kabine,Hafen
+Jugendherberge|Klassenfahrt,schlafen,Stockbett,billig,Zimmer
+Venedig|Italien,Gondel,Wasser,Kanal,Karneval
+Chinesische Mauer|lang,Asien,Weltwunder,Stein,Weltall
+Fahrstuhl|hoch,Etage,Knopf,Treppe,stecken
+Autobahn|schnell,fahren,Raststätte,Tempo,Stau
+Reisepass|Ausweis,Grenze,Foto,Urlaub,Ausland
+Koffer|packen,Urlaub,Rollen,Kleidung,Gepäck
+Sauna|heiß,schwitzen,nackt,Aufguss,Holz
+Wartezimmer|Arzt,sitzen,Zeitschrift,krank,Termin
+Baumarkt|Holz,Schrauben,Werkzeug,kaufen,Heimwerker
+Diskothek|tanzen,Musik,Nacht,laut,Türsteher
+Hochhaus|Stockwerk,Stadt,groß,Fenster,Aufzug
+Bauernhof|Kühe,Traktor,Land,Stall,Milch
+Kino|Film,Popcorn,Leinwand,dunkel,Karten
+Strandkorb|Nordsee,sitzen,Sand,Wind,Meer
+Geisterbahn|gruseln,Kirmes,erschrecken,fahren,dunkel
+Gefängnis|Zelle,Gitter,Verbrecher,Strafe,Polizei
+Schloss Neuschwanstein|Bayern,König,Ludwig,Märchen,Disney
+Berliner Mauer|DDR,Osten,Westen,geteilt,gefallen
+Brandenburger Tor|Berlin,Säulen,Pferde,Wahrzeichen,Hauptstadt
+Schrebergarten|Laube,Gemüse,Verein,Zaun,Beet
+Jetlag|Flugzeug,müde,Zeit,Reise,schlafen`,
+'Film, Musik und Promis':`James Bond|Agent,007,England,Martini,Geheimdienst
+Harry Potter|Zauberer,Brille,Hogwarts,Narbe,Buch
+Titanic|Schiff,Eisberg,untergehen,Leonardo,Film
+Micky Maus|Disney,Ohren,Ente,Comic,Tier
+Darth Vader|Star Wars,schwarz,Vater,Maske,atmen
+Helene Fischer|Atemlos,Schlager,singen,blond,Nacht
+Superman|fliegen,Held,Umhang,rot,Clark
+Pippi Langstrumpf|Zöpfe,rot,Pferd,stark,Lindgren
+Taylor Swift|Sängerin,USA,blond,Konzert,Pop
+Michael Jackson|Moonwalk,Pop,Thriller,Handschuh,Sänger
+Dschungelcamp|Promis,Australien,Käfer,Prüfung,RTL
+Tatort|Sonntag,Krimi,Kommissar,Mord,Fernsehen
+Schneewittchen|Zwerge,Apfel,Märchen,Spiegel,vergiftet
+Rotkäppchen|Wolf,Großmutter,Wald,Korb,Märchen
+Batman|Fledermaus,Robin,Gotham,schwarz,Held
+Schlagzeug|Trommel,Stöcke,laut,Band,Rhythmus
+Gitarre|Saiten,spielen,Instrument,Band,zupfen
+Karaoke|singen,Mikrofon,Text,Lied,peinlich
+Oscar|Preis,Film,Hollywood,gold,Schauspieler
+Eurovision Song Contest|Europa,singen,Punkte,Länder,Lied
+Ohrwurm|Lied,Kopf,singen,Musik,hören
+Hollywood|Film,Schriftzug,USA,Stars,Kalifornien
+Asterix|Gallier,Obelix,Römer,Zaubertrank,Comic
+Biene Maja|Willi,gelb,Honig,Zeichentrick,fliegen
+Shrek|Oger,grün,Esel,Fiona,Sumpf
+Sherlock Holmes|Detektiv,Watson,London,Pfeife,Fall
+Popstar|berühmt,singen,Bühne,Musik,Fans
+Stuntman|Film,gefährlich,Schauspieler,Sprung,Double
+Heidi|Berge,Ziegen,Peter,Großvater,Schweiz
+Sandmann|schlafen,Kinder,Augen,abends,Fernsehen
+Spider-Man|Netz,Held,klettern,rot,Kostüm
+Barbie|Puppe,Ken,rosa,blond,Spielzeug
+Zirkus|Clown,Zelt,Manege,Tiere,Akrobat
+Festival|Musik,Zelt,Band,draußen,Bühne
+Trailer|Film,Kino,Vorschau,kurz,Ausschnitt
+Autogramm|Unterschrift,Star,Stift,Fan,schreiben
+Quizshow|Fragen,Antwort,Fernsehen,Kandidat,gewinnen
+Happy End|Film,Schluss,gut,glücklich,Liebe
+Seifenoper|Serie,Fernsehen,Drama,täglich,Folge
+Königin Elisabeth|England,Krone,London,Queen,Charles`,
+'Sport und Spiele':`Elfmeter|Fußball,Tor,schießen,Strafe,Punkt
+Schiedsrichter|Pfeife,Karte,Fußball,neutral,Regeln
+Abseits|Fußball,Linie,Stürmer,erklären,Fahne
+Marathon|laufen,lang,Kilometer,42,Ausdauer
+Schach|König,Brett,Dame,matt,Figuren
+Yoga|Matte,dehnen,entspannen,Atmung,Indien
+Minigolf|Loch,Ball,Schläger,Bahn,klein
+Boxen|Ring,Handschuhe,schlagen,Kampf,K. o.
+Tischtennis|Platte,Schläger,Ball,klein,China
+Kegeln|Kugel,Bahn,neun,umwerfen,Bowling
+Fallschirmspringen|Flugzeug,fallen,hoch,Mut,Luft
+Seilspringen|hüpfen,Schnur,schwingen,Kinder,Boxer
+Olympische Spiele|Ringe,Medaille,Sport,vier Jahre,Fackel
+Fitnessstudio|Gewichte,trainieren,Muskeln,Abo,Laufband
+Muskelkater|Sport,Schmerzen,Training,wehtun,Körper
+Formel 1|Rennen,Auto,schnell,Schumacher,Strecke
+Weltmeister|Pokal,gewinnen,Fußball,Titel,Turnier
+Verstecken|suchen,zählen,finden,Kinder,spielen
+Puzzle|Teile,Bild,zusammensetzen,Geduld,tausend
+Monopoly|Straßen,Geld,Gefängnis,Brettspiel,Hotel
+Würfel|sechs,Augen,werfen,Spiel,Zahl
+Poker|Karten,Bluff,Chips,Casino,Geld
+Flaschendrehen|Kreis,Party,küssen,zeigen,Pflicht
+Topfschlagen|Kindergeburtstag,Löffel,Augen,verbinden,heiß
+Trampolin|springen,Garten,hoch,hüpfen,Kinder
+Surfen|Welle,Brett,Meer,Hawaii,stehen
+Eishockey|Puck,Schläger,Schlittschuhe,kalt,Tor
+Judo|Gürtel,werfen,Matte,Kampf,Japan
+Rodeln|Schlitten,Schnee,Berg,runter,Winter
+Tauchen|Wasser,Flasche,atmen,Fische,unten
+Dartscheibe|Pfeil,werfen,Kneipe,Punkte,Mitte
+Spielkonsole|Controller,zocken,Nintendo,Fernseher,Playstation
+Kartenhaus|bauen,einstürzen,Stapel,wackelig,Turm
+Purzelbaum|rollen,Kopf,Turnen,vorwärts,Kinder
+Schwimmflügel|Kinder,Wasser,Arme,untergehen,aufblasen
+Eigentor|Fußball,falsch,Gegner,schießen,peinlich
+Tauziehen|Seil,Mannschaft,stark,Kraft,Seite
+Handstand|Kopf,Arme,Füße,umgekehrt,Turnen
+Kletterwand|hoch,Seil,Griffe,sichern,Halle
+Reise nach Jerusalem|Stuhl,Musik,setzen,Spiel,Kreis`,
+'Berufe und Menschen':`Zahnarzt|bohren,Mund,Karies,Angst,Praxis
+Feuerwehrmann|löschen,Brand,Schlauch,112,rot
+Friseur|Haare,schneiden,Schere,Salon,färben
+Lehrerin|Schule,Klasse,Unterricht,Noten,Schüler
+Pilot|Flugzeug,fliegen,Cockpit,Kapitän,Uniform
+Koch|Küche,Essen,Restaurant,Mütze,Herd
+Briefträger|Post,Hund,Paket,Fahrrad,gelb
+Bademeister|schwimmen,Pfeife,retten,Becken,rennen
+Pirat|Schiff,Augenklappe,Schatz,Säbel,Meer
+Detektiv|Fall,Lupe,Spuren,ermitteln,Krimi
+Bundeskanzler|Politik,Regierung,Berlin,Deutschland,Wahl
+Astronaut|Weltall,Rakete,Mond,Anzug,schweben
+Clown|Nase,Zirkus,lustig,rot,schminken
+Bäcker|Brot,Brötchen,früh,Teig,Mehl
+Polizist|Streife,Uniform,Verbrecher,blau,Handschellen
+Gärtner|Blumen,Pflanzen,Mörder,Rasen,Beet
+Türsteher|Club,Eingang,stark,reinkommen,Schlange
+Zwillinge|zwei,gleich,Geschwister,Geburt,ähnlich
+Schwiegermutter|Partner,Familie,Ehe,Drachen,Heirat
+Nachbar|nebenan,Haus,wohnen,Zaun,laut
+Babysitter|Kinder,aufpassen,Eltern,abends,Geld
+Vegetarischer Metzger|Fleisch,Tofu,Wurst,Tiere,Laden
+Influencer|Instagram,Follower,Werbung,Handy,berühmt
+Taxifahrer|Auto,Gast,gelb,bezahlen,Taxameter
+Müllmann|Tonne,Abfall,orange,früh,Lastwagen
+Praktikant|Kaffee,Firma,lernen,kurz,Schüler
+Zauberer|Hut,Kaninchen,Trick,Stab,verschwinden
+Richter|Gericht,Hammer,Urteil,Robe,Gesetz
+Hebamme|Baby,Geburt,Schwangerschaft,Krankenhaus,Mutter
+Einbrecher|stehlen,Haus,nachts,Maske,Polizei
+Wahrsagerin|Kugel,Zukunft,Karten,Hand,Zelt
+Kellner|Restaurant,bedienen,Tablett,Trinkgeld,bestellen
+Model|Laufsteg,schön,Fotos,Heidi,dünn
+Rentner|alt,Arbeit,Geld,Ruhestand,Zeit
+Vampir|Blut,Zähne,Dracula,Sarg,Knoblauch
+Bauarbeiter|Helm,Haus,Kran,Baustelle,pfeifen
+Langschläfer|Bett,aufstehen,spät,Wecker,müde
+Besserwisser|klug,recht,korrigieren,nerven,alles
+Teenager|jung,Pubertät,Alter,Eltern,Pickel
+Oma|Enkel,alt,Mutter,backen,Großvater`,
+'Technik und Internet':`Passwort|geheim,Konto,vergessen,einloggen,Zeichen
+Selfie|Foto,Handy,selbst,Kamera,Stick
+WLAN|Internet,Router,Empfang,Passwort,kabellos
+Ladekabel|Handy,Akku,Strom,Stecker,leer
+Emoji|Smiley,Gesicht,schreiben,Handy,Symbol
+Roboter|Maschine,Metall,Mensch,programmieren,künstlich
+Drohne|fliegen,Kamera,Propeller,Luft,steuern
+Navigationsgerät|Auto,Weg,Route,Stimme,links
+Bildschirm|Computer,sehen,Fernseher,flach,Glas
+Kopfhörer|Musik,Ohr,hören,Kabel,laut
+Spam|E-Mail,Werbung,Ordner,löschen,unerwünscht
+Videoanruf|Kamera,Zoom,telefonieren,sehen,Handy
+Mikrowelle|warm,Essen,schnell,Küche,piepen
+Rakete|Weltall,starten,Mond,fliegen,Silvester
+Elektroauto|laden,Strom,Tesla,Benzin,Batterie
+Drucker|Papier,Tinte,Büro,Patrone,Blatt
+Tastatur|tippen,Buchstaben,Computer,schreiben,Tasten
+Flugmodus|Handy,ausschalten,Empfang,Flugzeug,offline
+Sprachnachricht|WhatsApp,aufnehmen,reden,hören,lang
+Hashtag|Raute,Instagram,Zeichen,Twitter,Wort
+Suchmaschine|Google,Internet,finden,Fragen,eingeben
+Online-Shopping|Internet,bestellen,Paket,Amazon,kaufen
+Zeitmaschine|Zukunft,Vergangenheit,reisen,Uhr,zurück
+Taschenrechner|Mathe,Zahlen,plus,tippen,Schule
+Fahrradklingel|Lenker,läuten,Weg,Geräusch,bimmeln
+Rauchmelder|Feuer,piepen,Decke,Alarm,Batterie
+Windrad|Strom,drehen,Energie,groß,Flügel
+Glühbirne|Licht,Lampe,hell,Edison,Fassung
+Schallplatte|Musik,schwarz,rund,drehen,Vinyl
+Thermometer|Temperatur,Fieber,Grad,messen,warm
+Bohrmaschine|Loch,Wand,laut,Dübel,Werkzeug
+Funkloch|Handy,Empfang,Netz,telefonieren,Land
+Update|neu,Handy,installieren,Version,Software
+Podcast|hören,reden,Folge,Spotify,Radio
+Meme|lustig,Bild,Internet,Text,teilen
+Blitzer|schnell,Auto,Foto,Strafe,Polizei
+Geldautomat|Bank,abheben,Karte,PIN,Scheine
+Satellit|Weltall,Erde,Signal,Umlaufbahn,Fernsehen
+Künstliche Intelligenz|Computer,Roboter,ChatGPT,schlau,Mensch
+Akkuschrauber|drehen,Werkzeug,Bohrer,Möbel,laden`,
+'Feiern und Gefühle':`Hochzeit|heiraten,Kleid,Ring,Braut,Kirche
+Geburtstag|Kuchen,Geschenke,älter,feiern,Kerzen
+Silvester|Feuerwerk,Neujahr,Mitternacht,Sekt,Dezember
+Weihnachtsmann|Geschenke,Bart,rot,Rentier,Dezember
+Ostereier|suchen,Hase,bunt,bemalen,verstecken
+Karneval|Kostüm,Köln,verkleiden,Umzug,Februar
+Halloween|Kürbis,Süßes,gruselig,Oktober,verkleiden
+Kater|Alkohol,Kopfschmerzen,Katze,morgens,betrunken
+Eifersucht|Partner,Liebe,fremdgehen,Gefühl,neidisch
+Liebeskummer|traurig,Trennung,Herz,weinen,verlassen
+Erstes Date|treffen,kennenlernen,Restaurant,nervös,verliebt
+Kuss|Lippen,Mund,Liebe,Zunge,Wange
+Lampenfieber|Bühne,nervös,Auftritt,aufgeregt,Publikum
+Langeweile|nichts,tun,Zeit,öde,warten
+Schadenfreude|lachen,Pech,andere,Gefühl,gemein
+Heimweh|Zuhause,vermissen,Kinder,traurig,weg
+Gänsehaut|kalt,Arme,Haare,gruselig,frieren
+Muttertag|Mai,Blumen,Eltern,Sonntag,Frühstück
+Polonaise|hintereinander,Schultern,Party,Schlange,tanzen
+Luftballon|aufblasen,platzen,Helium,bunt,Geburtstag
+Konfetti|bunt,Papier,werfen,Karneval,klein
+Überraschungsparty|geheim,Geburtstag,verstecken,rufen,Gäste
+Trinkspruch|Glas,anstoßen,Prost,Rede,Alkohol
+Junggesellenabschied|Hochzeit,Freunde,feiern,Alkohol,letzter
+Adventskalender|24,Türchen,Dezember,Schokolade,öffnen
+Wunderkerze|Funken,Silvester,anzünden,Hand,brennen
+Glücksbringer|Klee,Schwein,vier,Pech,Talisman
+Mutprobe|trauen,Angst,Freunde,gefährlich,beweisen
+Schluckauf|hicksen,Luft,anhalten,erschrecken,trinken
+Albtraum|schlafen,schlecht,Nacht,Angst,aufwachen
+Umarmung|Arme,drücken,Begrüßung,trösten,nah
+Lachanfall|Witz,lustig,aufhören,Tränen,Bauch
+Notlüge|Wahrheit,ehrlich,Ausrede,schwindeln,erfinden
+Rosenmontag|Karneval,Köln,Umzug,Bonbons,Februar
+Tanzkurs|Walzer,Schritte,lernen,Partner,Hochzeit
+Klassentreffen|Schule,früher,Mitschüler,wiedersehen,Jahre
+Ehering|Finger,Gold,heiraten,Schmuck,verheiratet
+Brautstrauß|werfen,Blumen,Hochzeit,fangen,Kleid
+Höhenangst|Turm,runter,schwindelig,tief,Leiter
+Valentinstag|Februar,Rosen,Liebe,Herz,Pralinen`
+};
+const TABU_CATS = Object.keys(TABU_CARDS), TABU_MIN = 4, TABU_CHECK = 20;
+const tabuList = cat => TABU_CARDS[cat].split('\n').map(l => { const [w, no] = l.split('|'); return { cat, w, no:no.split(',') }; });
+const tabuPts = (r, cost) => r === 'hit' ? 1 : r === 'bad' || (r === 'skip' && cost) ? -1 : 0;
+const tabuSum = (log, cost) => log.reduce((s, x) => s + tabuPts(x.r, cost), 0);
+const tabuText = n => (n < 0 ? '−' : '') + Math.abs(n) + (Math.abs(n) === 1 ? ' Punkt' : ' Punkte');
+let tabuTimer = null, tabuTick = null, tabuRow = null, tabuFelt = '';
+function tabuStart(r){
+  I = { game:'tabu', phase:'teams', round:1, rounds:r.rounds, step:1, no:0, time:r.time, cost:r.cost, sound:r.sound, cats:pickedCats('tabu', r), teams:[], old:{}, pl:{}, order:[], turn:0, who:null, card:null, log:[], fine:[], prev:null, end:0 };
+  boardUnlock(); teamStart(); boardJoin(); partyPush();
+}
+const tabuBeep = notes => { if (I && I.sound) boardTune(notes); };
+// Jedes Team braucht jemanden, der erklärt, und jemanden, der rät
+function tabuReady(force){
+  const on = onlineKeys(), alone = I.teams.find((_, i) => { const n = boardTeam(i).length; return n && boardTeam(i).filter(k => on.has(k)).length < 2; });
+  if (alone) { if (force) toast('„' + alone.n + '“ braucht mindestens 2 verbundene Spieler.'); return false; }
+  if (!teamReady(force)) return false;
+  for (const t of I.teams) t.n0 = 0;
+  I.who = tabuNextWho(I.turn); tabuGo('get'); return true;
+}
+function tabuGo(phase, secs){
+  I.phase = phase; I.step++; I.fine = []; I.end = secs ? fbNow() + secs * 1000 : 0; tabuRow = null; tabuWait();
+}
+// Handys zählen selbst herunter. Das Haupthandy wartet etwas länger, damit das letzte Tippen noch ankommt.
+function tabuWait(){
+  clearTimeout(tabuTimer); tabuTimer = null;
+  if (!I || !I.end || !['play', 'result'].includes(I.phase)) return;
+  const end = I.end;
+  tabuTimer = setTimeout(() => {
+    tabuTimer = null;
+    if (!I || I.game !== 'tabu' || I.end !== end) return;
+    if (I.phase === 'play') tabuStop(); else { I.end = 0; I.step++; }
+    partyPush();
+  }, Math.max(0, end - fbNow()) + (I.phase === 'play' ? 700 : 0));
+}
+// Erklären soll, wer im Team bisher am seltensten dran war. Wer später dazukommt, muss nichts aufholen.
+function tabuNextWho(i){
+  const on = onlineKeys(), all = boardTeam(i).sort(), l = all.some(k => on.has(k)) ? all.filter(k => on.has(k)) : all;
+  const known = l.map(k => I.pl[k].ex).filter(n => n !== undefined), low = known.length ? Math.min(...known) : 0;
+  for (const k of l) if (I.pl[k].ex === undefined) I.pl[k].ex = low;
+  return l.find(k => I.pl[k].ex === Math.min(...l.map(x => I.pl[x].ex))) ?? null;
+}
+// Welches Team als Nächstes erklärt. In jeder Runde ist jedes Team einmal dran, null heißt Spielende.
+function tabuPlan(){
+  const n = I.teams.length, ring = Array.from({ length:n }, (_, i) => (I.turn + 1 + i) % n).filter(i => boardTeam(i).length);
+  const now = ring.find(i => (I.teams[i].n0 || 0) < I.round);
+  if (now !== undefined) return { turn:now, round:I.round };
+  return I.round < I.rounds && ring.length ? { turn:ring[0], round:I.round + 1 } : null;
+}
+function tabuDraw(){
+  let pool = I.cats.filter(c => TABU_CARDS[c]).flatMap(tabuList);
+  if (!pool.length) pool = TABU_CATS.flatMap(tabuList);
+  let used = store.get('tabuUsed', []), free = pool.filter(c => !used.includes(c.w));
+  if (!free.length) { const all = new Set(pool.map(c => c.w)), now = I.log.map(x => x.w); used = used.filter(w => !all.has(w) || now.includes(w)); free = pool.filter(c => !now.includes(c.w)); if (!free.length) free = pool; }
+  I.card = free[rnd(free.length)];
+  store.set('tabuUsed', [...used, I.card.w].slice(-1500));
+}
+function tabuPlay(){
+  if (!I.who || !I.pl[I.who]) return false;
+  I.prev = null; I.log = []; I.no++; I.pl[I.who].ex = (I.pl[I.who].ex || 0) + 1;
+  tabuDraw(); tabuGo('play', I.time); return true;
+}
+function tabuMark(r){
+  I.log.push({ w:I.card.w, r }); I.step++; tabuDraw();
+  tabuBeep(r === 'bad' ? '400 A2:3' : r === 'hit' ? '600 E5 A5' : '600 E4');
+}
+// Die Karte, die beim Ablauf offen war, steht mit in der Liste: Vielleicht kam die Lösung gerade noch rechtzeitig
+function tabuStop(){
+  I.log.push({ w:I.card.w, r:'open' }); I.card = null;
+  tabuGo('result', TABU_CHECK); tabuBeep('300 A4 A4 A4:3');
+}
+// Jede Änderung gibt allen noch einmal Zeit zum Prüfen
+function tabuSet(i, r, k){
+  const x = I.log[i];
+  if (I.phase !== 'result' || !x || !['hit', 'bad', 'skip'].includes(r) || x.r === r) return false;
+  x.r = r; I.step++; I.fine = k ? [k] : []; I.end = fbNow() + TABU_CHECK * 1000; tabuWait(); return true;
+}
+const tabuOpen = () => { if (I.phase !== 'result' || !I.end) return []; const on = onlineKeys(); return Object.keys(I.pl).filter(k => on.has(k) && !I.fine.includes(k)); };
+function tabuNext(){
+  const plan = (I.teams[I.turn].n0 = I.round, tabuPlan());
+  I.prev = { turn:I.turn, who:I.who, whoName:I.whoName, round:I.round, log:I.log, s:I.teams[I.turn].s };
+  I.teams[I.turn].s += tabuSum(I.log, I.cost); I.log = [];
+  if (!plan) { tabuOver(); return; }
+  Object.assign(I, plan); I.who = tabuNextWho(I.turn); tabuGo('get'); partyPush();
+}
+// Zu schnell weitergegangen: zurück zur letzten Liste, solange der nächste Zug noch nicht läuft
+const tabuCanBack = () => !!(I && I.phase === 'get' && I.prev);
+function tabuBack(){
+  if (!tabuCanBack()) return;
+  const { s, ...old } = I.prev; I.prev = null;
+  Object.assign(I, old); I.teams[I.turn].s = s; tabuGo('result', TABU_CHECK); partyPush();
+}
+function tabuSkip(){
+  I.prev = null; I.teams[I.turn].n0 = I.round;
+  const plan = tabuPlan(); if (!plan) { tabuOver(); return; }
+  Object.assign(I, plan); I.who = tabuNextWho(I.turn); tabuGo('get'); partyPush();
+}
+function tabuOver(){
+  clearTimeout(tabuTimer); tabuTimer = null;
+  const live = I.teams.map((_, i) => i).filter(i => boardTeam(i).length), max = Math.max(...live.map(i => I.teams[i].s)), best = live.filter(i => I.teams[i].s === max);
+  for (const p of Object.values(I.pl)) { p.score = p.team == null ? 0 : I.teams[p.team].s; p.plus = 0; }
+  I.winners = best.length < live.length ? Object.keys(I.pl).filter(k => best.includes(I.pl[k].team)) : [];
+  I.phase = 'over'; I.step++; I.end = 0; I.card = null; I.prev = null;
+  eveAdd(GAME_NAMES.tabu, Object.entries(I.pl).map(([key, p]) => ({ key, name:p.name, score:p.score, won:I.winners.includes(key), group:p.team })));
+  partyPush(); store.del(PARTY.tabu.key);
+}
+function tabuSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin();
+  if (I.phase !== 'teams') {
+    if (I.teams.filter((_, i) => boardTeam(i).length).length < 2) { toast('Es ist nur noch ein Team da.'); tabuOver(); return; }
+    if (I.phase === 'play' && !I.pl[I.who]) tabuStop();
+    if (I.phase === 'get') {
+      if (!boardTeam(I.turn).length) { tabuSkip(); return; }
+      if (!I.pl[I.who] || I.pl[I.who].team !== I.turn) { I.who = tabuNextWho(I.turn); I.step++; }
+    }
+    if (I.phase === 'result' && I.end && !tabuOpen().length) { I.end = 0; I.step++; }
+  }
+  tabuWait(); partyPush();
+}
+function tabuAction(k, a){
+  const p = I.pl[k], now = a.step === I.step;
+  if (!p) return;
+  if (I.phase === 'teams') { if (!now || !teamAction(k, a)) return; if (a.t === 'ready') tabuReady(false); }
+  else if (I.phase === 'get' && now && p.team === I.turn && a.t === 'lead') { I.who = k; I.step++; }
+  else if (I.phase === 'get' && now && k === I.who && a.t === 'go') { if (!tabuPlay()) return; }
+  else if (I.phase === 'play' && now && k === I.who && (a.t === 'hit' || a.t === 'skip')) tabuMark(a.t);
+  // Der Buzzer gilt der Karte, die beim Drücken zu sehen war, auch wenn sie im selben Moment schon erraten wurde
+  else if (a.t === 'tabu' && a.no === I.no && p.team !== I.turn && I.phase === 'play') {
+    if (a.i === I.log.length) tabuMark('bad');
+    else if (a.i === I.log.length - 1 && I.log[a.i].r !== 'bad') { I.log[a.i].r = 'bad'; I.step++; tabuBeep('400 A2:3'); }
+    else return;
+  }
+  else if (a.t === 'tabu' && a.no === I.no && p.team !== I.turn && I.phase === 'result' && a.i === I.log.length - 1 && I.log[a.i].r === 'open') { if (!tabuSet(a.i, 'bad', null)) return; }
+  else if (a.t === 'set' && a.no === I.no && p.team !== I.turn) { if (!tabuSet(a.i, a.r, k)) return; }
+  else if (I.phase === 'result' && now && a.t === 'fine') { if (!I.fine.includes(k)) I.fine.push(k); if (!tabuOpen().length) { tabuNext(); return; } }
+  else if (I.phase === 'result' && now && a.t === 'next' && !I.end) { tabuNext(); return; }
+  else return;
+  partyPush();
+}
+function tabuForce(){
+  if (I.phase === 'teams') { if (!tabuReady(true)) return; }
+  else if (I.phase === 'get') { tabuSkip(); return; }
+  else if (I.phase === 'play') tabuStop();
+  else { tabuNext(); return; }
+  partyPush();
+}
+const tabuRedraw = () => { if (!$('#pplay').hidden && seat.room) drawParty(seat.room, seat.room.state); else renderParty(); };
+// Tippen auf dem Haupthandy, egal ob es in der Mitte liegt oder mitspielt
+function tabuHost(act, v){
+  if (!partyRunning()) return;
+  if (I.phase === 'teams') { teamClick(act, v, partyState(), null); return; }
+  if (act === 'row') { tabuRow = tabuRow === v ? null : v; tabuRedraw(); }
+  if (act === 'set') { const [i, r] = v.split(','); tabuRow = null; if (tabuSet(Number(i), r, selfActive() ? nameKey(selfPlay().name) : null)) partyPush(); else tabuRedraw(); }
+  if (act === 'back') tabuBack();
+}
+// Die Karte bekommen nur, wer erklärt, und die Gegner. Listen als Text, weil Firebase leere Listen weglässt.
+function tabuState(){
+  const on = onlineKeys(), pl = {}, sec = {}, play = I.phase === 'play', res = I.phase === 'result', plus = play || res ? tabuSum(I.log, I.cost) : 0, plan = res ? (() => { const n = I.teams[I.turn].n0; I.teams[I.turn].n0 = I.round; const p = tabuPlan(); I.teams[I.turn].n0 = n; return p; })() : null;
+  if (I.who && I.pl[I.who]) I.whoName = I.pl[I.who].name;
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, team:p.team, score:p.team == null ? 0 : I.teams[p.team].s, plus:0, ready:!!p.ready, on:on.has(k) };
+    if (play && I.card && (k === I.who || p.team !== I.turn)) sec[k] = { w:I.card.w, no:I.card.no.join('|'), cat:I.card.cat };
+  }
+  const last = play && I.log.length ? I.log[I.log.length - 1] : null;
+  return { game:'tabu', mode:'tabu', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, no:I.no, call:I.no, pl, sec, turn:I.turn, who:I.who, whoName:I.whoName || '', end:I.end || 0, time:I.time, cost:!!I.cost, n:I.log.length, last,
+    log:JSON.stringify(play ? I.log.filter(x => x.r !== 'skip') : I.log), wait:JSON.stringify(tabuOpen()), nextTeam:plan ? plan.turn : null,
+    teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id, n:t.n, c:t.c, cap:teamCap(i), s:t.s + (i === I.turn ? plus : 0), m:boardTeam(i).map(k => I.pl[k].name) }))), winners:I.winners || null, kicked:room.kicked };
+}
+const TABU_WORD = { hit:'erraten', bad:'verbotenes Wort', skip:'übersprungen', open:'nicht mehr geschafft' };
+const tabuHead = (title, sub, o) => headHtml(title, sub, { ...o, left:true }).replace('class="bleft"', 'class="tabclock"');
+const tabuCard = (sec, n) => '<div class="gq tabcard"><div class="brtop"><span>' + esc(sec.cat) + '</span><small>Begriff ' + n + '</small></div><h2>' + esc(sec.w) + '</h2><ul aria-label="Verbotene Wörter">' + sec.no.split('|').map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>';
+function tabuHtml(st, me){
+  const teams = JSON.parse(st.teams || '[]'), log = JSON.parse(st.log || '[]'), my = me && st.pl[me] ? st.pl[me].team : null, tn = i => teams[i] ? teams[i].n : '', boss = !tv.code && !!I;
+  const live = teams.map((t, i) => ({ ...t, i })).filter(t => t.m.length || t.s), rank = [...live].sort((a, b) => b.s - a.s);
+  const btn = (act, label, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '">' + esc(label) + '</button>', note = t => '<p class="status">' + esc(t) + '</p>';
+  if (st.phase === 'over') {
+    const best = [...new Set((st.winners || []).map(k => st.pl[k] && st.pl[k].team))].filter(i => i !== undefined);
+    return (best.length ? winHtml(best.map(tn), false, '', tabuText(teams[best[0]].s)) : whoHtml(GAME_NAMES.tabu, 'Unentschieden', '')) +
+      '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + rank.map(t => '<div class="rrow' + (best.includes(t.i) ? ' w' : '') + '"><span class="rk">' + (1 + rank.filter(x => x.s > t.s).length) + '.</span><span class="rn">' + esc(t.n) + '<small>' + esc(t.m.join(', ')) + '</small></span><span class="rs">' + plainPts(t.s) + '</span></div>').join('') + '</div>' + eveBox(st.eve, me);
+  }
+  if (st.phase === 'teams') return teamsHtml(st, me, teams) + (teams.some(t => t.m.length === 1) ? note('Jedes Team braucht mindestens 2 Leute.') : '');
+  const bar = '<div class="brside"><div class="brteams">' + rank.map(t => '<div class="' + (t.i === st.turn ? 'hot' : '') + '">' + teamPin(t) + '<b>' + esc(t.n) + '</b><span>' + plainPts(t.s) + '</span></div>').join('') + '</div></div>';
+  const pin = teamPin(teams[st.turn]), who = st.whoName, ours = my !== null && my === st.turn, mine = !!me && st.who === me;
+  if (st.phase === 'get') {
+    const back = boss && tabuCanBack() ? '<button type="button" class="nav sm brback" data-act="back">Letzte Wertung ändern</button>' : '';
+    const h = mine ? headHtml('Du erklärst gleich', roundText(st) + '. Dein Team rät, du hast ' + st.time + ' Sekunden.', { pin }) + '<div class="result info">Beschreib den Begriff, ohne ihn, Teile davon oder eins der fünf verbotenen Wörter zu sagen. Übersetzungen und Gesten zählen auch nicht.</div><div class="actions">' + btn('go', 'Zeit starten') + '</div>'
+      : ours ? headHtml(who + ' erklärt gleich', roundText(st) + '. Ruft laut, was gemeint sein könnte.', { pin }) + '<div class="result info capinfo"><span>' + esc(who) + ' startet die Zeit.</span><button type="button" class="nav sm" data-act="lead">Ich erkläre</button></div>'
+      : headHtml(tn(st.turn) + ' ist dran', roundText(st) + '. ' + who + ' erklärt.', { pin }) + (me ? '<div class="result info">Ihr passt auf: Gleich seht ihr die Karte mit. Fällt ein verbotenes Wort, drückt den Buzzer.</div>' : '');
+    return h + back + bar;
+  }
+  if (st.phase === 'play') {
+    const sec = me && (st.sec || {})[me], l = st.last, news = l && l.r === 'bad' ? '<p class="tabnews bad">„' + esc(l.w) + '“: verbotenes Wort!</p>' : l && l.r === 'hit' ? '<p class="tabnews ok">„' + esc(l.w) + '“ ist erraten.</p>' : '<p class="tabnews">' + (l ? 'Übersprungen.' : '&nbsp;') + '</p>';
+    if (sec && mine) return tabuHead('Du erklärst', 'Diese fünf Wörter sind verboten.', { pin }) + tabuCard(sec, st.n + 1) + '<div class="actions two tabgo">' + btn('skip', st.cost ? 'Weiter (−1)' : 'Weiter', 'secondary') + btn('hit', 'Erraten') + '</div>' + news;
+    if (sec) return tabuHead('Pass auf ' + who + ' auf', 'Fällt eins der Wörter, drück den Buzzer.', { pin }) + tabuCard(sec, st.n + 1) + '<button type="button" class="buzzer tabbuzz" data-act="tabu">Verboten!</button>' + news;
+    const hits = log.filter(x => x.r === 'hit');
+    return tabuHead(ours ? 'Ratet!' : tn(st.turn) + ' ist dran', who + ' erklärt.', { pin, cls:'tabbig' }) + news + '<div class="box tabhits"><div class="boxhead"><h2>' + (hits.length || 'Noch nichts') + ' erraten</h2>' + (log.length > hits.length ? '<span class="bad">' + (log.length - hits.length) + '-mal verboten</span>' : '') + '</div>' + (hits.length ? '<div class="tchips">' + hits.map(x => '<span class="tchip">' + esc(x.w) + '</span>').join('') + '</div>' : '') + '</div>' + bar;
+  }
+  // Auflösung: Gegner und Haupthandy können jede Wertung ändern
+  const wait = JSON.parse(st.wait || '[]'), can = boss || (my !== null && !ours), sum = tabuSum(log, st.cost), hits = log.filter(x => x.r === 'hit').length;
+  const rows = log.map((x, i) => { const open = can && tabuRow === String(i);
+    return '<div class="brtry"><i class="mk ' + (x.r === 'hit' ? 'ok' : x.r === 'bad' ? 'bad' : 'none') + '" aria-hidden="true">' + (x.r === 'hit' ? '✓' : x.r === 'bad' ? '✗' : '–') + '</i><span><b>' + esc(x.w) + '</b><small>' + TABU_WORD[x.r] + '</small></span><em class="' + (tabuPts(x.r, st.cost) > 0 ? 'ok' : tabuPts(x.r, st.cost) < 0 ? 'bad' : '') + '">' + signed(tabuPts(x.r, st.cost)) + '</em>' +
+      (can ? '<button type="button" class="nav sm" data-act="row" data-v="' + i + '" aria-expanded="' + open + '" aria-label="Wertung für ' + esc(x.w) + ' ändern">Ändern</button>' : '') + '</div>' +
+      (open ? '<div class="seg tabseg">' + [['hit', 'Erraten'], ['bad', 'Verboten'], ['skip', 'Zählt nicht']].map(([r, t]) => '<button type="button" class="' + (x.r === r ? 'on' : '') + '" aria-pressed="' + (x.r === r) + '" data-act="set" data-v="' + i + ',' + r + '">' + (r === 'skip' && st.cost ? 'Übersprungen' : t) + '</button>').join('') + '</div>' : ''); }).join('');
+  const go = !me ? (wait.length ? note(wait.length === 1 ? st.pl[wait[0]].name + ' prüft noch die Wertung.' : wait.length + ' prüfen noch die Wertung.') : note('Weiter geht’s am Handy.')) : wait.includes(me) ? '<div class="actions">' + btn('fine', 'Passt so', 'secondary') + '</div>' + note(can ? 'Stimmt etwas nicht? Tippe auf „Ändern“.' : 'Stimmt etwas nicht? Sagt es den Gegnern, sie können es ändern.')
+    : wait.length ? note(wait.length > 3 ? 'Warte auf ' + wait.length + ' andere …' : listNames(wait.map(k => st.pl[k].name)) + (wait.length > 1 ? ' prüfen' : ' prüft') + ' noch die Wertung.') : '<div class="actions">' + btn('next', st.nextTeam === null || st.nextTeam === undefined ? 'Zum Endstand' : 'Weiter mit ' + tn(st.nextTeam)) + '</div>';
+  return (wait.length ? tabuHead : headHtml)(tn(st.turn) + ': ' + tabuText(sum), 'Zeit um! ' + who + ' hat erklärt, ' + (hits || 'nichts') + ' erraten.', { pin, cls:sum > 0 ? 'good' : sum < 0 ? 'no' : '' }) + '<div class="box brtries">' + rows + '</div>' + go + bar;
+}
+function tabuAfter(st, me){
+  teamSheetEnd(st);
+  if (st.phase !== 'result') tabuRow = null;
+  const buzz = st.phase === 'play' && st.last && st.last.r === 'bad' ? st.no + '|' + st.n + '|' + st.last.w : '';
+  if (buzz && buzz !== tabuFelt && me && navigator.vibrate) { try { navigator.vibrate(250); } catch {} }
+  tabuFelt = buzz;
+  if (!st.end) return;
+  document.querySelectorAll('.tabclock').forEach(e => { e.dataset.end = st.end; });
+  if (!tabuTick) tabuTick = setInterval(tabuCount, 200);
+  tabuCount();
+}
+function tabuCount(){
+  const l = document.querySelectorAll('.tabclock');
+  if (!l.length) { clearInterval(tabuTick); tabuTick = null; return; }
+  l.forEach(e => { const s = Math.max(0, Math.ceil((Number(e.dataset.end) - fbNow()) / 1000)); if (e.textContent !== String(s)) e.textContent = s; e.classList.toggle('low', s <= 10); });
+}
+function tabuClick(act, v, st, b){
+  if (act === 'team') { send({ t:'team', i:v, step:st.step }); return true; }
+  if (st.phase === 'teams' && teamClick(act, v, st, seat.key)) return true;
+  if (['row', 'set', 'back'].includes(act) && I) { tabuHost(act, v); return true; }
+  if (act === 'row') { tabuRow = tabuRow === v ? null : v; tabuRedraw(); return true; }
+  if (act === 'set') { const [i, r] = v.split(','); tabuRow = null; send({ t:'set', i:Number(i), r, no:st.no }); tabuRedraw(); return true; }
+  if (!['ready', 'lead', 'go', 'hit', 'skip', 'tabu', 'fine', 'next'].includes(act)) return false;
+  b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500);
+  send(act === 'tabu' ? { t:'tabu', no:st.no, i:st.n } : { t:act, step:st.step });
+  return true;
+}
 /* ---------- Gemeinsamer Unterbau ----------
    Ein neues Spiel für den Warteraum braucht einen Eintrag hier, einen in GAME_NAMES und eine Karte in GAMES. */
 /* ---------- Wer bin ich? ----------
@@ -10540,6 +11164,13 @@ const PARTY = {
     rules:[['So oft erzählt jeder', 'laps', [[1, 'Einmal'], [2, 'Zweimal'], [3, 'Dreimal']]]],
     start:kinoStart, state:kinoState, html:kinoHtml, sync:kinoSync, action:kinoAction, force:kinoForce, keep:kinoKeep, click:kinoClick,
     label:() => ({ hint:'Jemand anderes erzählt', lay:'Weiter ohne zu warten', vote:'Jetzt auflösen' })[I.phase] || 'Weiter', extra:() => null },
+  tabu:{ key:'tabuMatch', store:'tabu', min:TABU_MIN, defaults:{ rounds:4, time:60, cost:false, sound:true }, cats:TABU_CATS, short:'Erklärt Begriffe, ohne die verbotenen Wörter zu sagen. In Teams, ab 4 Spielern.', next:'Weiter',
+    text:'Zwei oder mehr Teams. Einer erklärt dem eigenen Team so viele Begriffe wie möglich, ohne die verbotenen Wörter zu sagen. Die Gegner passen am Handy auf. Du brauchst kein Spotify.',
+    foot:'Punkte: Jeder erratene Begriff bringt 1 Punkt, jedes verbotene Wort kostet 1. Verboten sind auch der Begriff selbst, Teile davon, Übersetzungen und Gesten. Nach jedem Zug seht ihr alle Begriffe in einer Liste. Die Gegner und das Haupthandy können dort jede Wertung ändern. Weiter geht es, wenn alle zugestimmt haben oder nach ' + TABU_CHECK + ' Sekunden ohne Änderung. In jeder Runde ist jedes Team einmal dran, erklärt wird reihum. Jedes Team braucht mindestens 2 Leute.',
+    how:'Einer erklärt dem eigenen Team Begriffe, ohne die fünf verbotenen Wörter auf der Karte zu sagen. Die Gegner sehen die Karte mit und drücken den Buzzer, wenn doch eins fällt. Jeder erratene Begriff bringt einen Punkt.',
+    rules:[['Runden', 'rounds', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']]], ['Zeit pro Zug', 'time', [[45, '45 s'], [60, '60 s'], [90, '90 s']]], ['Überspringen', 'cost', [[false, 'Kostenlos'], [true, 'Kostet 1 Punkt']]], ['Töne am Haupthandy', 'sound', [[true, 'An'], [false, 'Aus']]]],
+    start:tabuStart, stop:() => { clearTimeout(tabuTimer); tabuTimer = null; boardTuneStop(); }, state:tabuState, html:tabuHtml, sync:tabuSync, action:tabuAction, force:tabuForce, after:tabuAfter, click:tabuClick, host:tabuHost,
+    main:() => ['teams', 'result'].includes(I.phase), label:() => ({ teams:'Los geht’s', get:'Team überspringen', play:'Zeit beenden' })[I.phase] || 'Weiter', extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : null },
   face:{ key:'faceMatch', store:'face', min:2, defaults:{ mode:'team', rounds:3, size:24 }, cats:[], leastCats:0, short:'Fragen stellen, Figuren wegklappen, die geheime Figur finden. Ab 2 Spielern, auch in Teams.', next:'Nächste Runde',
     text:'Jedes Team hat eine geheime Figur. Stellt den anderen laut Ja-oder-Nein-Fragen und klappt am Handy alle Figuren weg, die nicht passen. Du brauchst kein Spotify.',
     foot:'Wer die gesuchte Figur zuerst findet, bekommt 1 Punkt, und die Runde ist vorbei. Ein falscher Tipp kostet den Zug. Bei zwei Teams sucht ihr gegenseitig eure Figuren, bei mehr Teams sucht jedes die Figur vom nächsten. In Teams dürfen alle Figuren wegklappen, aber nur der Teamleiter antwortet und tippt.',
@@ -14709,7 +15340,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500, tabuUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -14847,6 +15478,8 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' },
   { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[118, 78, -14, '#2A2560', '<circle cx="12" cy="-26" r="13" fill="#FFF3D6"/><path d="M-36 20q9-8 18 0t18 0 18 0 18 0v34h-72z" fill="#3E7CC4"/>'], [272, 78, 14, '#1F6B5E', '<path d="M-30 40V10l30-28 30 28v30z" fill="#FFC94D"/><path d="M-9 40V18H9v22z" fill="#5A3826"/>'], [195, 70, 0, '#FFF3D6', '<path d="M-32 4C-18-16 18-16 32 4 18 24-18 24-32 4z" fill="#fff"/><circle cy="4" r="14" fill="#D9569F"/><circle cy="4" r="6.500" fill="#430C3B"/>']].map(([x, y, r, c, in_]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-42" y="-60" width="84" height="122" rx="12" fill="#fff"/><rect x="-36" y="-54" width="72" height="110" rx="8" fill="' + c + '"/>' + in_ + '</g>').join('') + '</svg>' },
+  { name:'Verbotene Wörter', desc:'Erklären in Teams, ab 4 Spielern', cls:'gtabu', open:() => openParty('tabu'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><path d="M92 14h206a22 22 0 0 1 22 22v52a22 22 0 0 1-22 22H176l-34 26v-26H92a22 22 0 0 1-22-22V36a22 22 0 0 1 22-22z" fill="#fff"/><g fill="#5C0A14"><rect x="98" y="38" width="96" height="14" rx="7"/><rect x="98" y="70" width="60" height="14" rx="7"/></g><g transform="translate(262 62)" fill="none" stroke="#D91F36" stroke-width="10"><circle r="29"/><path d="M-20-20 20 20" stroke-linecap="round"/></g></svg>' },
   { name:'Wer bin ich?', desc:'Figuren raten, auch im Team', cls:'gface', open:() => openParty('face'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [['Cleo', 77], ['Fiete', 195], ['Lotte', 313]].map(([n, x]) => '<rect x="' + (x - 51) + '" y="12" width="102" height="112" rx="16" fill="#fff"/><svg x="' + (x - 45) + '" y="18" width="90" height="100"' + faceSvg(FACE_LIST.findIndex(f => f.n === n)).slice(4)).join('') + '</svg>' }
 ];;;
