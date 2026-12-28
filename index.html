@@ -156,6 +156,8 @@ textarea.field{min-height:5rem;resize:vertical}
 .gcard.gwolf .gfoot{background:rgba(10,10,30,.84)}
 .gcard.gten{background:linear-gradient(160deg,#4A4A52,#232327 55%,#0E0E10)}
 .gcard.gten .gfoot{background:rgba(8,8,10,.84)}
+.gcard.gspion{background:linear-gradient(160deg,#2596C4,#12587D 55%,#072A41)}
+.gcard.gspion .gfoot{background:rgba(5,30,47,.84)}
 .gcard.gkino{background:linear-gradient(160deg,#D9569F,#8E2370 55%,#430C3B)}
 .gcard.gkino .gfoot{background:rgba(48,6,42,.84)}
 .ggrid .gcard:last-child:nth-child(odd){grid-column:1/-1}
@@ -560,6 +562,19 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .tflames i{width:3rem;height:3rem}
 #tvBody .tscale b{font-size:2rem}
 #tvBody .tscale span{font-size:1.3rem}
+/* Der Spion */
+.isec.spcard{min-height:150px;background:linear-gradient(160deg,#1B7FA8,#0A3550)}
+.splaces{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.splaces>*{display:flex;align-items:center;min-height:44px;padding:.4rem .75rem;border:0;border-radius:12px;background:var(--fill);color:var(--text);font-size:.9375rem;font-weight:500;line-height:1.2;text-align:left;overflow-wrap:anywhere;hyphens:auto}
+.splaces .off,.ivote .spoff{color:var(--muted);text-decoration:line-through}
+.spidea small{display:block;color:var(--muted);font-size:.875rem}
+.spidea b{font-size:1.125rem;font-weight:600}
+.sproles .drow .dn{flex:none;max-width:45%}
+.sproles .drow>span:last-child{flex:1;min-width:0;white-space:normal;font-size:.95rem}
+@media(min-width:700px){.splaces{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}}
+#tvBody>.iplay:has(.splaces){max-width:none}
+#tvBody .splaces{grid-template-columns:repeat(5,1fr)}
+#tvBody .splaces>*{font-size:1.2rem}
 /* Kopfkino */
 .kbig{margin:.9rem auto 0;width:min(66%,34dvh);min-width:11rem}
 .kbig img,.kgrid img,.kstrip img{display:block;width:100%;aspect-ratio:2/3;background:var(--fill);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -4526,7 +4541,7 @@ function renderRoomBox(){
 
 /* ---------- Gemeinsamer Warteraum ----------
    Ein Raum gilt für alle Spiele. Welches Spiel als Nächstes dran ist, steht in „game“ und lässt sich im Warteraum umschalten. */
-const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino' };
+const GAME_NAMES = { music:'Musikquiz', imposter:'Imposter', guess:'Schätzfragen', slf:'Stadt, Land, Fluss', board:'Quizboard', lie:'Wer lügt?', dumb:'Der Dümmste fliegt', brand:'Markenquiz', wolf:'Werwölfe', ten:'Top Ten 18+', kino:'Kopfkino', spion:'Der Spion' };
 const curGame = () => GAME_NAMES[store.get('game', 'music')] ? store.get('game', 'music') : 'music';
 const anyRunning = () => running() || partyRunning();
 const modeName = m => MODES[m] ? MODES[m].name : GAME_NAMES[m] || '';
@@ -4851,7 +4866,7 @@ function drawEvening(){
 /* ---------- Turnier ----------
    Eine feste Folge von Spielen in einem Warteraum. Jedes Spiel zählt nach Platzierung wie in der Abendwertung, das letzte auf Wunsch doppelt.
    Solange ein Turnier läuft, steht sein Stand überall dort, wo sonst die Abendwertung steht. Die Abendwertung zählt im Hintergrund weiter. */
-const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 } };
+const TOUR_MAX = 7, TOUR_SHORT = { imposter:{ rounds:3, laps:1 }, guess:{ rounds:5 }, lie:{ rounds:5 }, dumb:{ lives:1 }, slf:{ rounds:3 }, board:{ per:4, boards:1 }, brand:{ len:'half' }, wolf:{ talk:2 }, ten:{ rounds:3 }, kino:{ laps:1 }, spion:{ rounds:2, time:4 } };
 function tourGet(){ const t = store.get('tour', null); return t && Array.isArray(t.list) && Array.isArray(t.games) && Date.now() - t.at < EVE_HOURS * 3600e3 ? t : null; }
 const tourOn = g => { const t = tourGet(); return !!t && !t.done && (!g || t.list[t.i] === g); };
 const tourSave = t => store.set('tour', { ...t, at:Date.now() });
@@ -4934,7 +4949,7 @@ function tourSheet(){
   body.append(chips);
   const seg = (label, k, opts) => { const row = el('div', 'row2 col'), s = el('div', 'seg'); for (const [v, t] of opts) { const b = txt('button', p[k] === v ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(p[k] === v)); b.onclick = () => { p[k] = v; tourSheet(); }; s.append(b); } row.append(txt('span', '', label), s); body.append(row); };
   seg('Länge der Spiele', 'short', [[true, 'Kurz'], [false, 'Wie eingestellt']]); seg('Letztes Spiel', 'fin', [[true, 'Zählt doppelt'], [false, 'Zählt normal']]);
-  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '')));
+  body.append(txt('p', 'muted small', 'Pro Spiel gibt es 3 Punkte für Platz 1, 2 für Platz 2 und 1 für Platz 3.' + (p.list.includes('imposter') ? ' Imposter geht ab 3 Spielern.' : '') + (p.list.includes('spion') ? ' Der Spion geht ab ' + SPION_MIN + ' Spielern.' : '') + (p.list.includes('dumb') ? ' Der Dümmste fliegt geht ab ' + DUMB_MIN + ' Spielern.' : '') + (p.list.includes('wolf') ? ' Werwölfe geht ab ' + WOLF_MIN + ' Spielern.' : '') + (p.list.includes('ten') ? ' Top Ten 18+ geht ab ' + TEN_MIN + ' Spielern, dort gewinnen oder verlieren alle zusammen.' : '') + (p.list.includes('kino') ? ' Kopfkino geht ab ' + KINO_MIN + ' Spielern.' : '')));
   const go = txt('button', 'btn primary', p.list.length < 2 ? 'Wählt mindestens 2 Spiele' : 'Turnier mit ' + p.list.length + ' Spielen starten'); go.type = 'button'; go.id = 'tourGo'; go.disabled = p.list.length < 2;
   go.onclick = async () => {
     if (tourOn() && !(await ask('Es läuft schon ein Turnier. Neu anfangen?', 'Neu anfangen'))) return;
@@ -9714,6 +9729,245 @@ function tenClick(act, v, st, b){
   send(act === 'open' ? { t:'open', who, step:st.step } : { t:act, step:st.step });
   return true;
 }
+/* ---------- Der Spion ----------
+   Alle kennen den geheimen Ort und haben dort eine Rolle, nur der Spion nicht. Sie fragen sich frei gegenseitig aus, während die Zeit läuft.
+   Anders als bei Imposter gibt es keine feste Reihenfolge: Jeder darf einmal pro Runde die Zeit für einen Verdacht anhalten, und der Spion darf jederzeit den Ort raten.
+   Eine Zeile je Ort: Ort|sieben Rollen. */
+const SPION_PLACES = {
+  'Alltag':`Baumarkt|Kassiererin;Heimwerker ohne Plan;Farbmischerin;Staplerfahrer;Kunde mit falscher Schraube;Gartenberaterin;Grillverkäufer vor der Tür
+Friseursalon|Friseurin;Azubi;Kunde mit Folien im Haar;Kind mit Angst vor der Schere;Stammkundin mit viel Tratsch;Barbier;Kunde ohne Termin
+Waschsalon|Studentin;Mann mit rosa gewordenen Hemden;Besitzer;Technikerin;Frau auf Sockensuche;Reisender mit Rucksack;Mann, der auf der Maschine schläft
+Fahrschule|Fahrlehrerin;Fahrschüler vor der Prüfung;Prüfer;Wiederholungstäterin;Theoriestreber;Sekretärin;Vater, der alles besser weiß
+Bürgeramt|Sachbearbeiterin;Mann mit falschem Formular;Wachmann;Frau mit Nummer 312;Brautpaar in spe;Azubi am Kopierer;Tourist, der sich verlaufen hat
+Zahnarztpraxis|Zahnärztin;Angstpatient;Zahntechniker;Helferin;Kind mit Wackelzahn;Patientin mit Betäubung;Vertreter für Zahnbürsten
+Wertstoffhof|Platzwart;Schatzsucherin;Rentner mit Anhänger;Baggerfahrerin;Mann mit altem Sofa;Umzugshelfer;Frau, die alles doch behalten will
+Tierheim|Pflegerin;Tierarzt;Familie auf Hundesuche;Gassigeher;Katzenfreundin;Praktikant mit Tierhaarallergie;Finder eines Igels`,
+  'Freizeit':`Freibad|Bademeisterin;Kind mit Schwimmflügeln;Pommesverkäufer;Turmspringer;Frau mit Sonnenbrand;Bahnenschwimmer;Teenager am Beckenrand
+Kletterhalle|Trainerin;Anfänger mit Höhenangst;Routenbauer;Profikletterin;Kindergeburtstagskind;Verleiher der Schuhe;Partner am Sicherungsseil
+Karaokebar|Sängerin ohne Taktgefühl;Barkeeper;Junggesellin;Moderator;schüchterner Gast;heimliches Gesangstalent;Türsteher
+Minigolfplatz|Platzbesitzer;ehrgeiziger Vater;Kind, das schummelt;Eisverkäuferin;Paar beim ersten Date;Vereinsmeisterin;Rentner mit eigenem Schläger
+Escape Room|Spielleiterin;Rätselprofi;Gast mit Platzangst;Kollege beim Teamausflug;Frau, die alles anfasst;Kulissenbauer;Schauspieler im Schrank
+Bowlingbahn|Kellnerin;Spieler mit zu engen Schuhen;Ligaspielerin;Mechaniker hinter den Pins;Geburtstagskind;Firmenchef;Pechvogel mit Ball in der Rinne
+Fußballstadion|Torwart;Schiedsrichterin;Ultra mit Trommel;Bratwurstverkäufer;Trainer;Kommentatorin;Maskottchen
+Reiterhof|Reitlehrerin;Stallbursche;Anfänger auf dem Pony;Tierärztin;Hufschmied;Turnierreiterin;Mutter mit Heuschnupfen`,
+  'Unterwegs':`Autobahnraststätte|Lkw-Fahrerin;Toilettenwärter;Familie im Urlaubsstau;Kassierer;Anhalterin;Motorradfahrer;Busfahrer mit Reisegruppe
+Campingplatz|Platzwartin;Dauercamper;Festivalbesucher;Kind mit Taschenlampe;Mann mit kaputtem Zelt;Wohnmobilfahrerin;Nachbar mit lauter Musik
+Berghütte|Hüttenwirtin;erschöpfter Wanderer;Bergretter;Schnarcher im Schlafsaal;Kletterin;Kellner mit Kaiserschmarrn;Tourist in Sandalen
+Leuchtturm|Leuchtturmwärter;Malerin;Fischer;Touristin außer Atem;Vogelkundler;Brautpaar;Elektrikerin
+Weingut|Winzerin;Erntehelfer;Weinkenner;Gast, der alles austrinkt;Busreisende;Kellermeister;Fahrer, der nüchtern bleiben muss
+Jugendherberge|Herbergsmutter;Lehrer auf Klassenfahrt;Schülerin mit Heimweh;Rucksacktourist;Koch;Radfahrerin;Junge, der nachts herumschleicht
+Heißluftballon|Pilotin;Passagier mit Höhenangst;Mann, der einen Heiratsantrag plant;Fotograf;Geburtstagskind;Helfer im Begleitauto;Journalistin
+Fähre|Kapitänin;Matrose;seekranker Passagier;Autofahrer;Möwenfütterer;Imbissverkäuferin;Insulanerin auf dem Heimweg`,
+  'Feste und Feiern':`Weihnachtsmarkt|Glühweinverkäuferin;Weihnachtsmann;Kind am Karussell;Kunsthandwerker;Tourist;Chorsängerin;Kollege mit zu viel Glühwein
+Hochzeitsfeier|Braut;Bräutigam;Trauzeugin;DJ;weinende Tante;Ex-Freund;Hochzeitsfotografin
+Karnevalsumzug|Prinz;Funkenmariechen;Bonbonsammler;Wagenbauerin;Polizist;Trompeter;Karnevalsmuffel, der hier wohnt
+Musikfestival|Sängerin;Roadie;Fan in der ersten Reihe;Sanitäterin;Bierverkäufer;Zeltnachbar;Mann ohne gültiges Ticket
+Klassentreffen|ehemaliger Klassenclown;Streberin von damals;alter Mathelehrer;Organisatorin;Angeber mit Sportwagen;frühere große Liebe;Gast, den niemand erkennt
+Kindergeburtstag|Geburtstagskind;Zauberer;gestresste Mutter;Opa mit Kamera;Kind, das nur Kuchen will;Clown;Vater am Grill
+Schützenfest|Schützenkönigin;Blasmusiker;Losverkäufer;Festwirt;Bürgermeister;Fahnenträgerin;Dorfjugendlicher
+Silvesterparty|Gastgeberin;Mann mit guten Vorsätzen;Raclette-Meister;Frau mit Bleigießset;Nachbar, der sich beschwert;Gast, der vor Mitternacht einschläft;Feuerwerkerin`,
+  'Außergewöhnlich':`Geisterbahn|Gespenst;Kartenverkäuferin;schreiender Fahrgast;Mechaniker;coole Teenagerin;Skelettdarsteller;Kind, das doch nicht will
+Mittelaltermarkt|Ritter;Schmiedin;Gaukler;Metverkäufer;Burgfräulein;Besucher in Jeans;Falknerin
+Wachsfigurenkabinett|Wachskünstlerin;Aufseher;Tourist mit Selfiestick;Promi neben der eigenen Figur;Reinigungskraft;Schulkind;Maskenbildnerin
+Dinosaurier-Ausgrabung|Forscherin;Student mit Pinsel;Kamerateam;Geldgeber;Köchin im Lager;Baggerfahrer;Knochendieb
+Kochshow im Fernsehen|Starköchin;Kandidat mit verbranntem Essen;Moderator;Kamerafrau;Jurymitglied;Zuschauer im Publikum;Spülhilfe
+Goldgräberstadt|Sheriff;Goldsucherin;Saloonbesitzer;Pianist;Bankräuberin;Totengräber;Pferdehändlerin
+Unterwasserhotel|Empfangschefin;Taucher;Gast mit Platzangst;Meeresbiologin;Koch, der keinen Fisch mag;Hochzeitspaar;Techniker mit Leck im Rohr
+Zeitmaschinen-Labor|Erfinderin;Assistent;Besucher aus der Zukunft;Neandertaler;Testperson;Reporterin;Hausmeister`
+};
+const SPION_IDEAS = ['Wie oft bist du hier?', 'Was hast du heute hier an?', 'Wie riecht es hier?', 'Was hörst du gerade?', 'Würdest du ein Kind mitbringen?', 'Was kostet dich der Besuch?', 'Ist das Wetter hier wichtig?', 'Was darf man hier auf keinen Fall?', 'Wie bist du hergekommen?', 'Wann ist hier am meisten los?', 'Was machst du hier mit den Händen?', 'Mit wem bist du hier?', 'Was hast du in der Tasche?', 'Würdest du hier ein erstes Date haben?', 'Wie lange bleibst du noch?', 'Was gibt es hier zu essen?', 'Bist du freiwillig hier?', 'Was würde deine Oma hier machen?', 'Was ist hier das Gefährlichste?', 'Worüber beschweren sich die Leute hier?', 'Was siehst du, wenn du nach oben schaust?', 'Wie laut ist es hier?', 'Was würdest du von hier mitnehmen?', 'Wem würdest du diesen Ort empfehlen?'];
+const SPION_CATS = Object.keys(SPION_PLACES), SPION_MIN = 3, SPION_FREE = 3, SPION_AWAY = 2;
+const spionList = cat => SPION_PLACES[cat].split('\n').map(l => { const [n, r] = l.split('|'); return { n, roles:r.split(';') }; });
+let spionTimer = null;
+function spionStart(r){
+  I = { game:'spion', phase:'deal', round:0, rounds:r.rounds, step:0, time:r.time, size:r.size, all:r.all, roles:r.roles, cats:pickedCats('spion', r), pl:{}, order:[], spy:null, place:'', places:[] };
+  spionRound();
+}
+function spionRound(){
+  partyJoiners();
+  const on = [...onlineKeys()].filter(k => I.pl[k]);
+  if (on.length < SPION_MIN) { toast('Für die nächste Runde braucht ihr mindestens ' + SPION_MIN + ' verbundene Spieler.'); return; }
+  let pool = I.cats.flatMap(spionList), used = store.get('spionUsed', []), free = pool.filter(x => !used.includes(x.n));
+  if (!free.length) { const all = new Set(pool.map(x => x.n)); used = used.filter(n => !all.has(n)); free = pool; }
+  const place = free[rnd(free.length)], order = shuffle(on), spy = order[rnd(order.length)];
+  store.set('spionUsed', [...used, place.n]);
+  let roles = [];
+  for (const p of Object.values(I.pl)) Object.assign(p, { seen:false, vote:null, ready:false, plus:0, role:'', acc:false });
+  // Ab 9 Spielern kommen Rollen doppelt vor
+  for (const k of order) if (k !== spy) { if (!roles.length) roles = shuffle([...place.roles]); I.pl[k].role = roles.pop(); }
+  // Die Liste ist sortiert, damit die Reihenfolge nichts verrät
+  const places = [place.n, ...shuffle(pool.filter(x => x.n !== place.n).map(x => x.n)).slice(0, I.size - 1)].sort((a, b) => a.localeCompare(b, 'de'));
+  Object.assign(I, { round:I.round + 1, order, spy, place:place.n, places, first:order[rnd(order.length)], rest:I.time * 60000, accused:null, by:null, result:null, guess:null, note:'' });
+  spionGo('deal'); partyPush();
+}
+function spionGo(phase){
+  // Jeder Wechsel hält die Uhr an, nur beim Fragen läuft sie
+  if (I.phase === 'talk' && I.end) I.rest = Math.max(0, I.end - fbNow());
+  clearTimeout(spionTimer); spionTimer = null;
+  I.phase = phase; I.step++; I.end = 0;
+  if (phase === 'talk') { I.end = fbNow() + I.rest; spionWait(); }
+}
+function spionWait(){
+  const step = I.step;
+  spionTimer = setTimeout(() => {
+    spionTimer = null;
+    if (!I || I.game !== 'spion' || I.step !== step) return;
+    spionVote(); partyPush();
+  }, Math.max(0, I.end - fbNow()) + 300);
+}
+function spionVote(){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  I.accused = I.by = null; I.note = ''; spionGo('vote');
+}
+function spionAccuse(k, who){
+  for (const p of Object.values(I.pl)) p.vote = null;
+  Object.assign(I, { by:k, accused:who, note:'' }); I.pl[k].acc = true; I.pl[k].vote = 'yes';
+  spionGo('accuse');
+}
+const spionJury = () => { const here = partyHere(); return I.order.filter(k => k !== I.accused && here.has(k)); };
+function spionJudge(){
+  const jury = spionJury(), yes = jury.filter(k => I.pl[k].vote === 'yes').length, on = onlineKeys();
+  // Wer gerade keine Verbindung hat und nicht abgestimmt hat, zählt nicht mit
+  const n = jury.filter(k => I.pl[k].vote || on.has(k)).length;
+  if (I.all ? yes === n : yes > n / 2) { spionFinish(I.accused === I.spy ? 'caught' : 'innocent'); return; }
+  I.note = 'Verdacht gegen ' + partyName(I.accused) + ' abgelehnt: ' + yes + ' von ' + n + ' waren dafür.';
+  I.accused = I.by = null; spionGo('talk');
+}
+function spionTally(){
+  const n = {};
+  for (const k of I.order) { const v = I.pl[k].vote; if (v) n[v] = (n[v] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max);
+  I.accused = top.length === 1 ? top[0] : null;
+  spionFinish(!I.accused ? 'tie' : I.accused === I.spy ? 'caught' : 'innocent');
+}
+/* caught: enttarnt, 1 Punkt für alle anderen und 1 extra für den, der den Verdacht geäußert hat. missed: Der Spion hat falsch geraten, 1 Punkt für alle anderen.
+   innocent und tie: Der Spion entkommt. guessed: Er hat den Ort erraten. gone: Der Spion hat den Raum verlassen, keine Punkte. */
+function spionFinish(result){
+  const give = (k, n) => { const p = I.pl[k]; if (p) { p.score += n; p.plus = (p.plus || 0) + n; } };
+  I.result = result;
+  if (result === 'caught' || result === 'missed') I.order.filter(k => k !== I.spy).forEach(k => give(k, 1));
+  if (result === 'caught' && I.by) give(I.by, 1);
+  if (result === 'guessed') give(I.spy, SPION_FREE);
+  if (result === 'innocent' || result === 'tie') give(I.spy, SPION_AWAY);
+  spionGo('reveal');
+}
+function spionNext(){ if (I.round < I.rounds) spionRound(); else partyOver(); }
+function spionCheck(){
+  if (!partyRunning()) return;
+  const on = onlineKeys(), all = (keys, f) => { const a = keys.filter(k => on.has(k)); return a.length > 1 && a.every(k => f(I.pl[k])); };
+  if (I.phase === 'deal' && all(I.order, p => p.seen)) spionGo('talk');
+  else if (I.phase === 'accuse' && all(spionJury(), p => p.vote)) spionJudge();
+  else if (I.phase === 'vote' && all(I.order, p => p.vote)) spionTally();
+  else if (I.phase === 'reveal' && all(I.order, p => p.ready)) { spionNext(); return; }
+  partyPush();
+}
+function spionSync(){
+  partyJoiners();
+  const here = partyHere();
+  if (I.phase !== 'reveal') {
+    if (!here.has(I.spy) || I.order.filter(k => here.has(k)).length < SPION_MIN) spionFinish('gone');
+    else if (I.phase === 'accuse' && !here.has(I.accused)) { I.accused = I.by = null; spionGo('talk'); }
+    else if (I.phase === 'vote') for (const k of I.order) { const p = I.pl[k]; if (!here.has(k) || (p.vote && !here.has(p.vote))) p.vote = null; }
+  }
+  // Nach dem Neuladen des Haupthandys läuft die Uhr weiter, mindestens eine Minute bleibt
+  if (I.phase === 'talk' && !spionTimer) { I.end = Math.max(I.end, fbNow() + 60000); spionWait(); }
+  for (const k of Object.keys(I.pl)) if (!here.has(k) && !I.order.includes(k)) delete I.pl[k];
+  spionCheck();
+}
+function spionAction(k, a){
+  const p = I.pl[k];
+  if (!p || a.round !== I.round || a.step !== I.step || !I.order.includes(k)) return;
+  const other = a.who !== k && I.order.includes(a.who) && partyHere().has(a.who);
+  if (a.t === 'seen' && I.phase === 'deal') p.seen = true;
+  else if (a.t === 'accuse' && I.phase === 'talk' && !p.acc && other) spionAccuse(k, a.who);
+  else if (a.t === 'spy' && I.phase === 'talk' && k === I.spy) { I.note = ''; spionGo('guess'); }
+  else if (a.t === 'say' && I.phase === 'accuse' && k !== I.accused && !p.vote) p.vote = a.yes ? 'yes' : 'no';
+  else if (a.t === 'vote' && I.phase === 'vote' && !p.vote && other) p.vote = a.who;
+  else if (a.t === 'place' && I.phase === 'guess' && k === I.spy && I.places.includes(a.w)) { I.guess = a.w; spionFinish(a.w === I.place ? 'guessed' : 'missed'); }
+  else if (a.t === 'ready' && I.phase === 'reveal') p.ready = true;
+  else return;
+  spionCheck();
+}
+function spionForce(){
+  if (I.phase === 'reveal') { spionNext(); return; }
+  if (I.phase === 'deal') spionGo('talk');
+  else if (I.phase === 'talk') spionVote();
+  else if (I.phase === 'accuse') { for (const k of spionJury()) if (!I.pl[k].vote) I.pl[k].vote = 'no'; spionJudge(); }
+  else if (I.phase === 'guess') spionFinish('missed');
+  else spionTally();
+  partyPush();
+}
+// Ort, Rolle und Spion stehen vor der Auflösung nur im eigenen Eintrag unter „sec“
+function spionState(){
+  const open = I.phase === 'reveal' || I.phase === 'over', pl = {}, sec = {}, on = onlineKeys(), here = partyHere();
+  for (const [k, p] of Object.entries(I.pl)) {
+    pl[k] = { name:p.name, score:p.score, plus:open ? p.plus || 0 : 0, on:on.has(k), gone:!here.has(k), acc:!!p.acc, done:I.phase === 'deal' ? !!p.seen : I.phase === 'reveal' ? !!p.ready : !!p.vote, role:open && I.roles ? p.role || '' : '' };
+    if (!open && I.order.includes(k)) sec[k] = k === I.spy ? { spy:true } : { place:I.place, role:I.roles ? p.role : '' };
+  }
+  return { game:'spion', mode:'spion', phase:I.phase, round:I.round, rounds:I.rounds, step:I.step, order:I.order, pl, sec, places:I.places, first:I.first, end:I.end || 0, note:I.note || '', all:I.all, accused:I.accused || null, by:I.by || null,
+    spy:open || I.phase === 'guess' ? I.spy : null, place:open ? I.place : null, result:open ? I.result : null, guess:open ? I.guess : null, winners:I.winners || null, kicked:room.kicked };
+}
+// Durchgestrichene Orte merkt sich nur das eigene Handy
+const spionOff = st => { const key = (seat.code || '') + '|' + st.round + '|' + (st.places || []).join(); if (!seat.spionOff || seat.spionOff.key !== key) seat.spionOff = { key, l:[] }; return seat.spionOff.l; };
+function spionHtml(st, me){
+  if (st.phase === 'over') return partyOverHtml(st, me);
+  const pl = st.pl, order = (st.order || []).filter(k => pl[k]), inGame = me && order.includes(me), mine = inGame ? pl[me] : null, sec = inGame ? (st.sec || {})[me] : null, pick = seat.pick, nm = k => (pl[k] || {}).name || '';
+  const btn = (act, label, cls, off, v) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
+  const count = (keys, word) => { const a = keys.filter(k => pl[k].on); return '<p class="status">' + a.filter(k => pl[k].done).length + ' von ' + a.length + ' ' + word + '</p>'; };
+  const names = () => '<div class="ivote">' + order.filter(k => k !== me && !pl[k].gone).map(k => '<button type="button" class="' + (pick === k ? 'on' : '') + '" aria-pressed="' + (pick === k) + '" data-act="pick" data-v="' + esc(k) + '">' + esc(nm(k)) + '</button>').join('') + '</div>';
+  const watch = me && !inGame ? '<div class="result info">Diese Runde schaust du zu. Ab der nächsten bist du dabei.</div>' : '';
+  // Die Karte sieht für den Spion genauso aus wie für alle anderen, damit ein Blick aus der Ferne nichts verrät
+  const card = !sec ? '' : seat.unveil
+    ? '<button type="button" class="isec spcard open" data-act="peek"><small>' + (sec.spy ? 'Du bist' : 'Ihr seid hier') + '</small><b>' + esc(sec.spy ? 'der Spion' : sec.place) + '</b><small>' + esc(sec.spy ? 'Finde heraus, wo ihr seid.' : sec.role ? 'Deine Rolle: ' + sec.role : 'Der Spion kennt den Ort nicht.') + '</small><span>Zum Verdecken tippen</span></button>'
+    : '<button type="button" class="isec spcard" data-act="peek">' + IMP_ICON + '<b>Deine Karte ansehen</b><span>Pass auf, dass niemand mitschaut.</span></button>';
+  const off = inGame ? spionOff(st) : [];
+  const places = () => '<div class="box spbox"><div class="boxhead"><h2>Mögliche Orte</h2><span class="muted small">' + (inGame ? 'Tippen streicht durch' : st.places.length + ' Orte') + '</span></div><div class="splaces">' + st.places.map((p, i) =>
+    inGame ? '<button type="button" class="' + (off.includes(i) ? 'off' : '') + '" aria-pressed="' + off.includes(i) + '" data-act="sx" data-v="' + i + '">' + esc(p) + '</button>' : '<div>' + esc(p) + '</div>').join('') + '</div></div>';
+  if (st.phase === 'deal') return watch + headHtml(inGame ? 'Schau deine Karte an' : 'Karten sind verteilt', roundText(st) + (me ? '' : '. Jeder sieht am eigenen Handy nach.')) + card +
+    (inGame ? '<div class="actions">' + (mine.done ? '<p class="status">Gemerkt. Warte auf die anderen …</p>' : seat.looked === st.round ? btn('sseen', 'Gemerkt') : '') + '</div>' : '') + count(order, 'sind bereit') + places();
+  if (st.phase === 'talk') {
+    const acc = seat.spionAcc === st.step, idea = seat.spionIdea && seat.spionIdea.round === st.round ? seat.spionIdea.q : '';
+    return watch + wolfHead('Fragt euch aus', (st.first === me ? 'Du fängst' : nm(st.first) + ' fängt') + ' an. Wer antwortet, fragt als Nächstes, aber nicht zurück.', { end:st.end }) + (st.note ? '<div class="result info">' + esc(st.note) + '</div>' : '') + card +
+      (sec && sec.spy && seat.unveil ? '<div class="actions">' + btn('sspy', 'Ort jetzt erraten') + '</div>' : '') +
+      (!inGame ? '' : acc ? '<h2 class="wsub">Wen verdächtigst du?</h2>' + names() + '<div class="actions">' + btn('sacc', pick ? nm(pick) + ' verdächtigen' : 'Tippe auf einen Namen', 'primary', !pick) + btn('sopen', 'Doch nicht', 'secondary') + '</div>'
+        : (idea ? '<div class="box spidea"><small>Frageidee</small><b>' + esc(idea) + '</b></div>' : '') + '<div class="actions two">' + btn('sidea', idea ? 'Andere Idee' : 'Frageidee', 'secondary') + btn('sopen', 'Verdächtigen', 'secondary', mine.acc) + '</div>') + places();
+  }
+  if (st.phase === 'accuse') {
+    const du = st.accused === me, jury = order.filter(k => k !== st.accused && !pl[k].gone);
+    return watch + headHtml(du ? 'Du wirst verdächtigt!' : 'Ist ' + nm(st.accused) + ' der Spion?', (st.by === me ? 'Dein Verdacht.' : 'Verdacht von ' + nm(st.by) + '.') + ' Die Zeit ist angehalten.', { cls:du ? 'no' : '', pin:playerPin(st, st.accused) }) +
+      (du ? '<div class="result info">Verteidige dich, bevor die anderen abstimmen.</div>' : !inGame ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>'
+        : '<div class="actions two">' + btn('ssay', 'Ja, enttarnen', 'primary', false, 'yes') + btn('ssay', 'Nein, weiter', 'secondary', false, 'no') + '</div>') +
+      '<p class="muted small wmix">' + (st.all ? 'Nur wenn alle zustimmen, gilt der Verdacht.' : 'Mehr als die Hälfte muss zustimmen.') + ' Liegt ihr falsch, gewinnt der Spion die Runde.</p>' + count(jury, 'haben abgestimmt') + card;
+  }
+  if (st.phase === 'guess') {
+    if (st.spy !== me) return watch + headHtml(nm(st.spy) + ' ist der Spion', 'und rät jetzt den Ort. Verratet nichts!', { pin:playerPin(st, st.spy) });
+    return headHtml('Wo seid ihr?', 'Du hast genau einen Versuch.', { pin:playerPin(st, me) }) + '<div class="ivote">' + st.places.map((p, i) => '<button type="button" class="' + (pick === String(i) ? 'on' : off.includes(i) ? 'spoff' : '') + '" aria-pressed="' + (pick === String(i)) + '" data-act="pick" data-v="' + i + '">' + esc(p) + '</button>').join('') + '</div>' +
+      '<div class="actions stick">' + btn('splace', pick ? 'Mein Tipp: ' + st.places[pick] : 'Tippe auf einen Ort', 'primary', !pick) + '</div>';
+  }
+  if (st.phase === 'vote') return watch + headHtml('Die Zeit ist um', inGame && !mine.done ? 'Wer ist der Spion? Deine Stimme bleibt geheim.' : 'Die Abstimmung läuft.') +
+    (!inGame ? '' : mine.done ? '<div class="result info">Deine Stimme ist abgegeben.</div>' : names() + '<div class="actions">' + btn('svote', pick ? nm(pick) + ' wählen' : 'Tippe auf einen Namen', 'primary', !pick) + '</div>') + count(order, 'haben abgestimmt') + card;
+  const spy = st.spy === me, won = ['caught', 'missed'].includes(st.result) !== spy;
+  const why = { caught:st.by ? (st.by === me ? 'Du hast' : nm(st.by) + ' hat') + ' den richtigen Verdacht gehabt.' : 'In der Abstimmung enttarnt.', innocent:(st.accused === me ? 'Du warst' : nm(st.accused) + ' war') + ' unschuldig. Der Spion entkommt.', tie:'Keine Mehrheit. Der Spion entkommt.',
+    guessed:'Der Spion hat den Ort erraten.', missed:st.guess ? 'Falsch geraten: „' + st.guess + '“.' : 'Der Spion hat den Ort nicht erraten.', gone:'Die Runde wurde abgebrochen, weil jemand den Raum verlassen hat.' }[st.result] || '';
+  return watch + headHtml(spy ? 'Du warst der Spion' : nm(st.spy) + ' war der Spion', why, { cls:!inGame || st.result === 'gone' ? '' : won ? 'good' : 'no', pin:playerPin(st, st.spy) }) + askHtml(st, 'Der geheime Ort', st.place || '') +
+    (inGame ? '<div class="actions">' + (mine.done ? '<p class="status">Warte auf die anderen …</p>' : btn('sready', st.round < st.rounds ? 'Nächste Runde' : 'Zum Endstand')) + '</div>' : '') +
+    '<div class="box plist sproles">' + order.map(k => '<div class="drow">' + playerPin(st, k) + '<span class="dn">' + esc(nm(k) + (k === me ? ' (du)' : '')) + '</span><span class="' + (k === st.spy ? 'bad' : 'muted') + '">' + esc(k === st.spy ? 'Spion' : pl[k].role || 'unschuldig') + '</span></div>').join('') + '</div>' + partyRank(st, me);
+}
+function spionClick(act, v, st, b){
+  const redraw = () => drawParty(seat.room, st), go = a => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); send({ ...a, step:st.step }); };
+  if (act === 'sx') { const l = spionOff(st), i = Number(v); seat.spionOff.l = l.includes(i) ? l.filter(x => x !== i) : [...l, i]; redraw(); }
+  else if (act === 'sidea') { const cur = (seat.spionIdea || {}).q, l = SPION_IDEAS.filter(q => q !== cur); seat.spionIdea = { round:st.round, q:l[rnd(l.length)] }; redraw(); }
+  else if (act === 'sopen') { seat.spionAcc = seat.spionAcc === st.step ? 0 : st.step; seat.pick = null; seat.unveil = false; redraw(); }
+  else if (act === 'sseen') { seat.unveil = false; redraw(); go({ t:'seen' }); }
+  else if (act === 'sspy') ask('Willst du dich als Spion zeigen und den Ort erraten? Du hast nur einen Versuch.', 'Ja, Ort erraten').then(ok => { if (ok) go({ t:'spy' }); });
+  else if (act === 'sacc') { if (seat.pick) go({ t:'accuse', who:seat.pick }); }
+  else if (act === 'ssay') go({ t:'say', yes:v === 'yes' });
+  else if (act === 'svote') { if (seat.pick) go({ t:'vote', who:seat.pick }); }
+  else if (act === 'splace') { if (seat.pick) go({ t:'place', w:st.places[seat.pick] }); }
+  else if (act === 'sready') go({ t:'ready' });
+  else return false;
+  return true;
+}
 /* ---------- Kopfkino ----------
    Reihum erzählt jemand etwas zu einer eigenen Bildkarte. Die anderen legen verdeckt eine Karte dazu, die auch passen könnte, und raten danach.
    Bei 3 Spielern legt jeder zwei Karten dazu, sonst wäre die Auswahl zu klein. */
@@ -10181,6 +10435,13 @@ const PARTY = {
     rules:[['Runden', 'rounds', [[3, '3'], [5, '5'], [8, '8']]], ['Flammen', 'hard', [[false, 'Eine pro Spieler'], [true, 'Schwer, halb so viele']]]],
     start:tenStart, state:tenState, html:tenHtml, sync:tenSync, action:tenAction, force:tenForce, click:tenClick,
     label:() => I.phase === 'deal' ? 'Alle haben geantwortet' : 'Anderer Kapitän', extra:() => I.phase === 'deal' ? ['Anderes Thema', tenSwap] : null },
+  spion:{ key:'spionMatch', store:'spion', min:SPION_MIN, defaults:{ rounds:4, time:6, size:20, all:true, roles:true }, cats:SPION_CATS, catName:'Orte', leastCats:2, short:'Alle kennen den geheimen Ort, nur der Spion nicht. Ab 3 Spielern, am besten zu 5 bis 8.', next:'Nächste Runde',
+    text:'Alle sind am selben geheimen Ort, nur der Spion weiß nicht, wo. Fragt euch gegenseitig aus, bis ihr ihn enttarnt oder er den Ort errät. Du brauchst kein Spotify.',
+    foot:'Punkte: Wird der Spion enttarnt oder rät er falsch, bekommen alle anderen 1 Punkt. Wer ihn mit einem Verdacht enttarnt, bekommt 1 Punkt extra. Errät der Spion den Ort, bekommt er ' + SPION_FREE + ' Punkte. Entkommt er, weil ihr jemand Unschuldigen wählt oder euch nicht einigt, bekommt er ' + SPION_AWAY + '. Den Ort erraten darf er nur, solange die Zeit läuft.',
+    how:'Fragt euch reihum aus: Wer antwortet, stellt die nächste Frage, aber nicht direkt zurück. Fragt so, dass der Spion den Ort nicht errät. Jeder darf einmal pro Runde die Zeit für einen Verdacht anhalten. Ist die Zeit um, stimmt ihr ab.',
+    rules:[['Zeit pro Runde', 'time', [[4, '4 min'], [6, '6 min'], [8, '8 min'], [10, '10 min']]], ['Runden', 'rounds', [[2, '2'], [4, '4'], [6, '6'], [8, '8']]], ['Orte zur Auswahl', 'size', [[12, '12'], [20, '20'], [30, '30']]], ['Ein Verdacht gilt, wenn', 'all', [[true, 'Alle zustimmen'], [false, 'Die Mehrheit zustimmt']]], ['Rollen am Ort', 'roles', [[true, 'Ja'], [false, 'Nein']]]],
+    start:spionStart, stop:() => { clearTimeout(spionTimer); spionTimer = null; }, state:spionState, html:spionHtml, sync:spionSync, action:spionAction, force:spionForce, after:wolfAfter, click:spionClick,
+    label:() => ({ deal:'Alle haben geschaut', talk:'Jetzt abstimmen', accuse:'Abstimmung beenden', guess:'Ohne Raten auflösen', vote:'Abstimmung beenden' })[I.phase] || 'Weiter', extra:() => null },
   kino:{ key:'kinoMatch', store:'kino', min:KINO_MIN, defaults:{ laps:2 }, cats:[], leastCats:0, short:'Ein Hinweis, viele Bilder: Welche Karte war gemeint? Ab 3 Spielern.', next:'Nächste Runde',
     text:'Reihum gibt jemand einen Hinweis zu einer eigenen Bildkarte. Die anderen legen passende Karten dazu, dann ratet ihr, welche gemeint war. Du brauchst kein Spotify.',
     foot:'Punkte: Finden einige die richtige Karte, aber nicht alle, bekommen sie und wer erzählt hat je ' + KINO_FULL + '. Finden sie alle oder niemand, geht leer aus, wer erzählt hat, und alle anderen bekommen ' + KINO_REST + '. Dazu gibt es ' + KINO_FOOL + ' Punkt für jeden, der auf deine Karte hereinfällt. Zu dritt legt jeder zwei Karten dazu.',
@@ -14350,7 +14611,7 @@ addEventListener('resize', tvFit);
    Eine Datei mit eigenen Inhalten, Spielregeln, gespielten Fragen und den Musikquiz-Einstellungen. Anmeldung, Raum und laufende Spiele bleiben draußen.
    Beim Wiederherstellen kommen Inhalte dazu, gelöscht wird nichts. Nur Regeln und Einstellungen werden ersetzt.
    Die Datei kann von überall kommen: Übernommen wird nur, was hier geprüft ist. */
-const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, brandUsed:1500 };
+const BACKUP_APP = 'p-quiz', BACKUP_V = 1, BACKUP_USED = { guessUsed:1500, impUsed:1500, boardUsed:1500, lieUsed:1500, dumbUsed:1500, spionUsed:1500, brandUsed:1500 };
 const BACKUP_MUSIC = ['rules', 'selected', 'mixes', 'seconds', 'colors', 'colorsAdv', 'tasks', 'levels', 'fixes', 'plSkip', 'after', 'memories', 'memOn'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), backStr = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : '';
 const backList = v => Array.isArray(v) ? v : [], backStrs = v => backList(v).map(backStr).filter(Boolean);
@@ -14486,6 +14747,8 @@ const GAMES = [
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(195 44) scale(.68) translate(-195 -66)"><circle cx="195" cy="66" r="58" fill="#F6E7B0"/><path d="M147 22l30 20h36l30-20 4 50-22 34-30 26-30-26-22-34z" fill="#1B1A33"/><path d="M165 66l22 9-14 8zM225 66l-22 9 14 8z" fill="#FFB020"/><path d="M187 108h16l-8 9z" fill="#5C5A86"/></g></svg>' },
   { name:'Top Ten 18+', desc:'Nur für Erwachsene, ab 3 Spielern', cls:'gten', open:() => openParty('ten'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + Array.from({ length:10 }, (_, i) => '<rect x="' + (82 + i * 25) + '" y="' + (84 - i * 7) + '" width="20" height="' + (12 + i * 7) + '" rx="6" fill="hsl(' + (50 - i * 5) + ' 95% ' + (62 - i) + '%)"/>').join('') + '<circle cx="100" cy="42" r="30" fill="#fff"/><text x="100" y="51" text-anchor="middle" font-size="26" font-weight="700" fill="#B3261E" font-family="-apple-system,system-ui,sans-serif">18+</text></svg>' },
+  { name:'Der Spion', desc:'Geheimer Ort, ab 3 Spielern', cls:'gspion', open:() => openParty('spion'),
+    art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true"><g transform="translate(120 74)"><path d="M0 56-34 10a42 42 0 1 1 68 0z" fill="#FFD23D"/><path d="M-9-2c0-12 18-12 18-1 0 8-9 8-9 16" fill="none" stroke="#0A3550" stroke-width="7" stroke-linecap="round"/><circle cy="24" r="4.500" fill="#0A3550"/></g><g transform="translate(262 62)"><circle r="44" fill="#BFE6F5" fill-opacity=".3" stroke="#fff" stroke-width="9"/><path d="M33 33 62 62" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M-27-6h54M-17-8c0-16 4-21 17-21s17 5 17 21z" fill="#0A3550" stroke="#0A3550" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-10" cy="9" r="7" fill="#0A3550"/><circle cx="10" cy="9" r="7" fill="#0A3550"/></g></svg>' },
   { name:'Kopfkino', desc:'Ab 3 Spielern, mit Bildkarten', cls:'gkino', open:() => openParty('kino'),
     art:'<svg class="gart" viewBox="0 0 390 230" aria-hidden="true">' + [[118, 78, -14, '#2A2560', '<circle cx="12" cy="-26" r="13" fill="#FFF3D6"/><path d="M-36 20q9-8 18 0t18 0 18 0 18 0v34h-72z" fill="#3E7CC4"/>'], [272, 78, 14, '#1F6B5E', '<path d="M-30 40V10l30-28 30 28v30z" fill="#FFC94D"/><path d="M-9 40V18H9v22z" fill="#5A3826"/>'], [195, 70, 0, '#FFF3D6', '<path d="M-32 4C-18-16 18-16 32 4 18 24-18 24-32 4z" fill="#fff"/><circle cy="4" r="14" fill="#D9569F"/><circle cy="4" r="6.500" fill="#430C3B"/>']].map(([x, y, r, c, in_]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-42" y="-60" width="84" height="122" rx="12" fill="#fff"/><rect x="-36" y="-54" width="72" height="110" rx="8" fill="' + c + '"/>' + in_ + '</g>').join('') + '</svg>' }
 ];;;
