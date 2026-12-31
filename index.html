@@ -9203,7 +9203,7 @@ function dumbClick(act, v, st, b){
   return true;
 }
 /* ---------- Werwölfe ----------
-   Ein Spiel ohne Spielleiter: Das Haupthandy erzählt mit der Sprachausgabe des Geräts, wer wann aufwacht, und gewählt wird am eigenen Handy.
+   Ein Spiel ohne Spielleiter: Das Haupthandy spielt Aufnahmen eines Erzählers ab, wer wann aufwacht, und gewählt wird am eigenen Handy.
    Der Ablauf steckt in wolfPlay: Jede Phase wird vorgelesen, wartet auf die Spieler und ruft danach die nächste auf.
    Nach dem Neuladen fängt die laufende Phase einfach nochmal von vorn an. */
 const WOLF_ROLES = {
@@ -9218,20 +9218,62 @@ const WOLF_ROLES = {
 // Reihenfolge = wer bei wenigen Spielern zuerst dabei ist
 const WOLF_SPECIAL = ['seer', 'witch', 'hunter', 'cupid', 'guard'], WOLF_CATS = WOLF_SPECIAL.map(r => WOLF_ROLES[r].n);
 const WOLF_MIN = 4, WOLF_LIMIT = 60, WOLF_NIGHT = ['cupid', 'love', 'guard', 'seer', 'wolf', 'witch'];
+/* Zu jeder Zeile gehört die Aufnahme stimme/<Schlüssel>.mp3. Wer einen Text ändert, muss sie neu aufnehmen.
+   Erzeugt mit Piper und der Stimme „Thorsten“ (Thorsten-Voice, CC0). Namen spricht der Erzähler nicht, sie stehen auf den Handys. */
 const WOLF_SAY = {
-  deal:['Willkommen in Düsterwald. Schaut euch jetzt verdeckt eure Rolle auf dem Handy an.'],
-  night:['Es wird Nacht in Düsterwald. Alle schließen die Augen.', 'Die Sonne geht unter. Das Dorf schläft ein. Alle schließen die Augen.', 'Nebel zieht durch die Gassen. Es ist Nacht. Alle schließen die Augen.'],
-  cupid:['Amor erwacht. Wähle auf deinem Handy zwei Personen aus, die sich verlieben.', 'Amor schließt die Augen.'],
-  love:['Alle öffnen kurz die Augen und schauen verdeckt auf ihr eigenes Handy. Dort steht, wen Amors Pfeil getroffen hat.', 'Alle schließen wieder die Augen.'],
-  guard:['Der Leibwächter erwacht. Wen möchtest du heute Nacht beschützen?', 'Der Leibwächter schließt die Augen.'],
-  seer:['Die Seherin erwacht. Wessen Rolle möchtest du sehen?', 'Die Seherin schließt die Augen.'],
-  wolf:['Die Werwölfe erwachen und suchen sich ein Opfer.', 'Die Werwölfe schließen die Augen und schlafen wieder ein.'],
-  witch:['Die Hexe erwacht. Auf deinem Handy siehst du, was heute Nacht passiert ist. Möchtest du einen Trank benutzen?', 'Die Hexe schließt die Augen.'],
-  calm:['Es wird Tag. Alle öffnen die Augen. Heute Nacht ist niemand gestorben.', 'Der Hahn kräht. Alle öffnen die Augen. Es war eine ruhige Nacht, alle leben noch.'],
-  dawn:['Es wird Tag. Alle öffnen die Augen.', 'Der Hahn kräht. Alle öffnen die Augen. Doch jemand fehlt.', 'Die Sonne geht auf. Alle öffnen die Augen. Das Dorf erwacht mit einem Schrecken.']
+  probe:'Willkommen in Düsterwald. Ich bin euer Erzähler.',
+  deal:'Willkommen in Düsterwald. Schaut euch jetzt verdeckt eure Rolle auf dem Handy an.',
+  night1:'Es wird Nacht in Düsterwald. Alle schließen die Augen.',
+  night2:'Die Sonne geht unter. Das Dorf schläft ein. Alle schließen die Augen.',
+  night3:'Nebel zieht durch die Gassen. Es ist Nacht. Alle schließen die Augen.',
+  cupid1:'Amor erwacht. Wähle auf deinem Handy zwei Personen aus, die sich verlieben.',
+  cupid2:'Amor schließt die Augen.',
+  love1:'Alle öffnen kurz die Augen und schauen verdeckt auf ihr eigenes Handy. Dort steht, wen Amors Pfeil getroffen hat.',
+  love2:'Alle schließen wieder die Augen.',
+  guard1:'Der Leibwächter erwacht. Wen möchtest du heute Nacht beschützen?',
+  guard2:'Der Leibwächter schließt die Augen.',
+  seer1:'Die Seherin erwacht. Wessen Rolle möchtest du sehen?',
+  seer2:'Die Seherin schließt die Augen.',
+  wolf1:'Die Werwölfe erwachen und suchen sich ein Opfer.',
+  wolf2:'Die Werwölfe schließen die Augen und schlafen wieder ein.',
+  witch1:'Die Hexe erwacht. Auf deinem Handy siehst du, was heute Nacht passiert ist. Möchtest du einen Trank benutzen?',
+  witch2:'Die Hexe schließt die Augen.',
+  calm1:'Es wird Tag. Alle öffnen die Augen. Heute Nacht ist niemand gestorben.',
+  calm2:'Der Hahn kräht. Alle öffnen die Augen. Es war eine ruhige Nacht, alle leben noch.',
+  dawn1:'Es wird Tag. Alle öffnen die Augen.',
+  dawn2:'Der Hahn kräht. Alle öffnen die Augen. Doch jemand fehlt.',
+  dawn3:'Die Sonne geht auf. Alle öffnen die Augen. Das Dorf erwacht mit einem Schrecken.',
+  one:'Eine Person ist tot.',
+  two:'Zwei Personen sind tot.',
+  three:'Drei Personen sind tot.',
+  four:'Vier Personen sind tot.',
+  heart:'Der Liebeskummer fordert ein weiteres Opfer.',
+  d_wolf:'Ein Werwolf ist tot.',
+  d_villager:'Ein Dorfbewohner ist tot.',
+  d_seer:'Die Seherin ist tot.',
+  d_witch:'Die Hexe ist tot.',
+  d_hunter:'Der Jäger ist tot.',
+  d_cupid:'Amor ist tot.',
+  d_guard:'Der Leibwächter ist tot.',
+  who:'Wer es war, steht auf eurem Handy.',
+  vote:'Es wird abgestimmt. Wählt auf eurem Handy, wen ihr verurteilen wollt.',
+  run:'Gleichstand. Es gibt eine Stichwahl.',
+  judged:'Das Dorf hat sein Urteil gefällt.',
+  tie:'Das Dorf kann sich nicht einigen. Heute stirbt niemand.',
+  hunter:'Der Jäger darf noch einen letzten Schuss abgeben.',
+  shot:'Der Jäger hat geschossen.',
+  miss:'Der Jäger schießt daneben.',
+  day:'Sprecht miteinander. Wer könnte ein Werwolf sein?',
+  dusk:'Seid ihr bereit für die Nacht? Tippt auf euer Handy.',
+  left20:'Noch zwanzig Sekunden.',
+  left30:'Noch dreißig Sekunden.',
+  w_village:'Das Dorf gewinnt.',
+  w_wolf:'Die Werwölfe gewinnen.',
+  w_love:'Das Liebespaar gewinnt.',
+  w_none:'Niemand überlebt.'
 };
 const WOLF_TEAMS = { village:'Das Dorf gewinnt', wolf:'Die Werwölfe gewinnen', love:'Das Liebespaar gewinnt', none:'Niemand überlebt' };
-const wolfLine = k => WOLF_SAY[k][rnd(WOLF_SAY[k].length)];
+const wolfLine = k => { const a = Object.keys(WOLF_SAY).filter(x => x.replace(/\d$/, '') === k); return a[rnd(a.length)]; }, wolfText = ids => ids.map(x => WOLF_SAY[x]).join(' ');
 const wolfCount = (n, want) => Math.min(Math.max(1, Math.floor((n - 1) / 2)), want || (n < 7 ? 1 : n < 12 ? 2 : n < 18 ? 3 : 4));
 // Rollen für n Spieler. Sonderrollen gibt es höchstens für knapp die Hälfte, sonst haben die Wölfe keine Chance.
 function wolfMix(n, want, special){
@@ -9241,57 +9283,58 @@ function wolfMix(n, want, special){
 const wolfMixText = roles => ['wolf', ...WOLF_SPECIAL, 'villager'].map(r => [r, roles.filter(x => x === r).length]).filter(([, n]) => n).map(([r, n]) => WOLF_SPECIAL.includes(r) ? WOLF_ROLES[r].n : n + ' ' + (n > 1 ? WOLF_ROLES[r].many : WOLF_ROLES[r].n)).join(', ');
 
 /* Stimme */
-let wolfOpen = false, wolfEnd = null, wolfUtter = null, wolfTok = 0;
-const wolfSynth = () => window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
-const wolfVoices = () => { const s = wolfSynth(); return s ? s.getVoices().filter(v => /^de\b/i.test(v.lang)) : []; };
-function wolfVoice(){
-  const all = wolfVoices(), own = store.get('wolfVoice', ''), good = v => (/premium|enhanced|erweitert|natural|neural|siri/i.test(v.name) ? 4 : /google/i.test(v.name) ? 2 : 0) + (/^de[-_]DE/i.test(v.lang) ? 1 : 0);
-  return all.find(v => v.voiceURI === own) || [...all].sort((a, b) => good(b) - good(a))[0] || null;
+let wolfOpen = false, wolfEnd = null, wolfTok = 0, wolfAudio = null;
+const wolfClips = {};
+// Vorab laden, damit nachts nichts stockt, auch wenn das Internet kurz weg ist
+function wolfLoad(){
+  for (const k of Object.keys(WOLF_SAY)) if (!wolfClips[k]) {
+    wolfClips[k] = 'stimme/' + k + '.mp3';
+    fetch(wolfClips[k]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { wolfClips[k] = URL.createObjectURL(b); }).catch(() => { delete wolfClips[k]; });
+  }
 }
-// Browser erlauben Ton erst nach einem Tippen, deshalb wird die Stimme beim ersten Tippen freigeschaltet
 // Auf dem iPhone soll die Stimme auch im Stummmodus klingen. Danach wieder normal, sonst hält sie später Spotify an.
 const wolfSound = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch {} };
+const wolfPlayer = () => { if (!wolfAudio) { wolfAudio = new Audio(); wolfAudio.preload = 'auto'; wolfAudio.setAttribute('playsinline', ''); } return wolfAudio; };
+// Browser erlauben Ton erst nach einem Tippen. Danach darf derselbe Player auch von selbst weitersprechen, deshalb gibt es nur einen.
+const WOLF_HUSH = 'data:audio/wav;base64,' + btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0' + '\x80'.repeat(800));
 function wolfUnlock(){
-  const s = wolfSynth();
-  if (wolfOpen || !s || (I ? I.game : curGame()) !== 'wolf' || (seat.code && !seat.admin)) return;
-  wolfOpen = true;
-  wolfSound(true);
-  try { s.speak(new SpeechSynthesisUtterance(' ')); } catch {}
+  if (wolfOpen || (I ? I.game : curGame()) !== 'wolf' || (seat.code && !seat.admin)) return;
+  wolfOpen = true; wolfLoad();
+  if (wolfEnd) return;
+  const a = wolfPlayer(); a.src = WOLF_HUSH; const p = a.play(); if (p) p.catch(() => {});
 }
 function wolfHush(){
-  const s = wolfSynth(), end = wolfEnd;
-  try { if (s && (s.speaking || s.pending)) s.cancel(); } catch {}
-  if (end) end();
+  const end = wolfEnd; if (!end) return;
+  try { wolfAudio.pause(); } catch {}
+  end();
 }
-// Liest Satz für Satz vor. Ergebnis: ob wirklich etwas zu hören war
-function wolfSpeak(text){
-  wolfHush();
-  const s = wolfSynth(); if (!s) return Promise.resolve(false);
+// Spielt die Aufnahmen nacheinander ab. Ergebnis: ob wirklich etwas zu hören war
+function wolfSpeak(ids){
+  wolfHush(); wolfLoad();
   return new Promise(res => {
-    const parts = text.match(/[^.!?]+[.!?]*/g) || [text], voice = wolfVoice(); let heard = false, over = false, guard = null;
-    const end = () => { if (over) return; over = true; clearTimeout(guard); if (wolfEnd === end) wolfEnd = null; if (!I) wolfSound(false); res(heard); };
+    const a = wolfPlayer(), list = [...ids]; let heard = false, over = false, guard = null;
+    const wait = ms => { clearTimeout(guard); guard = setTimeout(end, ms); };
+    const end = () => { if (over) return; over = true; clearTimeout(guard); a.onplaying = a.onended = a.onerror = null; if (wolfEnd === end) wolfEnd = null; if (!I) wolfSound(false); res(heard); };
     const next = () => {
       if (over) return;
-      const t = (parts.shift() || '').trim(); if (!t) { end(); return; }
-      const u = wolfUtter = new SpeechSynthesisUtterance(t);
-      u.lang = 'de-DE'; if (voice) u.voice = voice; u.rate = .92; u.pitch = .9;
-      u.onstart = () => { heard = true; clearTimeout(guard); guard = setTimeout(end, 4000 + t.length * 160); };
-      u.onend = () => { if (u === wolfUtter) next(); }; u.onerror = () => { if (u === wolfUtter) end(); };
-      clearTimeout(guard); guard = setTimeout(end, 4000);
-      try { s.speak(u); } catch { end(); }
+      const k = list.shift(); if (!k) { end(); return; }
+      wait(6000);
+      a.src = wolfClips[k] || 'stimme/' + k + '.mp3';
+      const p = a.play(); if (p) p.catch(e => { if (!over && e && e.name !== 'AbortError') end(); });
     };
+    a.onplaying = () => { heard = true; wait(15000); }; a.onended = next; a.onerror = end;
     wolfSound(true); wolfEnd = end; next();
   });
 }
 // Text auf alle Handys und vorlesen. Ohne Stimme bleibt Zeit zum Lesen.
-async function wolfSay(text){
-  const g = I, at = Date.now(); I.say = text; partyPush();
+async function wolfSay(...ids){
+  const g = I, at = Date.now(), text = wolfText(ids); I.lines = ids; I.say = text; partyPush();
   if (I.voice) {
-    const heard = await wolfSpeak(text);
+    const heard = await wolfSpeak(ids);
     if (I !== g) return;
     // Beim Überspringen bricht der Satz ab, das ist kein Fehler
     if (heard || I.go) { if (heard) I.mute = 0; return; }
-    I.mute = (I.mute || 0) + 1; if (I.mute === 2) partyPush();
+    I.mute = (I.mute || 0) + 1; partyPush();
   }
   while (I === g && !I.go && Date.now() - at < 1500 + text.length * 50) await sleep(150);
 }
@@ -9338,7 +9381,11 @@ function wolfMorning(){
   I.news = [...shuffle(I.news.filter(x => x.why === 'night')), ...I.news.filter(x => x.why !== 'night')];
   wolfGo({ phase:'dawn' });
 }
-const wolfNewsText = list => list.map(({ k, why }) => wolfName(k) + (why === 'love' ? ' stirbt aus Liebeskummer.' : why === 'vote' ? ' wird vom Dorf verurteilt.' : why === 'shot' ? ' wird vom Jäger erschossen.' : ' ist tot.') + (I.show ? ' Die Rolle war ' + WOLF_ROLES[I.pl[k].role].n + '.' : '')).join(' ');
+// Was der Erzähler zu den Toten sagt: die Rollen oder, wenn sie geheim bleiben, nur wie viele es sind
+function wolfNews(list){
+  const love = list.filter(x => x.why === 'love'), rest = list.filter(x => x.why !== 'love'), role = x => 'd_' + I.pl[x.k].role;
+  return [...(I.show ? rest.map(role) : rest.length ? [['one', 'two', 'three', 'four'][Math.min(rest.length, 4) - 1]] : []), ...(love.length ? ['heart', ...(I.show ? love.map(role) : [])] : []), 'who'];
+}
 function wolfTeam(){
   const live = wolfLive(), w = wolfHas('wolf').length;
   if (!live.length) return 'none';
@@ -9349,8 +9396,8 @@ function wolfFinish(team){
   wolfTok++;
   const won = k => team === 'love' ? I.love.includes(k) : team === 'none' ? false : (I.pl[k].role === 'wolf') === (team === 'wolf');
   for (const k of I.order) if (I.pl[k]) I.pl[k].score = !I.pl[k].gone && won(k) ? 1 : 0;
-  I.team = team; I.go = false; I.say = WOLF_TEAMS[team] + '.';
-  const text = I.say, voice = I.voice; partyOver(); if (voice) wolfSpeak(text);
+  I.team = team; I.go = false; I.lines = ['w_' + team]; I.say = wolfText(I.lines);
+  const lines = I.lines, voice = I.voice; partyOver(); if (voice) wolfSpeak(lines);
 }
 function wolfTally(){
   const n = {}; for (const k of wolfLive()) { const v = I.pl[k].vote; if (v && v !== '-') n[v] = (n[v] || 0) + 1; }
@@ -9363,7 +9410,7 @@ async function wolfPlay(){
     while (ok() && !I.go && !cond()) {
       const s = (Date.now() - t0) / 1000;
       if (secs && s >= secs) break;
-      if (note && !said && s >= at) { said = true; if (I.voice) wolfSpeak(note); }
+      if (note && !said && s >= at) { said = true; if (I.voice) wolfSpeak([note]); }
       await sleep(200);
     }
     return ok();
@@ -9382,37 +9429,37 @@ async function wolfPlay(){
     await wolfSay(wolfLine('night')); if (await pause(3000)) wolfNext();
   } else if (I.phase === 'night') {
     const c = I.call;
-    await wolfSay(WOLF_SAY[c][0]); if (!ok()) return;
+    await wolfSay(c + '1'); if (!ok()) return;
     if (c !== 'love' && !wolfHas(c).length) { if (!(await pause(5000 + rnd(6000)))) return; }
-    else if (!(await until(() => c === 'love' ? wolfReady(p => p.ready) : I.acted, WOLF_LIMIT, 'Noch zwanzig Sekunden.', WOLF_LIMIT - 20))) return;
+    else if (!(await until(() => c === 'love' ? wolfReady(p => p.ready) : I.acted, WOLF_LIMIT, 'left20', WOLF_LIMIT - 20))) return;
     // Zeit um: Bei den Wölfen zählt, was sie bis dahin gewählt haben
     if (c === 'wolf' && !I.acted) { const top = wolfTally(); I.victim = top.length ? top[rnd(top.length)] : null; }
     I.acted = true; I.go = false; partyPush();
     if (!(await pause(900))) return;
-    await wolfSay(WOLF_SAY[c][1]); if (await pause(2200)) wolfNext();
+    await wolfSay(c + '2'); if (await pause(2200)) wolfNext();
   } else if (I.phase === 'dawn') {
-    await wolfSay(news.length ? wolfLine('dawn') + ' ' + wolfNewsText(news) : wolfLine('calm')); if (ok()) await after('day');
+    await wolfSay(...(news.length ? [wolfLine('dawn'), ...wolfNews(news)] : [wolfLine('calm')])); if (ok()) await after('day');
   } else if (I.phase === 'verdict') {
-    await wolfSay(news.length ? 'Das Dorf hat entschieden. ' + wolfNewsText(news) : 'Das Dorf kann sich nicht einigen. Heute stirbt niemand.'); if (ok()) await after('dusk');
+    await wolfSay(...(news.length ? ['judged', ...wolfNews(news)] : ['tie'])); if (ok()) await after('dusk');
   } else if (I.phase === 'hunter') {
     const h = I.hunt, next = I.after; if (!h) { await after(next); return; }
-    await wolfSay(wolfName(h) + ' war der Jäger und darf noch einen letzten Schuss abgeben.'); if (!ok()) return;
+    await wolfSay('hunter'); if (!ok()) return;
     if (!(await until(() => I.acted, WOLF_LIMIT))) return;
     const n = news.length; I.hunt = null; I.go = false; if (I.shot) wolfKill(I.shot, 'shot'); I.shot = null; I.acted = true;
-    await wolfSay(news.length > n ? wolfNewsText(news.slice(n)) : 'Der Jäger schießt daneben.'); if (ok()) await after(next);
+    await wolfSay(...(news.length > n ? ['shot', ...wolfNews(news.slice(n))] : ['miss'])); if (ok()) await after(next);
   } else if (I.phase === 'day') {
     if (I.talk) { I.end = fbNow() + I.talk * 60e3; partyPush(); }
-    await wolfSay('Sprecht miteinander. Wer könnte ein Werwolf sein?'); if (!ok()) return;
-    if (await until(() => wolfReady(p => p.ready) || (I.end && fbNow() >= I.end), I.talk * 60, 'Noch dreißig Sekunden.', I.talk * 60 - 34)) wolfGo({ phase:'vote' });
+    await wolfSay('day'); if (!ok()) return;
+    if (await until(() => wolfReady(p => p.ready) || (I.end && fbNow() >= I.end), I.talk * 60, 'left30', I.talk * 60 - 34)) wolfGo({ phase:'vote' });
   } else if (I.phase === 'vote') {
-    await wolfSay(I.run ? 'Gleichstand. Es gibt eine Stichwahl zwischen ' + listNames(I.run.map(wolfName)) + '.' : 'Es wird abgestimmt. Wählt auf eurem Handy, wen ihr verurteilen wollt.'); if (!ok()) return;
+    await wolfSay(I.run ? 'run' : 'vote'); if (!ok()) return;
     if (!(await until(() => wolfReady(p => p.vote)))) return;
     const top = wolfTally(), votes = Object.fromEntries(wolfLive().map(k => [k, I.pl[k].vote || '-']));
     if (top.length > 1 && !I.run) { wolfGo({ phase:'vote', run:top }); return; }
     I.news = []; I.hunt = null; if (top.length === 1) wolfKill(top[0], 'vote');
     wolfGo({ phase:'verdict', votes });
   } else if (I.phase === 'dusk') {
-    await wolfSay('Seid ihr bereit für die Nacht? Tippt auf euer Handy.'); if (!ok()) return;
+    await wolfSay('dusk'); if (!ok()) return;
     if (await until(() => wolfReady(p => p.ready))) wolfNight();
   }
 }
@@ -9490,7 +9537,7 @@ function wolfState(){
       votes:I.call === 'wolf' ? Object.fromEntries(live.filter(x => I.pl[x].role === 'wolf' && I.pl[x].vote).map(x => [x, I.pl[x].vote])) : null,
       ...(I.call === 'witch' ? { heal:I.heal, poison:I.poison, victim:I.heal ? I.victim : null } : {}) };
   }
-  return { game:'wolf', mode:'wolf', phase:I.phase, round:I.round, step:I.step, order:I.order, pl, sec, say:I.say || '', voice:I.voice, mute:!!(I.voice && I.mute > 1), call:asleep ? I.call : I.run ? 'run' : '', mix:wolfMixText(I.roles || []),
+  return { game:'wolf', mode:'wolf', phase:I.phase, round:I.round, step:I.step, order:I.order, pl, sec, say:I.say || '', voice:I.voice, mute:!!(I.voice && I.mute), call:asleep ? I.call : I.run ? 'run' : '', mix:wolfMixText(I.roles || []),
     news:I.news || [], show:I.show, end:I.end || 0, run:I.run, hunt:I.phase === 'hunter' ? I.hunt : null, team:over ? I.team : null, love:over ? I.love : null, winners:I.winners || null, kicked:room.kicked };
 }
 
@@ -9504,7 +9551,7 @@ function wolfHtml(st, me){
   const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), alive = order.filter(k => pl[k].alive), pick = seat.pick;
   const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
   const grid = (keys, on, sub) => '<div class="ivote">' + keys.map(k => '<button type="button" class="' + (on(k) ? 'on' : '') + '" aria-pressed="' + on(k) + '" data-act="' + (sub && sub.act || 'pick') + '" data-v="' + esc(k) + '">' + esc(you(k)) + (sub && sub.text && sub.text(k) ? '<small>' + esc(sub.text(k)) + '</small>' : '') + '</button>').join('') + '</div>';
-  const mute = st.mute && (!me || seat.admin) ? '<div class="result no">Die Stimme ist auf diesem Handy nicht zu hören. Tippe auf „Nochmal vorlesen“ und prüfe Lautstärke und Stummschaltung.</div>' : '';
+  const mute = st.mute && (!me || seat.admin) ? '<div class="result no">Die Stimme ist auf diesem Handy nicht zu hören. Tippe auf „Nochmal vorlesen“ und stell die Lautstärke höher.</div>' : '';
   const watch = me && !mine ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
   const card = !sec.role ? '' : seat.unveil
     ? '<button type="button" class="isec wrole open" data-act="peek"><small>Du bist</small><b>' + esc(role(sec.role)) + '</b><small>' + esc(WOLF_ROLES[sec.role].d) + '</small>' + ((sec.mates || []).length ? '<small>Mit dir: ' + esc(listNames(sec.mates)) + '</small>' : '') + (sec.love ? '<small>Verliebt in ' + esc(sec.love) + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
@@ -9574,23 +9621,17 @@ function wolfClick(act, v, st, b){
   else return false;
   return true;
 }
-// Im Spielmenü: Stimme aussuchen und anhören
+// Im Spielmenü: Stimme anhören
 function wolfMenu(box){
   const n = room.code ? onlineKeys().size : 0, r = partyRules('wolf');
   if (n >= WOLF_MIN) box.append(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + wolfMixText(wolfMix(n, r.wolves, WOLF_SPECIAL.filter(x => !r.off.includes(WOLF_ROLES[x].n)))) + '.'));
   if (!r.voice) return;
-  const all = wolfVoices(), cur = wolfVoice();
-  if (all.length > 1) {
-    const row = el('div', 'row2'), s = el('select'); s.id = 'wolfVoice'; s.setAttribute('aria-label', 'Stimme');
-    for (const v of all) { const o = txt('option', '', v.name.replace(/\s*\(.*$/, '').slice(0, 28)); o.value = v.voiceURI; o.selected = v === cur; s.append(o); }
-    s.onchange = () => store.set('wolfVoice', s.value); row.append(txt('span', '', 'Stimme'), s); box.append(row);
-  }
+  wolfLoad();
   const b = txt('button', 'btn secondary', 'Stimme anhören'); b.type = 'button'; b.id = 'wolfTest'; b.style.marginTop = '.6rem';
-  b.onclick = async () => { if (!(await wolfSpeak('Es wird Nacht in Düsterwald. Alle schließen die Augen.'))) toast('Auf diesem Gerät ist keine Stimme zu hören. Prüfe Lautstärke und Stummschaltung.'); };
+  b.onclick = async () => { if (!(await wolfSpeak(['probe']))) toast('Die Stimme lässt sich nicht abspielen. Prüfe das Internet und tippe nochmal.'); };
   box.append(b);
 }
-const wolfAgain = () => { if (I && I.say) wolfSpeak(I.say); };
-if (wolfSynth() && wolfSynth().addEventListener) wolfSynth().addEventListener('voiceschanged', () => { if (!$('#pmenu').hidden && curGame() === 'wolf') renderPartyMenu(); });
+const wolfAgain = () => { if (I && I.lines) wolfSpeak(I.lines).then(ok => { if (ok && I && I.mute) { I.mute = 0; partyPush(); } }); };
 document.addEventListener('click', wolfUnlock, true);
 /* ---------- Secret Agents ----------
    Ein Team gegen heimliche Verräter: Reihum stellt jemand ein Team auf, alle stimmen darüber ab, dann gibt jeder im Team verdeckt eine Karte ab.
@@ -12010,7 +12051,7 @@ const PARTY = {
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null },
   wolf:{ key:'wolfMatch', store:'wolf', min:WOLF_MIN, unit:'Nacht', defaults:{ wolves:0, show:true, talk:3, voice:true, off:[WOLF_ROLES.guard.n] }, cats:WOLF_CATS, catName:'Sonderrollen', leastCats:0, short:'Nachts jagen die Werwölfe, am Tag sucht das Dorf nach ihnen. Ab 4 Spielern, am besten ab 6.', next:'Weiter',
     text:'Das Haupthandy erzählt die Geschichte, deshalb spielen alle mit. Stellt es laut und legt es in die Mitte. Du brauchst kein Spotify.',
-    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Lasst die Handys nachts leise und schaltet am Haupthandy den Stummmodus aus.',
+    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Stellt das Haupthandy laut und die anderen Handys nachts leise.',
     how:'Jeder bekommt heimlich eine Rolle. Nachts sind alle Augen zu, und das Haupthandy ruft auf, wer aufwacht und am eigenen Handy wählt. Am Tag stimmt ihr ab, wer ein Werwolf sein könnte.',
     rules:[['Werwölfe', 'wolves', [[0, 'Automatisch'], [1, '1'], [2, '2'], [3, '3']]], ['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]]],
     start:r => { wolfStart(r); wolfRuns = I; }, stop:() => { wolfTok++; wolfHush(); wolfSound(false); }, state:wolfState, html:wolfHtml, sync:wolfSync, action:wolfAction, force:wolfForce, after:wolfAfter, click:wolfClick, menu:wolfMenu,
