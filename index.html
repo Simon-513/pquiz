@@ -234,8 +234,39 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .tvnames span{padding:.4rem 1rem;border-radius:99px;background:var(--fill);font-weight:600}
 .tvnext{margin:1rem 0 0}
 .tvclock{min-height:4rem;margin:.4rem 0;text-align:center;font-family:var(--head);font-size:3.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.tvyears{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1rem}
-.tvyears span{padding:.35rem .8rem;border-radius:10px;background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
+.tvintro{width:100%;max-width:40rem;margin:auto;text-align:center}
+/* Musikquiz: links Runde und Karte, rechts alle Mitspieler, unten der Zeitstrahl von dem, der dran ist */
+.tvmusic{display:grid;grid-template-columns:1fr 1.7fr;gap:1.4rem 2.6rem;align-items:center;width:100%;margin:auto}
+.tvmusic .card{max-width:17rem;margin:.8rem auto 0}
+.tvlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.8rem}
+.tvlist.many{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
+.tvp{min-width:0;padding:.75rem 1rem;border-radius:18px;background:var(--surface)}
+.tvp.hot{box-shadow:0 0 0 3px var(--text)}
+.tvp h3{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .5rem;font-size:1.15rem;font-weight:600}
+.tvp h3 b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tvp h3 i{font-style:normal}.tvp h3 i.ok{color:var(--ok)}.tvp h3 i.bad{color:var(--bad)}
+.tvp h3 small{margin-left:auto;color:var(--muted);font-size:1rem;font-weight:500;white-space:nowrap}
+.tvteam{margin:-.4rem 0 .5rem;color:var(--muted);line-height:1.3}
+.tvyears{display:flex;flex-wrap:wrap;gap:.3rem;min-height:1.7rem}
+.tvyears span{padding:.15rem .5rem;border-radius:7px;background:var(--c);color:#1B0A1F;font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tvyears .new{box-shadow:0 0 0 2px var(--text)}
+.tvbingo{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;max-width:12rem;margin:auto}
+.tvbingo span{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;background:var(--c);color:#1B0A1F;font-size:1.1rem;font-weight:800;line-height:1}
+.tvbingo span:not(.on){opacity:.38}
+.tvbig{grid-column:1/-1}
+.tvbig h2{margin:0 0 .6rem;font-size:1.25rem}
+.tvbig>div{display:flex;flex-wrap:wrap;gap:.6rem}
+.tvbig p{flex:1 1 7.5rem;min-width:0;max-width:12rem;margin:0;padding:.7rem .6rem;border-radius:14px;background:var(--c);color:#1B0A1F;text-align:center;font-size:.85rem;line-height:1.25}
+.tvbig p b{display:block;font-family:var(--head);font-size:1.9rem;line-height:1.1}
+.tvbig p span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:600}
+.tvbig p.new{outline:4px solid var(--text);outline-offset:2px}
+/* Listen am Fernseher platzsparend, damit die Schrift groß bleibt */
+#tvBody .plist .drow{min-height:0;padding:.4rem 0}
+#tvBody .dlives{display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem}
+#tvBody .dlives .drow{border:0}
+#tvBody>.iplay:has(>.tcard):has(>.plist){max-width:none;display:grid;grid-template-columns:1.2fr 1fr;gap:0 2.5rem;align-items:center}
+#tvBody>.iplay:has(>.tcard):has(>.plist)>*{grid-column:1}
+#tvBody>.iplay:has(>.tcard):has(>.plist)>.plist{grid-column:2;grid-row:1/span 6}
 .rank i.ok{color:var(--ok);font-style:normal}.rank i.bad{color:var(--bad);font-style:normal}
 .hubhead{margin:1.7rem 0 .55rem;padding:0 .2rem}
 .glist{background:var(--surface);border-radius:22px;overflow:hidden}
@@ -418,7 +449,9 @@ html:not(.tv) .sres+.sres{margin-top:0;border-top:1px solid var(--line);border-t
 @media(min-width:820px){main:has(.brgrid){max-width:66rem}.brgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.6rem;align-items:start}.brgrid .brside{margin-top:0}}
 #tvBody>.iplay:has(.brgrid){max-width:none}
 #tvBody .brgrid{align-items:center;gap:2.5rem}
-#tvBody .brboard svg{max-height:62vh}
+#tvBody .brboard svg{max-height:56vh}
+#tvBody .brgrid .brteams{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+#tvBody .brgrid .brteams>div{min-height:0;padding:.3rem 0;border:0}
 #tvBody .brq h2{font-size:1.9rem}
 #tvBody .brcard .bpic svg{height:9rem}
 #tvBody .brturn b{font-size:2.4rem}
@@ -635,6 +668,9 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .kgrid figure{width:12rem}
 #tvBody>.iplay:has(>.gq~.kgrid~.rank){grid-template-columns:2.4fr 1fr}
 #tvBody .iplay:has(.rank) .kgrid figure{width:10.5rem}
+#tvBody .iplay:has(.rank)>*{min-width:0}
+#tvBody .iplay:has(.rank) .kgrid:not(.many){flex-wrap:nowrap}
+#tvBody .iplay:has(.rank) .kgrid:not(.many) figure{flex:0 1 10.5rem}
 #tvBody .kgrid.many figure{width:9.5rem}
 #tvBody .ksub{font-size:1.4rem}
 /* Decknamen */
@@ -1891,7 +1927,7 @@ ol.steps li{margin:.25rem 0}
 <section class="screen" id="tvjoin" hidden>
   <div class="backrow"><button class="nav" id="tvBack" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Zurück</button></div>
   <h1>Auf dem Fernseher</h1>
-  <p class="muted">Zeigt Board, Bilder und Punkte groß an, ohne Lösungen. Das Gerät schaut nur zu und zählt nicht als Spieler.</p>
+  <p class="muted">Zeigt jedes Spiel groß für alle, ohne geheime Rollen und Lösungen. Das Gerät schaut nur zu und zählt nicht als Spieler.</p>
   <div class="box" id="tvHost" hidden>
     <ol class="steps">
       <li>Öffne auf dem Laptop oder im Browser des Fernsehers <b id="tvAddr"></b></li>
@@ -9506,7 +9542,7 @@ function wolfHtml(st, me){
   const nm = k => (pl[k] || {}).name || '', you = k => nm(k) + (k === me ? ' (du)' : ''), alive = order.filter(k => pl[k].alive), pick = seat.pick;
   const btn = (act, label, off, cls) => '<button type="button" class="btn ' + (cls || 'primary') + '" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + esc(label) + '</button>';
   const grid = (keys, on, sub) => '<div class="ivote">' + keys.map(k => '<button type="button" class="' + (on(k) ? 'on' : '') + '" aria-pressed="' + on(k) + '" data-act="' + (sub && sub.act || 'pick') + '" data-v="' + esc(k) + '">' + esc(you(k)) + (sub && sub.text && sub.text(k) ? '<small>' + esc(sub.text(k)) + '</small>' : '') + '</button>').join('') + '</div>';
-  const mute = st.mute && (!me || seat.admin) ? '<div class="result no">Die Stimme ist auf diesem Handy nicht zu hören. Tippe auf „Nochmal vorlesen“ und prüfe Lautstärke und Stummschaltung.</div>' : '';
+  const mute = st.mute && !tv.code && (!me || seat.admin) ? '<div class="result no">Die Stimme ist auf diesem Handy nicht zu hören. Tippe auf „Nochmal vorlesen“ und prüfe Lautstärke und Stummschaltung.</div>' : '';
   const watch = me && !mine ? '<div class="result info">Du schaust diesmal zu. Beim nächsten Spiel bist du dabei.</div>' : '';
   const card = !sec.role ? '' : seat.unveil
     ? '<button type="button" class="isec wrole open" data-act="peek"><small>Du bist</small><b>' + esc(role(sec.role)) + '</b><small>' + esc(WOLF_ROLES[sec.role].d) + '</small>' + ((sec.mates || []).length ? '<small>Mit dir: ' + esc(listNames(sec.mates)) + '</small>' : '') + (sec.love ? '<small>Verliebt in ' + esc(sec.love) + '</small>' : '') + '<span>Zum Verdecken tippen</span></button>'
@@ -16284,7 +16320,7 @@ function tvLobby(st, r){
     '<p class="tvnext">Als Nächstes: <b>' + esc(PARTY[st.game] ? GAME_NAMES[st.game] : 'Musikquiz') + '</b></p>' + eveBox(st.eve, null) + '</div></div>');
 }
 function tvMusic(st, r){
-  if (st.phase === 'loading' && st.intro) return introHtml(st.intro);
+  if (st.phase === 'loading' && st.intro) return '<div class="tvintro">' + introHtml(st.intro) + '</div>';
   const name = k => (st.pl[k] && st.pl[k].name) || '', shown = !!(st.cards && st.cards.length), over = st.phase === 'over', turns = st.mode === 'turns';
   const here = unitHere(r);
   const rank = standings(st.pl, st.order, st.mode, st.win, over ? st.winners : []).filter(x => here.has(x.k));
@@ -16292,10 +16328,19 @@ function tvMusic(st, r){
   const table = '<div class="box rank"><h2>' + (over ? 'Endstand' : 'Spielstand') + '</h2>' + rank.map(x => '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(name(x.k)) + mark(x.k) + unitNames(st, x.k) + '</span><span class="rs">' + esc(scoreText(st.pl[x.k], st.mode, st.win, st.target)) + '</span></div>').join('') + '</div>';
   if (over) return '<div class="tvcols"><div>' + winHtml((st.winners || []).map(name), false, '', winSub(st.mode, st.win, st.target, st.tieWin, st.pl[(st.winners || [])[0]])) + '</div><div>' + table + '</div></div>';
   const sub = st.paused ? 'Pausiert' : { loading:'Gleich geht’s los', ready:turns ? 'zieht die nächste Karte' : '', playing:turns ? 'hört und ordnet ein' : 'Hört genau hin', placing:turns ? 'ordnet ein' : 'Wo gehört der Song hin?', answering:'Jetzt antworten', stopped:'Zeit um', reveal:turns ? '' : 'Auflösung' }[st.phase] || '';
-  const head = turns && st.turn ? whoHtml('Runde ' + st.round, name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
+  const head = turns && st.turn ? whoHtml('Runde ' + (st.round || 1), name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
   const task = st.mode === 'bingo' && st.tasks && st.color !== null && st.color !== undefined && st.phase !== 'ready' ? bannerHtml(st.color, st.tasks.normal.name, st.tasks.adv && st.tasks.adv.name !== st.tasks.normal.name && Object.values(st.pl).some(x => x.lvl === 'adv') ? 'Fortgeschrittene: ' + st.tasks.adv.name : '') : '';
-  const years = turns && st.turn && st.pl[st.turn] ? '<div class="tvyears">' + (st.pl[st.turn].line || []).map(c => '<span>' + esc(c.y) + '</span>').join('') + '</div>' : '';
-  return '<div class="tvcols"><div>' + task + head + '<p class="tvclock"></p>' + (shown ? '<div class="cards' + (st.cards.length > 2 ? ' three' : st.cards.length > 1 ? ' two' : '') + '">' + st.cards.map(c => cardHtml(c, '')).join('') + '</div>' : '') + years + '</div><div>' + table + '</div></div>';
+  // Alle Mitspieler mit eigenem Zeitstrahl oder eigener Bingokarte, in fester Reihenfolge, damit niemand springt
+  const nc = shown && st.newCard, isNew = (c, k) => !!nc && st.pl[k].result === 'right' && c.y === nc.y && c.t === nc.t && (!turns || k === (st.phase === 'ready' ? st.lastTurn : st.turn));
+  const wait = !shown && !turns && ['playing', 'placing', 'answering'].includes(st.phase), done = k => st.mode === 'bingo' ? st.pl[k].answered : st.pl[k].placed;
+  const lineOf = (k, f) => { const l = st.pl[k].line || [], cols = lineColors(l); return l.map((c, i) => f(c, cols[i], isNew(c, k) ? ' class="new"' : '')).join(''); };
+  const all = [...rank].sort((a, b) => a.i - b.i), list = '<div class="tvlist' + (st.mode === 'bingo' || all.length > 6 ? ' many' : '') + '">' + all.map(({ k }) => { const p = st.pl[k];
+    return '<div class="tvp' + (turns && st.turn === k ? ' hot' : '') + '"><h3><b>' + esc(name(k)) + '</b>' + (wait && done(k) ? '<i class="ok" aria-label="fertig">●</i>' : mark(k)) + '<small>' + esc(scoreText(p, st.mode, st.win, st.target)) + '</small></h3>' + (unitNames(st, k) ? '<p class="tvteam">' + unitNames(st, k) + '</p>' : '') +
+      (st.mode === 'bingo' ? '<div class="tvbingo">' + (p.grid || []).map((g, i) => { const on = !!(p.marks && p.marks[i]); return '<span' + (on ? ' class="on"' : '') + ' style="--c:' + COLORS[g].bg + '">' + (on ? '✓' : '') + '</span>'; }).join('') + '</div>'
+        : '<div class="tvyears">' + lineOf(k, (c, col, cls) => '<span' + cls + ' style="--c:' + col + '">' + esc(c.y) + '</span>') + '</div>') + '</div>'; }).join('') + '</div>';
+  const big = turns && st.turn && st.pl[st.turn] ? '<div class="tvbig"><h2>Zeitstrahl von ' + esc(name(st.turn)) + '</h2><div>' + lineOf(st.turn, (c, col, cls) => '<p' + cls + ' style="--c:' + col + '"><b>' + esc(c.y) + '</b><span>' + esc(c.t) + '</span>' + esc(c.a) + '</p>') + '</div></div>' : '';
+  const ready = wait && (st.mode !== 'bingo' || st.phase === 'answering') ? '<p class="status">' + all.filter(x => done(x.k)).length + ' von ' + all.length + (st.mode === 'bingo' ? ' haben geantwortet' : ' haben eingeordnet') + '</p>' : '';
+  return '<div class="tvmusic"><div>' + task + head + (shown ? '' : '<p class="tvclock"></p>' + ready) + (shown ? '<div class="cards' + (st.cards.length > 2 ? ' three' : st.cards.length > 1 ? ' two' : '') + '">' + st.cards.map(c => cardHtml(c, '')).join('') + '</div>' : '') + '</div>' + list + big + '</div>';
 }
 function tvTick(){
   const e = document.querySelector('#tvBody .tvclock'), st = tv.room && tv.room.state; if (!e || !st) return;
@@ -16494,7 +16539,7 @@ function renderHub(){
   }
   box.append(grid);
   list('', [{ name:'Turnier', desc:'Mehrere Spiele, ein Sieger', icon:HUB_ICONS.cup, color:'#B25C00', open:() => { if (tourGet()) openLobby(); else { tourPick = null; tourSheet(); } } },
-    { name:'Auf dem Fernseher zeigen', desc:'Board und Punkte groß für alle', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } },
+    { name:'Auf dem Fernseher zeigen', desc:'Laptop oder TV schaut nur zu', icon:HUB_ICONS.tv, color:'#0A6FD6', open:() => { tvFrom = 'hub'; openTvJoin(''); } },
     { name:'Sicherung', desc:'Eigene Inhalte sichern und übertragen', icon:HUB_ICONS.backup, color:'#3A7D22', open:() => backupSheet() }]);
 }
 function openHub(){
