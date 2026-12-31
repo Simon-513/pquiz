@@ -4293,7 +4293,7 @@ const MODES = {
 
 };
 
-const DEFAULT_RULES = { mode:'turns', target:10, placeSecs:15, turnSecs:20, answerSecs:30, win:'line', check:'exact', auto:false, plMode:'same' };
+const DEFAULT_RULES = { mode:'turns', target:10, placeSecs:15, turnSecs:20, answerSecs:30, win:'line', check:'exact', auto:false, plMode:'same', teams:false };
 
 const PLACE_SECS = [5, 10, 15, 20, 25, 30];
 
@@ -4315,7 +4315,7 @@ function rules(){
 
   if (!MODES[r.mode]) r.mode = 'turns';
 
-  r.auto = !!r.auto;
+  r.auto = !!r.auto; r.teams = !!r.teams;
 
   if (r.plMode !== 'each') r.plMode = 'same';
 
@@ -4329,9 +4329,10 @@ function setLevel(k, v){
 
   store.set('levels', { ...levels(), [k]:v });
 
-  if (M && M.pl[k]) {
+  // Im Team zählt die Stufe des Teams
+  const u = M && unitOf(k); if (M && M.pl[u]) {
 
-    const p = M.pl[k];
+    const p = M.pl[u]; if (M.teams) v = teamLevel(M.teams.find(t => t.k === u).m);
 
     // Während einer laufenden Bingo-Runde gilt die neue Stufe erst ab der nächsten Runde
 
@@ -4508,6 +4509,7 @@ function renderHome(){
 
   };
 
+  if (r.mode !== 'solo') seg('Wer spielt', 'teams', [[false, 'Jeder für sich'], [true, 'In Teams']]);
   if (r.mode === 'bingo') box.append(colorCard());
 
   // Hörzeit für diesen Modus. Gespeichert wird beim Schieben, ohne das Menü neu zu zeichnen.
@@ -5242,7 +5244,7 @@ function partyCheer(st, me){ if (st.phase === 'over' && (st.winners || []).lengt
 // Haupthandy: in der Mitte die Übersicht, sonst nur die Steuerleiste über der eigenen Spielansicht
 const IMP_FORCE = { deal:'Alle haben geschaut', clues:'Nächster Hinweis', vote:'Abstimmung beenden', guess:'Ohne Raten auflösen' };
 const partyForce = () => { if (partyRunning()) PARTY[I.game].force(); };
-const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : s.game === 'code' && !s.round ? 'Teams bilden' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
+const roundText = s => s.game === 'wolf' && !s.round ? 'Rollen verteilt' : ['code', 'hitteams'].includes(s.game) && !s.round ? 'Teams bilden' : s.fin ? 'Finale' : (PARTY[s.game] && PARTY[s.game].unit || 'Runde') + ' ' + s.round + (s.rounds ? ' von ' + s.rounds : '');
 function renderParty(){
   if (!I) return;
   if (seat.admin && !$('#pplay').hidden) { renderAdmin(); return; }
@@ -12067,6 +12069,12 @@ const PARTY = {
     main:() => I.phase === 'teams', label:() => ({ teams:'Los geht’s', clue:'Ohne Hinweis weiter', guess:'Zug beenden' })[I.phase] || 'Weiter',
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'clue' ? ['Anderer Hinweisgeber', codeSwap] : null }
 };
+// Teams bilden fürs Musikquiz: läuft wie ein Spiel im Warteraum, ist aber keins und steht deshalb in keiner Liste
+Object.defineProperty(GAME_NAMES, 'hitteams', { value:'Musikquiz' });
+Object.defineProperty(PARTY, 'hitteams', { value:{ key:'hitTeams', store:'hitTeams', min:2, defaults:{}, how:'',
+  main:() => true, label:() => 'Los geht’s', extra:() => ['Zufällig verteilen', teamShuffle],
+  state:hitState, html:(st, me) => teamsHtml(st, me, JSON.parse(st.teams || '[]')), sync:hitSync, action:hitAction, force:() => { hitReady(true); }, after:boardAfter, click:boardClick,
+  host:(act, v) => { if (partyRunning()) teamClick(act, v, partyState(), null); } } });
 /* ---------- Bingo-Farben, Aufgabenauswahl, Baukasten ---------- */
 
 let pickColor = 0, pickLevel = 'normal';
@@ -13184,9 +13192,62 @@ const lineCard = c => ({ y:parseInt(c.year, 10), t:c.title, a:c.artist });
 
 const taskFor = p => M && M.tasks ? M.tasks[p && p.lvl === 'adv' ? 'adv' : 'normal'] : null;
 
+/* ---------- Teams im Musikquiz ----------
+   Ein Team ist im Spiel wie ein einzelner Spieler: ein Zeitstrahl oder eine Bingokarte, ein Eintrag in M.pl unter dem Schlüssel des Teams.
+   Nur das Handy vom Teamleiter gibt ab. Ohne Teams ist jede Einheit genau eine Person. */
+const teamLevel = m => m.length && m.every(k => levelOf(k) === 'adv') ? 'adv' : 'normal';
+const unitOf = k => M.teams ? (M.teams.find(t => t.m.includes(k)) || {}).k : k;
+function unitsOn(){ const on = onlineKeys(); return M.teams ? new Set(M.teams.filter(t => t.m.some(k => on.has(k))).map(t => t.k)) : on; }
+function unitCap(t){ const on = onlineKeys(), l = [t.cap, ...t.m].filter(k => t.m.includes(k)); return l.find(k => on.has(k)) ?? l[0] ?? null; }
+const unitPls = (k, pool) => { const t = M.teams && M.teams.find(x => x.k === k); return t ? pool.filter(id => t.m.some(m => plFor(m, pool).includes(id))) : plFor(k, pool); };
+const unitState = () => M.teams ? JSON.stringify(M.teams.filter(t => t.m.length).map(t => ({ k:t.k, n:t.n, c:t.c, cap:unitCap(t), m:t.m.map(k => [k, M.names[k] || '']) }))) : null;
+// Wer im Spiel ist: Personen oder Teams. Wer neu dazukommt, geht zurück in sein altes Team, sonst in das kleinste.
+function unitList(){
+  const list = playerList(room.players).map(([, p]) => [nameKey(p.name), p.name]);
+  if (!M.teams) return list;
+  const here = new Set(list.map(([k]) => k));
+  for (const [k, n] of list) M.names[k] = n;
+  if (room.loaded) for (const t of M.teams) t.m = t.m.filter(k => here.has(k) || (M.was[k] = t.k, false));
+  for (const k of here) if (!unitOf(k)) {
+    const full = M.teams.filter(t => t.m.length), t = M.teams.find(x => x.k === M.was[k]) || (full.length ? full : M.teams).reduce((a, b) => (b.m.length < a.m.length ? b : a));
+    t.m.push(k);
+  }
+  return M.teams.filter(t => t.m.length).map(t => [t.k, t.n]);
+}
+// Vor dem Spiel: Teams bilden, mit derselben Ansicht wie im Quizboard
+function hitTeams(){
+  if (onlineKeys().size < 2) { toast('Für Teams braucht ihr mindestens zwei Spieler.'); if ($('#lobby').hidden) openLobby(); return; }
+  tourClean(); rememberGame(); M = null; setGame('music'); activateSdk(); wakeHold();
+  // Wurde das Haupthandy beim Teambilden neu geladen, geht es mit denselben Teams weiter
+  const s = savedParty('hitteams');
+  if (s && s.room === room.code) { I = s; hitSync(); showGame(); return; }
+  I = { game:'hitteams', room:room.code, phase:'teams', round:0, rounds:0, step:1, solo:false, teams:[], old:{}, pl:{}, order:[] };
+  teamStart(); boardJoin(); partyPush(); showGame();
+}
+function hitReady(force){
+  if (!teamReady(force)) return false;
+  const teams = I.teams.map((t, i) => ({ k:'team-' + t.id, n:t.n, c:t.c, cap:teamCap(i), m:boardTeam(i) }));
+  store.del(PARTY.hitteams.key); I = null; teamSheetEnd({ phase:'' });
+  startMatch(teams); return true;
+}
+function hitState(){
+  const on = onlineKeys(), pl = {};
+  for (const [k, p] of Object.entries(I.pl)) pl[k] = { name:p.name, team:p.team, score:0, plus:0, ready:!!p.ready, on:on.has(k) };
+  return { game:'hitteams', mode:'hitteams', phase:I.phase, round:0, rounds:0, step:I.step, solo:false, pl, teams:JSON.stringify(I.teams.map((t, i) => ({ id:t.id, n:t.n, c:t.c, cap:teamCap(i), s:0, m:boardTeam(i).map(k => I.pl[k].name) }))), kicked:room.kicked };
+}
+function hitSync(){
+  const here = partyHere();
+  for (const k of Object.keys(I.pl)) if (!here.has(k)) delete I.pl[k];
+  boardJoin(); partyPush();
+}
+function hitAction(k, a){
+  if (!I.pl[k] || a.step !== I.step || !teamAction(k, a)) return;
+  if (a.t === 'ready' && hitReady(false)) return;
+  partyPush();
+}
 function levelsInPlay(){
 
-  const on = onlineKeys();
+  const on = unitsOn();
 
   const s = new Set(Object.entries(M.pl).filter(([k]) => on.has(k)).map(([, p]) => p.lvl === 'adv' ? 'adv' : 'normal'));
 
@@ -13202,7 +13263,7 @@ function takeCard(k){
 
   if (!d.cards.length) return null;
 
-  const ok = M.plEach && M.mode === 'turns' && k ? new Set(plFor(k, M.pool || [])) : null;
+  const ok = M.plEach && M.mode === 'turns' && k ? new Set(unitPls(k, M.pool || [])) : null;
 
   const fits = c => !ok || !c.pls || c.pls.some(id => ok.has(id));
 
@@ -13258,7 +13319,7 @@ function syncPlayers(){
 
   // Wer den Spielraum verlassen hat, verschwindet aus dem Spiel und aus allen Listen
 
-  const present = new Set(playerList(room.players).map(([, p]) => nameKey(p.name)));
+  const units = unitList(), present = new Set(units.map(([k]) => k));
 
   if (room.loaded) for (const k of Object.keys(M.pl)) {
 
@@ -13296,13 +13357,11 @@ function syncPlayers(){
 
   }
 
-  for (const [, info] of playerList(room.players)) {
-
-    const k = nameKey(info.name);
+  for (const [k, n] of units) {
 
     if (M.pl[k]) continue;
 
-    const p = M.pl[k] = newPlayer(info.name, k);
+    const p = M.pl[k] = newPlayer(n, k); if (M.teams) p.lvl = teamLevel(M.teams.find(t => t.k === k).m);
 
     if (M.mode === 'together') { if (!M.startCard) M.startCard = takeCard(); if (M.startCard) p.line = [lineCard(M.startCard)]; }
 
@@ -13316,6 +13375,8 @@ function syncPlayers(){
 
   if (M.mode === 'turns' && !M.turn && M.order.length && M.phase !== 'loading') { M.turn = nextTurn(M.order[0], true); changed = true; }
 
+  // Wechselt im Team jemand oder fällt der Teamleiter aus, müssen es alle Handys erfahren
+  const us = unitState(); if (us !== (M.unitSig || null)) { M.unitSig = us; changed = true; }
   if (changed) { saveMatch(); pushState(); }
 
   renderMatch();
@@ -13342,11 +13403,13 @@ function nextTurn(from, includeSelf){
 
 
 
-async function startMatch(){
+async function startMatch(teams){
 
   const r = tourMusic(rules()), ids = validSelection();
 
   if (!ids.length) { toast('Wähle unter Musik zuerst mindestens eine Playlist.'); return; }
+  if (r.teams && r.mode !== 'solo' && !Array.isArray(teams)) { hitTeams(); return; }
+  if (r.mode === 'solo' || !Array.isArray(teams)) teams = null;
   tourClean();
   rememberGame(); I = null; setGame('music');
   activateSdk();
@@ -13359,7 +13422,7 @@ async function startMatch(){
 
         deck:{ cards:[], pos:0 }, pl:{}, order:[], turn:null, lastTurn:null, cards:[], songIdx:0,
 
-        color:null, timer:null, winners:[], revealed:false, newCard:null, msg:'Songs werden geladen …', intro:introData(r) };
+        color:null, timer:null, winners:[], revealed:false, newCard:null, msg:'Songs werden geladen …', intro:introData(r, teams), teams, names:{}, was:{} };
 
   const mm = M, t0 = Date.now();
 
@@ -13415,7 +13478,7 @@ async function startMatch(){
 
     // Startkarten und die ersten Songs schon während der Übersicht auf das Originaljahr prüfen
 
-    const early = cards.slice(0, Math.min(cards.length, (M.mode === 'solo' ? 0 : onlineKeys().size + 1) + 4));
+    const early = cards.slice(0, Math.min(cards.length, (M.mode === 'solo' ? 0 : unitsOn().size + 1) + 4));
 
     await Promise.race([Promise.all(early.map(verifyYear)), sleep(Math.max(0, mm.intro.ms - (Date.now() - t0)) + 1200)]);
 
@@ -13443,7 +13506,7 @@ async function startMatch(){
 
     prefetchYears();
 
-  } catch (e) { if (M !== mm) return; hideIntro(); M = null; store.del('match'); openHome(); handleError(e, startMatch); }
+  } catch (e) { if (M !== mm) return; hideIntro(); M = null; store.del('match'); openHome(); handleError(e, () => startMatch()); }
 
 }
 
@@ -13451,11 +13514,11 @@ async function startMatch(){
 
 const INTRO_MS = typeof window.PQ_INTRO_MS === 'number' ? window.PQ_INTRO_MS : 6000;
 
-function introData(r){
+function introData(r, teams){
 
   const seen = new Set();
 
-  const ppl = r.mode === 'solo' ? [] : playerList(room.players).filter(([, p]) => p.online !== false && !seen.has(nameKey(p.name)) && seen.add(nameKey(p.name)))
+  const ppl = r.mode === 'solo' ? [] : teams ? teams.map(t => ({ n:t.n, l:r.mode === 'bingo' && teamLevel(t.m) === 'adv' ? 1 : 0 })) : playerList(room.players).filter(([, p]) => p.online !== false && !seen.has(nameKey(p.name)) && seen.add(nameKey(p.name)))
 
     .map(([, p]) => ({ n:p.name, l:r.mode === 'bingo' && levelOf(nameKey(p.name)) === 'adv' ? 1 : 0 }));
 
@@ -13577,7 +13640,7 @@ function autoReady(){
 
   if (M.mode === 'bingo') {
 
-    const on = onlineKeys();
+    const on = unitsOn();
 
     return !Object.entries(M.pl).some(([k, p]) => on.has(k) && (p.result === 'pending' || (p.canMark !== null && p.canMark !== undefined)));
 
@@ -13911,7 +13974,7 @@ function checkAllDone(){
 
   if (!M || M.revealed || M.mode !== 'bingo' || M.phase !== 'answering') return;
 
-  const on = onlineKeys();
+  const on = unitsOn();
 
   const need = Object.entries(M.pl).filter(([k, p]) => on.has(k) && needsInput(taskFor(p), M.check));
 
@@ -13927,7 +13990,7 @@ function checkReady(){
 
   if (M.phase === 'ready' && !M.deck.cards.length) return;
 
-  const on = onlineKeys(), keys = Object.keys(M.pl).filter(k => on.has(k));
+  const on = unitsOn(), keys = Object.keys(M.pl).filter(k => on.has(k));
 
   if (!keys.length || !keys.every(k => M.ready && M.ready[k])) return;
 
@@ -13940,7 +14003,7 @@ function checkReady(){
 // Ein Feld zu wählen ist Pflicht. Ist die Zeit um, wird erst aufgedeckt, wenn alle verbundenen Spieler eingeordnet haben. Das Haupthandy kann ohne sie weitermachen.
 function unplaced(){
   if (!M || M.revealed || M.phase !== 'placing') return [];
-  const on = onlineKeys(), l = M.mode === 'turns' ? [M.turn] : M.mode === 'together' ? M.tie || M.order : [];
+  const on = unitsOn(), l = M.mode === 'turns' ? [M.turn] : M.mode === 'together' ? M.tie || M.order : [];
   return l.filter(k => M.pl[k] && on.has(k) && M.pl[k].placed === null);
 }
 function placeTimeUp(){
@@ -13950,7 +14013,7 @@ function placeTimeUp(){
 const checkPlaced = () => { if (M && M.late && M.phase === 'placing' && !unplaced().length) reveal(); };
 // Bingo: richtig geantwortet, aber noch kein Feld auf der Karte gewählt
 const hasMark = p => !!p && p.canMark !== null && p.canMark !== undefined;
-function unmarked(){ if (!M || M.mode !== 'bingo' || M.phase !== 'reveal') return []; const on = onlineKeys(); return M.order.filter(k => on.has(k) && hasMark(M.pl[k])); }
+function unmarked(){ if (!M || M.mode !== 'bingo' || M.phase !== 'reveal') return []; const on = unitsOn(); return M.order.filter(k => on.has(k) && hasMark(M.pl[k])); }
 function skipMarks(){ for (const k of unmarked()) M.pl[k].canMark = null; nextRound(); }
 /* Spielleiter ändert die Wertung einer Person in dieser Runde. Karten, Felder und Sieg werden neu berechnet. */
 const FIX_SECS = 8;
@@ -14135,7 +14198,10 @@ function rememberGame(){
   if (M && M.phase === 'over' && M.mode !== 'solo' && M.winners.length) {
     lastGame = { mode:M.mode, winners:M.winners.map(k => (M.pl[k] && M.pl[k].name) || '').filter(Boolean) };
     // Erst beim Verlassen werten: Bis dahin kann eine Korrektur des Jahres den Sieg noch ändern
-    if (!M.noted) { M.noted = true; eveAdd('Musikquiz, ' + MODES[M.mode].name, Object.entries(M.pl).map(([key, p]) => ({ key, name:p.name, score:M.mode === 'bingo' ? -bingoMissing(p.marks, M.win) : (p.line || []).length, won:M.winners.includes(key) }))); }
+    if (!M.noted) { M.noted = true; eveAdd('Musikquiz, ' + MODES[M.mode].name, Object.entries(M.pl).flatMap(([key, p]) => {
+      const x = { score:M.mode === 'bingo' ? -bingoMissing(p.marks, M.win) : (p.line || []).length, won:M.winners.includes(key) }, t = M.teams && M.teams.find(t => t.k === key);
+      return t ? t.m.map(k => ({ ...x, key:k, name:M.names[k] || k, group:key })) : [{ ...x, key, name:p.name }];
+    })); }
   }
 
 }
@@ -14312,9 +14378,13 @@ function onActions(all){
     const info = room.players[uid]; if (!info || !info.name) continue;
     const k = nameKey(info.name);
     if (I) { PARTY[I.game].action(k, act); continue; }
-    const p = M.pl[k];
-
-    if (p) handleAction(k, p, act);
+    if (M.teams) {
+      const t = M.teams.find(x => x.m.includes(k)); if (!t) continue;
+      if (act.t === 'lead') { t.cap = k; M.unitSig = unitState(); saveMatch(); pushState(); renderMatch(); continue; }
+      if (unitCap(t) !== k) continue;
+    }
+    const u = unitOf(k), p = M.pl[u];
+    if (p) handleAction(u, p, act);
 
   }
 
@@ -14330,7 +14400,7 @@ function handleAction(k, p, a){
 
     // Spielt das Haupthandy mit, gibt erst der weiter, der dran war (außer er ist nicht mehr verbunden).
 
-    if (M.phase === 'reveal' && !M.paused && nextTurn(M.turn, false) === k && (!selfActive() || !onlineKeys().has(M.turn))) nextRound();
+    if (M.phase === 'reveal' && !M.paused && nextTurn(M.turn, false) === k && (!selfActive() || !unitsOn().has(M.turn))) nextRound();
 
     if (M.phase === 'ready' && M.turn === k) drawRound();
 
@@ -14476,7 +14546,7 @@ function pushState(){
 
     next:M.mode === 'turns' && M.turn ? nextTurn(M.turn, false) : null,
 
-    legend:{ normal:M.colors.normal.map(t => t.name), adv:M.colors.adv.map(t => t.name) }, songIdx:M.songIdx || 0, songs:M.cards.length, gap:!!M.gap, self:selfActive(),
+    legend:{ normal:M.colors.normal.map(t => t.name), adv:M.colors.adv.map(t => t.name) }, songIdx:M.songIdx || 0, songs:M.cards.length, gap:!!M.gap, self:selfActive(), teams:unitState(),
 
     timer:t ? { kind:t.kind, total:t.total, end:t.end } : null,
 
@@ -14842,7 +14912,7 @@ function renderMatch(){
 
   }
 
-  const on = onlineKeys(), act = Object.entries(M.pl).filter(([k]) => on.has(k) && (!M.tie || M.tie.includes(k)));
+  const on = unitsOn(), act = Object.entries(M.pl).filter(([k]) => on.has(k) && (!M.tie || M.tie.includes(k)));
 
   const placedN = act.filter(([, p]) => p.placed !== null).length;
 
@@ -14982,7 +15052,7 @@ function renderBoard(){
 
   if (M.mode === 'solo') { if (M.deck.cards.length) box.append(Object.assign(txt('p', 'muted small', 'Karte ' + Math.min(M.deck.pos, M.deck.cards.length) + ' von ' + M.deck.cards.length), { style:'text-align:center' })); return; }
 
-  const on = onlineKeys(), judged = M.mode === 'turns' ? (M.phase === 'ready' ? M.lastTurn : M.turn) : null;
+  const on = unitsOn(), judged = M.mode === 'turns' ? (M.phase === 'ready' ? M.lastTurn : M.turn) : null;
 
   const over = M.phase === 'over', ranks = {};
 
@@ -15210,11 +15280,15 @@ function drawPlayer(r){
   $('#pplay').classList.remove('placing', 'marking');
   if (PARTY[st.game] && st.phase !== 'lobby') { $('#pRoomInfo').textContent = seat.name + ' in Raum ' + seat.code; drawParty(r, st); return; }
   if (seat.view) { seat.view = null; seat.impKey = ''; $('#pMain').innerHTML = ''; delete $('#pMain').dataset.html; }
-  const meP = st.pl && st.pl[seat.key];
+  teamSheetEnd(st);
+  // Im Team spielt jedes Handy für das Team, abgeben kann nur der Teamleiter
+  const team = seat.team = (matchTeams(st) || []).find(t => t.m.some(([k]) => k === seat.key)) || null;
+  seat.unit = team ? team.k : seat.key; seat.lead = !team || team.cap === seat.key;
+  const meP = st.pl && st.pl[seat.unit];
 
   const wait = $('#pWait'), mini = $('#pMini'), cards = $('#pCards');
 
-  $('#pRoomInfo').textContent = seat.name + ' in Raum ' + seat.code + (st.round ? ', Runde ' + st.round : '');
+  $('#pRoomInfo').textContent = seat.name + (team ? ', ' + team.n + ', Raum ' : ' in Raum ') + seat.code + (!team && st.round ? ', Runde ' + st.round : '');
 
   if (st.phase === 'loading' && st.intro) {
 
@@ -15287,7 +15361,7 @@ function drawPlayer(r){
 
   const name = k => (st.pl && st.pl[k] && st.pl[k].name) || '';
 
-  const myTurn = st.mode === 'turns' && st.turn === seat.key;
+  const myTurn = st.mode === 'turns' && st.turn === seat.unit;
 
   const replaying = !!(st.timer && st.timer.kind === 'replay');
 
@@ -15307,11 +15381,11 @@ function drawPlayer(r){
 
   mini.hidden = st.phase === 'over' || (st.mode !== 'turns' && ((showCards && !replaying) || st.phase === 'ready' || !st.round));
 
-  const iAmNext = st.mode === 'turns' && st.next === seat.key && st.turn !== seat.key;
+  const iAmNext = st.mode === 'turns' && st.next === seat.unit && st.turn !== seat.unit;
 
   $('#pSub').hidden = !(iAmNext && ['ready', 'loading', 'playing', 'placing'].includes(st.phase));
 
-  mini.classList.toggle('mine', st.mode === 'turns' && ((myTurn && st.phase !== 'reveal') || (st.phase === 'reveal' && st.next === seat.key)));
+  mini.classList.toggle('mine', st.mode === 'turns' && ((myTurn && st.phase !== 'reveal') || (st.phase === 'reveal' && st.next === seat.unit)));
 
   $('#pRecord').classList.toggle('spin', !st.paused && ((st.phase === 'playing' && !st.gap) || replaying));
 
@@ -15319,30 +15393,32 @@ function drawPlayer(r){
 
   const placedMe = meP && (meP.placed || seat.sentRound === st.round);
 
-  const watching = !!(st.tie && !st.tie.includes(seat.key));
+  const watching = !!(st.tie && !st.tie.includes(seat.unit));
 
-  const tieNames = st.tie ? st.tie.map(k => k === seat.key ? 'dir' : name(k)) : [];
+  const tieNames = st.tie ? st.tie.map(k => k === seat.unit ? (team ? 'euch' : 'dir') : name(k)) : [];
 
-  $('#pStatus').textContent = st.paused ? 'Pausiert' : replaying ? 'Läuft nochmal' : watching && ['playing', 'placing', 'ready', 'loading'].includes(st.phase) ? 'Stechen zwischen ' + tieNames.join(' und ') + '. Du schaust zu.' : {
+  const lead = seat.lead, late = lead ? 'Zeit um. Wähle jetzt ein Feld.' : 'Zeit um. ' + capName() + ' muss noch ein Feld wählen.', where = lead ? 'Wo gehört der Song hin?' : 'Sprecht euch ab, wo der Song hingehört.', near = team ? 'euch' : 'dir';
+  $('#pSub').textContent = team ? 'Ihr seid danach an der Reihe' : 'Du bist danach an der Reihe';
+  $('#pStatus').textContent = st.paused ? 'Pausiert' : replaying ? 'Läuft nochmal' : watching && ['playing', 'placing', 'ready', 'loading'].includes(st.phase) ? 'Stechen zwischen ' + tieNames.join(' und ') + (team ? '. Ihr schaut zu.' : '. Du schaust zu.') : {
 
     loading:'Gleich geht’s los …',
 
-    ready:st.mode === 'turns' ? (myTurn ? 'Du bist dran. Zieh eine Karte.' : name(st.turn) + ' ist dran' + (onlineSet(r).has(st.turn) ? '.' : ', ist aber gerade nicht verbunden.')) : 'Gleich kommt die nächste Karte.',
+    ready:st.mode === 'turns' ? (myTurn ? (!team ? 'Du bist dran. Zieh eine Karte.' : lead ? 'Ihr seid dran. Zieh eine Karte.' : 'Ihr seid dran. ' + capName() + ' zieht eine Karte.') : name(st.turn) + ' ist dran' + (unitOnline(r).has(st.turn) ? '.' : ', ist aber gerade nicht verbunden.')) : 'Gleich kommt die nächste Karte.',
 
     playing:st.gap ? 'Gleich kommt Song ' + (st.songIdx + 1) + ' von ' + st.songs : st.songs > 1 ? 'Song ' + st.songIdx + ' von ' + st.songs + ' läuft'
-      : st.mode === 'turns' ? (myTurn ? 'Hör hin und wähle ein Feld.' : name(st.turn) + ' hört und ordnet ein …')
+      : st.mode === 'turns' ? (myTurn ? (lead ? 'Hör hin und wähle ein Feld.' : 'Hört hin und sprecht euch ab.') : name(st.turn) + ' hört und ordnet ein …')
 
-      : st.mode === 'together' ? (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Hör hin und wähle ein Feld.') : 'Hör genau hin',
+      : st.mode === 'together' ? (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : lead ? 'Hör hin und wähle ein Feld.' : 'Hört hin und sprecht euch ab.') : 'Hör genau hin',
 
-    placing:st.late ? (st.mode === 'turns' ? (myTurn ? 'Zeit um. Wähle jetzt ein Feld.' : 'Zeit um. ' + name(st.turn) + ' muss noch ein Feld wählen.') : placedMe ? 'Zeit um. Es fehlen noch welche.' : 'Zeit um. Wähle jetzt ein Feld.') : st.mode === 'turns' ? (myTurn ? 'Wo gehört der Song hin?' : name(st.turn) + ' ordnet ein …') : (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : 'Wo gehört der Song hin?'),
+    placing:st.late ? (st.mode === 'turns' ? (myTurn ? late : 'Zeit um. ' + name(st.turn) + ' muss noch ein Feld wählen.') : placedMe ? 'Zeit um. Es fehlen noch welche.' : late) : st.mode === 'turns' ? (myTurn ? where : name(st.turn) + ' ordnet ein …') : (placedMe ? 'Eingeordnet. Aufgedeckt wird, wenn die Zeit um ist.' : where),
 
-    answering:needsInput(myTask, st.check) ? (meP && meP.answered ? 'Antwort abgeschickt. Warte auf die anderen.' : 'Jetzt antworten') : 'Sag deine Antwort laut.',
+    answering:needsInput(myTask, st.check) ? (meP && meP.answered ? 'Antwort abgeschickt. Warte auf die anderen.' : lead ? 'Jetzt antworten' : 'Sprecht euch ab, ' + capName() + ' antwortet.') : 'Sag deine Antwort laut.',
 
-    reveal:st.mode === 'turns' && st.next ? (st.self && onlineSet(r).has(st.turn)
+    reveal:st.mode === 'turns' && st.next ? (st.self && unitOnline(r).has(st.turn)
 
-        ? (st.turn === seat.key ? (st.next !== seat.key ? 'Tippe auf Weiter, dann ist ' + name(st.next) + ' dran.' : 'Tippe auf Weiter.') : st.next === seat.key ? name(st.turn) + ' gibt gleich an dich weiter.' : name(st.next) + ' ist als Nächstes dran.')
+        ? (st.turn === seat.unit && lead ? (st.next !== seat.unit ? 'Tippe auf Weiter, dann ist ' + name(st.next) + ' dran.' : 'Tippe auf Weiter.') : st.next === seat.unit ? name(st.turn) + ' gibt gleich an ' + (team ? 'euch' : 'dich') + ' weiter.' : name(st.next) + ' ist als Nächstes dran.')
 
-        : st.next === seat.key ? 'Du bist jetzt dran. Zieh deine Karte.' : name(st.next) + ' ist als Nächstes dran.') : '',
+        : st.next === seat.unit ? (!team ? 'Du bist jetzt dran. Zieh deine Karte.' : lead ? 'Ihr seid jetzt dran. Zieh eine Karte.' : 'Ihr seid jetzt dran. ' + capName() + ' zieht eine Karte.') : name(st.next) + ' ist als Nächstes dran.') : '',
 
     stopped:'Zeit um.'
 
@@ -15366,9 +15442,9 @@ function drawPlayer(r){
 
   if (st.phase === 'over') {
 
-    const ws = st.winners || [], iWon = ws.includes(seat.key);
+    const ws = st.winners || [], iWon = ws.includes(seat.unit);
 
-    res = winHtml(ws.map(k => k === seat.key ? 'Du' : name(k)), iWon && ws.length === 1, seat.name, winSub(st.mode, st.win, st.target, st.tieWin, st.pl[ws[0]]));
+    res = winHtml(ws.map(k => k === seat.unit && !team ? 'Du' : name(k)), iWon && ws.length === 1 && !team, seat.name, winSub(st.mode, st.win, st.target, st.tieWin, st.pl[ws[0]]));
 
     if (ws.length) {
 
@@ -15382,11 +15458,11 @@ function drawPlayer(r){
 
   } else if (showCards && st.mode === 'turns') {
 
-    const tk = turnsReady ? st.lastTurn : st.turn, tp = tk && st.pl[tk], mine = tk === seat.key;
+    const tk = turnsReady ? st.lastTurn : st.turn, tp = tk && st.pl[tk], mine = tk === seat.unit;
 
     if (tp && tp.result) res = (turnsReady ? '<p class="muted small" style="text-align:center;margin:.5rem 0 0">Letzte Karte</p>' : '') +
 
-      (tp.result === 'right' ? '<div class="result good">' + (mine ? 'Richtig! Die Karte bleibt bei dir.' : esc(tp.name) + ' lag richtig.') + '</div>'
+      (tp.result === 'right' ? '<div class="result good">' + (mine ? 'Richtig! Die Karte bleibt bei ' + near + '.' : esc(tp.name) + ' lag richtig.') + '</div>'
 
                              : '<div class="result no">' + (!tp.placed ? (mine ? 'Zeit um. Die Karte ist weg.' : esc(tp.name) + ' hat nicht rechtzeitig eingeordnet.')
 
@@ -15396,11 +15472,11 @@ function drawPlayer(r){
 
     res = (watching ? '' : meP.result === 'right' ? '<div class="result good">Richtig!</div>' : '<div class="result no">' + (meP.result === 'wrong' ? 'Daneben.' : 'Nicht rechtzeitig eingeordnet.') + '</div>') +
 
-      '<div class="result info">Stechen zwischen ' + esc(tieNames.join(' und ')) + '. Wer als Einziger richtig einordnet, gewinnt.' + (watching ? ' Du schaust zu.' : '') + '</div>';
+      '<div class="result info">Stechen zwischen ' + esc(tieNames.join(' und ')) + '. Wer als Einziger richtig einordnet, gewinnt.' + (watching ? (team ? ' Ihr schaut zu.' : ' Du schaust zu.') : '') + '</div>';
 
   } else if (showCards && st.mode === 'together' && meP) {
 
-    res = meP.result === 'right' ? '<div class="result good">Richtig! Die Karte bleibt bei dir.</div>' : meP.result === 'wrong' ? '<div class="result no">Daneben. Die Karte ist weg.</div>' : '<div class="result no">Nicht rechtzeitig eingeordnet.</div>';
+    res = meP.result === 'right' ? '<div class="result good">Richtig! Die Karte bleibt bei ' + near + '.</div>' : meP.result === 'wrong' ? '<div class="result no">Daneben. Die Karte ist weg.</div>' : '<div class="result no">Nicht rechtzeitig eingeordnet.</div>';
 
   } else if (showCards && st.mode === 'bingo' && meP) {
 
@@ -15408,11 +15484,11 @@ function drawPlayer(r){
 
     const almost = meP.almost ? '<div class="almost">Nicht ganz richtig geschrieben, der Punkt zählt trotzdem.</div>' : '';
 
-    res = meP.result === 'right' ? '<div class="result good">Richtig!' + (can ? ' Wähle jetzt ein ' + COLORS[meP.canMark].adj + ' Feld.' : '') + almost + '</div>'
+    res = meP.result === 'right' ? '<div class="result good">Richtig!' + (can ? (lead ? ' Wähle' : ' ' + esc(capName()) + ' wählt') + ' jetzt ein ' + COLORS[meP.canMark].adj + ' Feld.' : '') + almost + '</div>'
 
         : meP.result === 'wrong' ? '<div class="result no">Leider falsch.</div>'
 
-        : meP.result === 'pending' ? '<div class="result info">Hattest du es richtig?</div>'
+        : meP.result === 'pending' ? '<div class="result info">' + (team ? 'Hattet ihr' : 'Hattest du') + ' es richtig?</div>'
 
         : '<div class="result no">Keine Antwort abgegeben.</div>';
 
@@ -15425,6 +15501,10 @@ function drawPlayer(r){
   setHtml($('#pAuto'), st.timer && st.timer.kind === 'next' ? autoBarHtml('Nächste Karte gleich …') : '');
 
   $('#pDraw').innerHTML = '';
+  if (team && st.phase !== 'over' && !lead) {
+    $('#pDraw').innerHTML = capWait(capName(), 'gibt für euer Team ab. Sprecht euch ab.');
+    const b = $('#pDraw [data-act=lead]'); b.onclick = () => { b.disabled = true; send({ t:'lead' }); };
+  } else if (team && ['ready', 'reveal'].includes(st.phase)) $('#pDraw').append(txt('p', 'muted small nexthint', 'Du bist Teamleiter und gibst für „' + team.n + '“ ab.'));
 
   if (st.mode === 'turns' || st.mode === 'together') drawTimelineArea(st, meP, myTurn);
 
@@ -15433,7 +15513,7 @@ function drawPlayer(r){
   else { $('#pMain').innerHTML = ''; $('#pActions').innerHTML = ''; }
 
   const canMark = st.mode === 'bingo' && st.phase === 'reveal' && meP && meP.canMark !== null && meP.canMark !== undefined;
-  $('#pplay').classList.toggle('marking', !!canMark);
+  $('#pplay').classList.toggle('marking', !!canMark && lead);
   drawStand(st, r);
   drawSelfButtons(st, meP);
 
@@ -15444,6 +15524,12 @@ function drawPlayer(r){
 }
 
 const onlineSet = r => new Set(playerList(r && r.players).filter(([, p]) => p.online !== false).map(([, p]) => nameKey(p.name)));
+const matchTeams = st => { if (!st || st.game || !st.teams) return null; try { return JSON.parse(st.teams); } catch { return null; } };
+// Personen oder Teams im Musikquiz: verbunden (onlineSet) oder überhaupt im Raum (hereSet)
+const unitSet = (r, keys) => { const t = matchTeams(r && r.state); return t ? new Set(t.filter(x => x.m.some(([k]) => keys.has(k))).map(x => x.k)) : keys; };
+const unitOnline = r => unitSet(r, onlineSet(r)), unitHere = r => unitSet(r, new Set(playerList(r && r.players).map(([, p]) => nameKey(p.name))));
+const youTag = () => (seat.team ? ' (ihr)' : ' (du)'), yours = w => (!seat.team ? 'Dein' : w[0] === 'e' ? 'Eur' : 'Euer') + w, capName = () => { const x = seat.team && seat.team.m.find(([k]) => k === seat.team.cap); return x ? x[1] : ''; };
+const unitNames = (st, k) => { const t = (matchTeams(st) || []).find(x => x.k === k); return t ? '<small>' + esc(t.m.map(x => x[1]).join(', ')) + '</small>' : ''; };
 
 /* Spielstand: jeder sieht, wie weit alle sind, klein und höchstens die besten 8. Antippen zeigt im Zeitstrahl-Modus die Karten der Person.
 
@@ -15461,11 +15547,11 @@ function drawStand(st, r){
 
   if (!st.pl || !['turns', 'together', 'bingo'].includes(st.mode)) { box.innerHTML = ''; delete box.dataset.html; return; }
 
-  const on = onlineSet(r), present = new Set(playerList(r.players).map(([, p]) => nameKey(p.name)));
+  const on = unitOnline(r), present = unitHere(r);
 
   const list = standings(st.pl, st.order, st.mode, st.win, st.phase === 'over' ? st.winners : []).filter(x => present.has(x.k));
 
-  const nm = k => k === seat.key ? (st.phase === 'over' ? st.pl[k].name + ' (du)' : 'Du') : st.pl[k].name;
+  const nm = k => seat.team ? st.pl[k].name + (k === seat.unit && st.phase === 'over' ? youTag() : '') : k === seat.unit ? (st.phase === 'over' ? st.pl[k].name + youTag() : 'Du') : st.pl[k].name;
 
   const sc = k => scoreText(st.pl[k], st.mode, st.win, st.target);
 
@@ -15473,7 +15559,7 @@ function drawStand(st, r){
 
     setHtml(box, '<div class="box rank"><h2 style="margin-bottom:.3rem">Endstand</h2>' + list.map(x =>
 
-      '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(nm(x.k)) + '</span><span class="rs">' + esc(sc(x.k)) + '</span></div>').join('') + '</div>');
+      '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(nm(x.k)) + unitNames(st, x.k) + '</span><span class="rs">' + esc(sc(x.k)) + '</span></div>').join('') + '</div>');
 
     return;
 
@@ -15485,7 +15571,7 @@ function drawStand(st, r){
 
   const html = '<div class="stand"><div class="tlhead"><h2>Spielstand</h2><span class="muted small">' + (timeline ? 'Ziel: ' + st.target + ' Karten' : 'Bingo: ' + (WIN_NAMES[st.win] || 'Eine Reihe')) + '</span></div><div class="schips">' +
 
-    list.slice(0, STAND_MAX).map(x => '<button type="button" class="schip' + (x.k === seat.key ? ' me' : '') + (on.has(x.k) ? '' : ' off') + '" data-k="' + esc(x.k) + '" style="--p:' + scorePct(st.pl[x.k], st.mode, st.win, st.target).toFixed(2) + '"' + (timeline ? '' : ' disabled') + '>' +
+    list.slice(0, STAND_MAX).map(x => '<button type="button" class="schip' + (x.k === seat.unit ? ' me' : '') + (on.has(x.k) ? '' : ' off') + '" data-k="' + esc(x.k) + '" style="--p:' + scorePct(st.pl[x.k], st.mode, st.win, st.target).toFixed(2) + '"' + (timeline ? '' : ' disabled') + '>' +
 
       '<span class="sn">' + esc(nm(x.k)) + '</span><span class="ss">' + esc(sc(x.k)) + '</span></button>').join('') +
 
@@ -15499,7 +15585,7 @@ function drawStand(st, r){
 
     const p = seat.room && seat.room.state && seat.room.state.pl && seat.room.state.pl[b.dataset.k]; if (!p) return;
 
-    $('#peekTitle').textContent = b.dataset.k === seat.key ? 'Dein Zeitstrahl' : 'Zeitstrahl von ' + p.name;
+    $('#peekTitle').textContent = b.dataset.k === seat.unit ? yours(' Zeitstrahl') : 'Zeitstrahl von ' + p.name;
 
     $('#peekBody').innerHTML = '<div class="tl">' + (lineHtml(p.line) || '<p class="muted">Noch keine Karten.</p>') + '</div>';
 
@@ -15517,7 +15603,7 @@ function roundHtml(st, r){
 
   if (!st.pl || !st.cards || st.phase !== 'reveal' || !['together', 'bingo'].includes(st.mode)) return '';
 
-  const present = new Set(playerList(r.players).map(([, p]) => nameKey(p.name)));
+  const present = unitHere(r);
 
   const keys = (st.played || st.order || []).filter(k => st.pl[k] && present.has(k));
 
@@ -15531,7 +15617,7 @@ function roundHtml(st, r){
 
   return '<div class="box done" id="pRound"><div class="boxhead"><h2>Diese Runde</h2><span class="muted small">' + right + ' von ' + keys.length + ' richtig</span></div>' +
 
-    keys.map(k => { const p = st.pl[k]; return '<div class="drow"><span class="dn">' + esc(p.name + (k === seat.key ? ' (du)' : '')) +
+    keys.map(k => { const p = st.pl[k]; return '<div class="drow"><span class="dn">' + esc(p.name + (k === seat.unit ? youTag() : '')) +
 
       (p.said ? ' <span class="muted">· „' + esc(p.said) + '“</span>' : '') + '</span>' + state(p) + '</div>'; }).join('') + '</div>';
 
@@ -15543,13 +15629,13 @@ function doneHtml(st, keys, kind){
 
   const word = kind === 'answer' ? 'geantwortet' : 'eingeordnet';
 
-  const done = k => !!(kind === 'answer' ? st.pl[k].answered : st.pl[k].placed) || (k === seat.key && seat.sentRound === st.round);
+  const done = k => !!(kind === 'answer' ? st.pl[k].answered : st.pl[k].placed) || (k === seat.unit && seat.sentRound === st.round);
 
   const n = keys.filter(done).length;
 
   return '<div class="box done" id="pDone"><div class="boxhead"><h2>Wer hat schon ' + word + '?</h2><span class="muted small">' + n + ' von ' + keys.length + '</span></div>' +
 
-    keys.map(k => '<div class="drow"><span class="dn">' + esc(st.pl[k].name + (k === seat.key ? ' (du)' : '')) + '</span>' +
+    keys.map(k => '<div class="drow"><span class="dn">' + esc(st.pl[k].name + (k === seat.unit ? youTag() : '')) + '</span>' +
 
       (done(k) ? '<span class="ok">✓ ' + word + '</span>' : '<span class="muted">überlegt noch</span>') + '</div>').join('') + '</div>';
 
@@ -15583,11 +15669,11 @@ function veilButton(text, onOpen){
 
 }
 
-const canPlaceNow = st => ['placing', 'playing'].includes(st.phase) && !st.cards && ((st.mode === 'together' && (!st.tie || st.tie.includes(seat.key))) || (st.mode === 'turns' && st.turn === seat.key));
+const canPlaceNow = st => seat.lead && ['placing', 'playing'].includes(st.phase) && !st.cards && ((st.mode === 'together' && (!st.tie || st.tie.includes(seat.unit))) || (st.mode === 'turns' && st.turn === seat.unit));
 // Zeit um: Ein angetipptes, aber noch nicht bestätigtes Feld zählt
 function placeSelected(st){
   seat.lateRound = st.round;
-  const p = st.pl && st.pl[seat.key];
+  const p = st.pl && st.pl[seat.unit];
   if (!p || p.placed || st.paused || st.phase !== 'placing' || !canPlaceNow(st) || seat.selRound !== st.round || seat.sel === null || seat.sentRound === st.round) return;
   send({ t:'place', gap:seat.sel }); seat.sentRound = st.round; seat.unveil = false;
   drawTimelineArea(st, p, st.mode === 'turns');
@@ -15614,7 +15700,7 @@ function drawTimelineArea(st, meP, myTurn){
 
   const head = el('div', 'tlhead');
 
-  head.append(txt('h2', '', 'Dein Zeitstrahl'), txt('span', 'muted small', line.length + ' von ' + st.target + ' Karten'));
+  head.append(txt('h2', '', yours(' Zeitstrahl')), txt('span', 'muted small', line.length + ' von ' + st.target + ' Karten'));
 
   const tl = el('div', 'tl' + (canPlace ? ' pick' : ''));
   const isNew = c => st.cards && st.newCard && meP.result === 'right' && c.y === st.newCard.y && c.t === st.newCard.t;
@@ -15641,11 +15727,11 @@ function drawTimelineArea(st, meP, myTurn){
 
   if (veiled) veil.append(veilButton('Eingeordnet ✓ Zum Ändern hier tippen.', () => { seat.unveil = true; drawTimelineArea(st, meP, myTurn); }));
 
-  const watching = st.mode === 'together' && st.tie && !st.tie.includes(seat.key) && ['placing', 'playing'].includes(st.phase) && !st.cards;
+  const watching = st.mode === 'together' && (!seat.lead || (st.tie && !st.tie.includes(seat.unit))) && ['placing', 'playing'].includes(st.phase) && !st.cards;
 
   if (confirmed || watching) {
 
-    const on = onlineSet(seat.room), keys = (st.order || []).filter(k => st.pl[k] && on.has(k) && (!st.tie || st.tie.includes(k)));
+    const on = unitOnline(seat.room), keys = (st.order || []).filter(k => st.pl[k] && on.has(k) && (!st.tie || st.tie.includes(k)));
 
     main.append(el('div', '', doneHtml(st, keys, 'place')));
 
@@ -15655,7 +15741,7 @@ function drawTimelineArea(st, meP, myTurn){
 
   acts.innerHTML = '';
 
-  if (st.mode === 'turns' && ((myTurn && st.phase === 'ready') || (st.phase === 'reveal' && !st.paused && st.next === seat.key && (!st.self || !onlineSet(seat.room).has(st.turn))))) {
+  if (seat.lead && st.mode === 'turns' && ((myTurn && st.phase === 'ready') || (st.phase === 'reveal' && !st.paused && st.next === seat.unit && (!st.self || !unitOnline(seat.room).has(st.turn))))) {
 
     // Gleich unter dem Kasten, damit man nicht scrollen muss
 
@@ -15696,7 +15782,8 @@ function drawBingoArea(st, meP, myTask){
 
   newRound(st);
 
-  const answering = !!(st.round && myTask && !st.cards && ['playing', 'answering', 'loading'].includes(st.phase));
+  const asked = !!(st.round && myTask && !st.cards && ['playing', 'answering', 'loading'].includes(st.phase));
+  const answering = asked && seat.lead;
 
   const fkey = st.round + '|' + (answering ? 'a' : 'x') + '|' + (myTask ? myTask.id : '');
 
@@ -15766,11 +15853,11 @@ function drawBingoArea(st, meP, myTask){
 
   if (doneBox) {
 
-    const on = onlineSet(seat.room), lvTask = k => st.tasks && st.tasks[st.pl[k].lvl === 'adv' ? 'adv' : 'normal'];
+    const on = unitOnline(seat.room), lvTask = k => st.tasks && st.tasks[st.pl[k].lvl === 'adv' ? 'adv' : 'normal'];
 
     const keys = (st.order || []).filter(k => st.pl[k] && on.has(k) && needsInput(lvTask(k), st.check));
 
-    setHtml(doneBox, answering && seat.form && sent ? doneHtml(st, keys, 'answer') : '');
+    setHtml(doneBox, (answering && seat.form && sent) || (asked && !seat.lead && needsInput(myTask, st.check)) ? doneHtml(st, keys, 'answer') : '');
 
   }
 
@@ -15812,7 +15899,7 @@ function drawBingoArea(st, meP, myTask){
 
   }
 
-  if (st.cards && meP.result === 'pending') {
+  if (st.cards && meP.result === 'pending' && seat.lead) {
 
     const parts = selfParts(myTask, st.check);
 
@@ -15854,7 +15941,7 @@ function drawBingoArea(st, meP, myTask){
 
   const head = el('div', 'tlhead');
 
-  head.append(txt('h2', '', 'Deine Bingokarte' + (meP.cardNo !== null && meP.cardNo !== undefined ? ' Nr. ' + (meP.cardNo + 1) : '')), txt('span', 'muted small', (WIN_NAMES[st.win] || 'Eine Reihe') + ', noch ' + bingoMissing(meP.marks, st.win) + ' Felder'));
+  head.append(txt('h2', '', yours('e Bingokarte') + (meP.cardNo !== null && meP.cardNo !== undefined ? ' Nr. ' + (meP.cardNo + 1) : '')), txt('span', 'muted small', (WIN_NAMES[st.win] || 'Eine Reihe') + ', noch ' + bingoMissing(meP.marks, st.win) + ' Felder'));
 
   const grid = el('div', 'bgrid');
 
@@ -15866,9 +15953,9 @@ function drawBingoArea(st, meP, myTask){
 
     b.setAttribute('aria-label', c.name + (marked ? ', markiert' : ''));
 
-    const pickable = can !== null && ci === can && !marked;
+    const pickable = seat.lead && can !== null && ci === can && !marked;
 
-    if (can !== null && !pickable && !marked) b.classList.add('dim');
+    if (can !== null && ci !== can && !marked) b.classList.add('dim');
 
     if (pickable) {
 
@@ -15886,7 +15973,7 @@ function drawBingoArea(st, meP, myTask){
 
   const lv = meP.lvl === 'adv' ? 'Fortgeschritten' : 'Normal';
 
-  gb.append(Object.assign(txt('p', 'muted small', 'Deine Stufe: ' + lv), { style:'margin:.5rem 0 0;text-align:center' }));
+  gb.append(Object.assign(txt('p', 'muted small', yours('e Stufe: ') + lv), { style:'margin:.5rem 0 0;text-align:center' }));
 
   if (st.legend) {
 
@@ -15906,7 +15993,7 @@ function drawSelfButtons(st, meP){
 
   const box = $('#pNext'); box.innerHTML = '';
 
-  if (!st.self || !meP || st.paused || st.phase === 'over') return;
+  if (!st.self || !meP || !seat.lead || st.paused || st.phase === 'over') return;
 
   const name = k => (st.pl[k] && st.pl[k].name) || '';
 
@@ -15929,9 +16016,9 @@ function drawSelfButtons(st, meP){
 
   if (st.mode === 'turns') {
 
-    if (st.phase === 'reveal' && st.turn === seat.key) add(st.next && st.next !== seat.key ? 'Weiter, ' + name(st.next) + ' ist dran' : 'Weiter', { t:'next' }, true);
+    if (st.phase === 'reveal' && st.turn === seat.unit) add(st.next && st.next !== seat.unit ? 'Weiter, ' + name(st.next) + ' ist dran' : 'Weiter', { t:'next' }, true);
 
-    if (st.phase === 'playing' && st.turn === seat.key && !st.gap) add('Überspringen', { t:'skip' }, false);
+    if (st.phase === 'playing' && st.turn === seat.unit && !st.gap) add('Überspringen', { t:'skip' }, false);
 
     return;
 
@@ -15943,9 +16030,9 @@ function drawSelfButtons(st, meP){
 
   const openField = st.mode === 'bingo' && st.phase === 'reveal' && meP.canMark !== null && meP.canMark !== undefined;
 
-  const on = onlineSet(seat.room), keys = (st.order || []).filter(k => st.pl[k] && on.has(k)), n = keys.filter(k => st.pl[k].ready).length;
+  const on = unitOnline(seat.room), keys = (st.order || []).filter(k => st.pl[k] && on.has(k)), n = keys.filter(k => st.pl[k].ready).length;
 
-  if (meP.ready) { box.append(txt('p', 'muted small nexthint', '✓ Du bist bereit. ' + n + ' von ' + keys.length + ' sind bereit.')); return; }
+  if (meP.ready) { box.append(txt('p', 'muted small nexthint', (seat.team ? '✓ Ihr seid bereit. ' : '✓ Du bist bereit. ') + n + ' von ' + keys.length + ' sind bereit.')); return; }
 
   // Richtig geantwortet: Ohne gewähltes Feld geht es nicht weiter
   if (openField) { const b = txt('button', 'btn primary', 'Wähle zuerst ein ' + COLORS[meP.canMark].adj + ' Feld'); b.type = 'button'; b.disabled = true; box.append(b); return; }
@@ -16199,10 +16286,10 @@ function tvLobby(st, r){
 function tvMusic(st, r){
   if (st.phase === 'loading' && st.intro) return introHtml(st.intro);
   const name = k => (st.pl[k] && st.pl[k].name) || '', shown = !!(st.cards && st.cards.length), over = st.phase === 'over', turns = st.mode === 'turns';
-  const here = new Set(playerList(r.players).map(([, x]) => nameKey(x.name)));
+  const here = unitHere(r);
   const rank = standings(st.pl, st.order, st.mode, st.win, over ? st.winners : []).filter(x => here.has(x.k));
   const mark = k => { const x = st.pl[k].result; return !shown || over || (turns && k !== (st.phase === 'ready' ? st.lastTurn : st.turn)) ? '' : x === 'right' ? ' <i class="ok">✓</i>' : x === 'wrong' ? ' <i class="bad">✗</i>' : ''; };
-  const table = '<div class="box rank"><h2>' + (over ? 'Endstand' : 'Spielstand') + '</h2>' + rank.map(x => '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(name(x.k)) + mark(x.k) + '</span><span class="rs">' + esc(scoreText(st.pl[x.k], st.mode, st.win, st.target)) + '</span></div>').join('') + '</div>';
+  const table = '<div class="box rank"><h2>' + (over ? 'Endstand' : 'Spielstand') + '</h2>' + rank.map(x => '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(name(x.k)) + mark(x.k) + unitNames(st, x.k) + '</span><span class="rs">' + esc(scoreText(st.pl[x.k], st.mode, st.win, st.target)) + '</span></div>').join('') + '</div>';
   if (over) return '<div class="tvcols"><div>' + winHtml((st.winners || []).map(name), false, '', winSub(st.mode, st.win, st.target, st.tieWin, st.pl[(st.winners || [])[0]])) + '</div><div>' + table + '</div></div>';
   const sub = st.paused ? 'Pausiert' : { loading:'Gleich geht’s los', ready:turns ? 'zieht die nächste Karte' : '', playing:turns ? 'hört und ordnet ein' : 'Hört genau hin', placing:turns ? 'ordnet ein' : 'Wo gehört der Song hin?', answering:'Jetzt antworten', stopped:'Zeit um', reveal:turns ? '' : 'Auflösung' }[st.phase] || '';
   const head = turns && st.turn ? whoHtml('Runde ' + st.round, name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
