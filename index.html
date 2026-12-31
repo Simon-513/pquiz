@@ -246,6 +246,7 @@ html.tv main{max-width:none;padding:1rem 2.4rem 1.2rem}
 .tvp h3 b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .tvp h3 i{font-style:normal}.tvp h3 i.ok{color:var(--ok)}.tvp h3 i.bad{color:var(--bad)}
 .tvp h3 small{margin-left:auto;color:var(--muted);font-size:1rem;font-weight:500;white-space:nowrap}
+.tvteam{margin:-.4rem 0 .5rem;color:var(--muted);line-height:1.3}
 .tvyears{display:flex;flex-wrap:wrap;gap:.3rem;min-height:1.7rem}
 .tvyears span{padding:.15rem .5rem;border-radius:7px;background:var(--c);color:#1B0A1F;font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums}
 .tvyears .new{box-shadow:0 0 0 2px var(--text)}
@@ -667,6 +668,7 @@ html:has(.screen:not([hidden]) .wnight){--bg:#05070F;--surface:#141930;--field:r
 #tvBody .kgrid figure{width:12rem}
 #tvBody>.iplay:has(>.gq~.kgrid~.rank){grid-template-columns:2.4fr 1fr}
 #tvBody .iplay:has(.rank) .kgrid figure{width:10.5rem}
+#tvBody .iplay:has(.rank)>*{min-width:0}
 #tvBody .iplay:has(.rank) .kgrid:not(.many){flex-wrap:nowrap}
 #tvBody .iplay:has(.rank) .kgrid:not(.many) figure{flex:0 1 10.5rem}
 #tvBody .kgrid.many figure{width:9.5rem}
@@ -16326,14 +16328,14 @@ function tvMusic(st, r){
   const table = '<div class="box rank"><h2>' + (over ? 'Endstand' : 'Spielstand') + '</h2>' + rank.map(x => '<div class="rrow' + (x.w ? ' w' : '') + '"><span class="rk">' + x.rank + '.</span><span class="rn">' + esc(name(x.k)) + mark(x.k) + unitNames(st, x.k) + '</span><span class="rs">' + esc(scoreText(st.pl[x.k], st.mode, st.win, st.target)) + '</span></div>').join('') + '</div>';
   if (over) return '<div class="tvcols"><div>' + winHtml((st.winners || []).map(name), false, '', winSub(st.mode, st.win, st.target, st.tieWin, st.pl[(st.winners || [])[0]])) + '</div><div>' + table + '</div></div>';
   const sub = st.paused ? 'Pausiert' : { loading:'Gleich geht’s los', ready:turns ? 'zieht die nächste Karte' : '', playing:turns ? 'hört und ordnet ein' : 'Hört genau hin', placing:turns ? 'ordnet ein' : 'Wo gehört der Song hin?', answering:'Jetzt antworten', stopped:'Zeit um', reveal:turns ? '' : 'Auflösung' }[st.phase] || '';
-  const head = turns && st.turn ? whoHtml('Runde ' + st.round, name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
+  const head = turns && st.turn ? whoHtml('Runde ' + (st.round || 1), name(st.turn), sub) : whoHtml(modeName(st.mode), st.round ? 'Runde ' + st.round : 'Gleich geht’s los', sub);
   const task = st.mode === 'bingo' && st.tasks && st.color !== null && st.color !== undefined && st.phase !== 'ready' ? bannerHtml(st.color, st.tasks.normal.name, st.tasks.adv && st.tasks.adv.name !== st.tasks.normal.name && Object.values(st.pl).some(x => x.lvl === 'adv') ? 'Fortgeschrittene: ' + st.tasks.adv.name : '') : '';
   // Alle Mitspieler mit eigenem Zeitstrahl oder eigener Bingokarte, in fester Reihenfolge, damit niemand springt
   const nc = shown && st.newCard, isNew = (c, k) => !!nc && st.pl[k].result === 'right' && c.y === nc.y && c.t === nc.t && (!turns || k === (st.phase === 'ready' ? st.lastTurn : st.turn));
   const wait = !shown && !turns && ['playing', 'placing', 'answering'].includes(st.phase), done = k => st.mode === 'bingo' ? st.pl[k].answered : st.pl[k].placed;
   const lineOf = (k, f) => { const l = st.pl[k].line || [], cols = lineColors(l); return l.map((c, i) => f(c, cols[i], isNew(c, k) ? ' class="new"' : '')).join(''); };
   const all = [...rank].sort((a, b) => a.i - b.i), list = '<div class="tvlist' + (st.mode === 'bingo' || all.length > 6 ? ' many' : '') + '">' + all.map(({ k }) => { const p = st.pl[k];
-    return '<div class="tvp' + (turns && st.turn === k ? ' hot' : '') + '"><h3><b>' + esc(name(k)) + '</b>' + (wait && done(k) ? '<i class="ok" aria-label="fertig">●</i>' : mark(k)) + '<small>' + esc(scoreText(p, st.mode, st.win, st.target)) + '</small></h3>' +
+    return '<div class="tvp' + (turns && st.turn === k ? ' hot' : '') + '"><h3><b>' + esc(name(k)) + '</b>' + (wait && done(k) ? '<i class="ok" aria-label="fertig">●</i>' : mark(k)) + '<small>' + esc(scoreText(p, st.mode, st.win, st.target)) + '</small></h3>' + (unitNames(st, k) ? '<p class="tvteam">' + unitNames(st, k) + '</p>' : '') +
       (st.mode === 'bingo' ? '<div class="tvbingo">' + (p.grid || []).map((g, i) => { const on = !!(p.marks && p.marks[i]); return '<span' + (on ? ' class="on"' : '') + ' style="--c:' + COLORS[g].bg + '">' + (on ? '✓' : '') + '</span>'; }).join('') + '</div>'
         : '<div class="tvyears">' + lineOf(k, (c, col, cls) => '<span' + cls + ' style="--c:' + col + '">' + esc(c.y) + '</span>') + '</div>') + '</div>'; }).join('') + '</div>';
   const big = turns && st.turn && st.pl[st.turn] ? '<div class="tvbig"><h2>Zeitstrahl von ' + esc(name(st.turn)) + '</h2><div>' + lineOf(st.turn, (c, col, cls) => '<p' + cls + ' style="--c:' + col + '"><b>' + esc(c.y) + '</b><span>' + esc(c.t) + '</span>' + esc(c.a) + '</p>') + '</div></div>' : '';
