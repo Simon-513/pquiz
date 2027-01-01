@@ -9420,8 +9420,8 @@ const WOLF_ROLES = {
 const WOLF_SPECIAL = ['seer', 'witch', 'cupid', 'hunter', 'guard'], WOLF_CATS = WOLF_SPECIAL.map(r => WOLF_ROLES[r].n);
 const WOLF_MIN = 4, WOLF_MAX = 20, WOLF_LIMIT = 60, WOLF_NIGHT = ['cupid', 'love', 'guard', 'seer', 'wolf', 'witch'];
 /* Zu jeder Zeile gehört in jeder Stimme die Aufnahme stimme/<Stimme>/<Schlüssel>.mp3. Wer einen Text ändert, muss sie neu aufnehmen.
-   Erzeugt mit Piper, Modelle „Thorsten“, „Thorsten emotional“ und „Kerstin“ (alle CC0). Namen spricht der Erzähler nicht, sie stehen auf dem Handy. */
-const WOLF_TONES = [['tief', 'Tief'], ['klar', 'Klar'], ['leise', 'Flüstern'], ['frau', 'Frau']];
+   Erzeugt mit Supertonic 3 (Supertone, Modell unter OpenRAIL-M), Stimmen M5, M2, F5 und F3, jeder Satz einzeln mit kurzer Pause dazwischen. Namen spricht der Erzähler nicht, sie stehen auf dem Handy. */
+const WOLF_TONES = [['tief', 'Er, warm'], ['klar', 'Er, ernst'], ['leise', 'Sie, sanft'], ['frau', 'Sie, klar']];
 const wolfTone = () => { const t = (I && I.game === 'wolf' && I.tone) || partyRules('wolf').tone; return WOLF_TONES.some(x => x[0] === t) ? t : 'tief'; };
 const WOLF_SAY = {
   probe:'Willkommen in Düsterwald. Ich bin euer Erzähler.',
@@ -9493,7 +9493,7 @@ const wolfClips = {};
 function wolfLoad(){
   const tone = wolfTone();
   for (const x of Object.keys(WOLF_SAY)) { const k = tone + '/' + x; if (wolfClips[k]) continue;
-    wolfClips[k] = 'stimme/' + k + '.mp3';
+    wolfClips[k] = 'stimme/' + k + '.mp3?2';
     fetch(wolfClips[k]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { wolfClips[k] = URL.createObjectURL(b); }).catch(() => { delete wolfClips[k]; });
   }
 }
@@ -9524,7 +9524,7 @@ function wolfSpeak(ids){
       if (over) return;
       const k = list.shift(); if (!k) { end(); return; }
       wait(6000);
-      a.src = wolfClips[k] || 'stimme/' + k + '.mp3';
+      a.src = wolfClips[k] || 'stimme/' + k + '.mp3?2';
       const p = a.play(); if (p) p.catch(e => { if (!over && e && e.name !== 'AbortError') end(); });
     };
     a.onplaying = () => { heard = true; wait(15000); }; a.onended = next; a.onerror = end;
@@ -12435,7 +12435,7 @@ const PARTY = {
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null },
   wolf:{ key:'wolfMatch', store:'wolf', min:WOLF_MIN, unit:'Nacht', defaults:{ phone:'one', wolves:0, show:true, talk:3, voice:true, tone:'tief', off:[WOLF_ROLES.guard.n] }, cats:WOLF_CATS, catName:'Sonderrollen', leastCats:0, short:'Nachts jagen die Werwölfe, am Tag sucht das Dorf nach ihnen. Ab 4 Spielern, am besten ab 6.', next:'Weiter',
     text:'Eine Stimme erzählt die Geschichte, deshalb spielen alle mit. Ein Handy reicht, oder jeder nimmt sein eigenes.',
-    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei, im Menü steht, ab wann. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Stellt das Haupthandy laut und die anderen Handys nachts leise.',
+    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei, im Menü steht, ab wann. Die Stimmen sind mit KI erzeugt. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Stellt das Haupthandy laut und die anderen Handys nachts leise.',
     how:'Jeder bekommt heimlich eine Rolle. Nachts sind alle Augen zu, und das Haupthandy ruft auf, wer aufwacht und am eigenen Handy wählt. Am Tag stimmt ihr ab, wer ein Werwolf sein könnte.',
     more:[['Handys', 'phone', [['one'], ['many']]], ['Werwölfe', 'wolves', [[0], [1], [2], [3], [4], [5]]]],
     rules:[['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]], ['Stimme', 'tone', WOLF_TONES]],
