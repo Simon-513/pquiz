@@ -664,6 +664,7 @@ html:has(.screen:not([hidden]) .wsky),html:has(#tvBody .wsky){--bg:#070B12;--sur
 .wrow>b,.wrow>div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .wrow>div span{display:block;color:var(--muted);font-size:.875rem;font-weight:400;line-height:1.3}
 .wrow em{min-width:1.6rem;font-style:normal;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.wlate>svg,.wlate>div{opacity:.5}
 .wnum{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:#FF9F1C;color:#1C1000;font-style:normal;font-weight:700;font-size:.9375rem}
 .wic{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--text);font-size:1.35rem;font-weight:600;line-height:1}
 .wic.plus{background:#248A3D;color:#fff}
@@ -9416,7 +9417,7 @@ const WOLF_ROLES = {
   guard:{ n:'Leibwächter', d:'Jede Nacht beschützt du eine Person vor den Werwölfen, aber nie zweimal hintereinander dieselbe.' }
 };
 // Reihenfolge = wer bei wenigen Spielern zuerst dabei ist
-const WOLF_SPECIAL = ['seer', 'witch', 'hunter', 'cupid', 'guard'], WOLF_CATS = WOLF_SPECIAL.map(r => WOLF_ROLES[r].n);
+const WOLF_SPECIAL = ['seer', 'witch', 'cupid', 'hunter', 'guard'], WOLF_CATS = WOLF_SPECIAL.map(r => WOLF_ROLES[r].n);
 const WOLF_MIN = 4, WOLF_MAX = 20, WOLF_LIMIT = 60, WOLF_NIGHT = ['cupid', 'love', 'guard', 'seer', 'wolf', 'witch'];
 /* Zu jeder Zeile gehört in jeder Stimme die Aufnahme stimme/<Stimme>/<Schlüssel>.mp3. Wer einen Text ändert, muss sie neu aufnehmen.
    Erzeugt mit Piper, Modelle „Thorsten“, „Thorsten emotional“ und „Kerstin“ (alle CC0). Namen spricht der Erzähler nicht, sie stehen auf dem Handy. */
@@ -9478,9 +9479,9 @@ const WOLF_SAY = {
 const WOLF_TEAMS = { village:'Das Dorf gewinnt', wolf:'Die Werwölfe gewinnen', love:'Das Liebespaar gewinnt', none:'Niemand überlebt' };
 const wolfLine = k => { const a = Object.keys(WOLF_SAY).filter(x => x.replace(/\d$/, '') === k); return a[rnd(a.length)]; }, wolfText = ids => ids.map(x => WOLF_SAY[x]).join(' ');
 const wolfCount = (n, want) => Math.min(Math.max(1, Math.floor((n - 1) / 2)), want || (n < 7 ? 1 : n < 12 ? 2 : n < 18 ? 3 : 4));
-// Rollen für n Spieler. Sonderrollen gibt es höchstens für knapp die Hälfte, sonst haben die Wölfe keine Chance.
+// Rollen für n Spieler. Sonderrollen gibt es höchstens für die Hälfte, in ganz kleinen Runden etwas weniger, sonst haben die Wölfe keine Chance.
 function wolfMix(n, want, special){
-  const w = wolfCount(n, want), s = special.slice(0, Math.min(n - w - 1, Math.max(1, Math.floor((n - 1) / 2))));
+  const w = wolfCount(n, want), s = special.slice(0, Math.min(n - w - 1, Math.floor((n < 6 ? n - 1 : n) / 2)));
   return [...Array(w).fill('wolf'), ...s, ...Array(n - w - s.length).fill('villager')];
 }
 const wolfMixText = roles => ['wolf', ...WOLF_SPECIAL, 'villager'].map(r => [r, roles.filter(x => x === r).length]).filter(([, n]) => n).map(([r, n]) => WOLF_SPECIAL.includes(r) ? WOLF_ROLES[r].n : n + ' ' + (n > 1 ? WOLF_ROLES[r].many : WOLF_ROLES[r].n)).join(', ');
@@ -9915,10 +9916,13 @@ function wolfPick(box){
   out.innerHTML = ''; part('Aktive Rollen');
   row('wolf', r.wolves ? 'Von euch festgelegt' : 'Passend zur Spielerzahl', btn('−', 'Ein Werwolf weniger', () => set({ wolves:w - 1 }), w <= 1), txt('em', '', String(w)), btn('+', 'Ein Werwolf mehr', () => set({ wolves:w + 1 }), w >= max));
   const list = WOLF_SPECIAL.filter(on), rest = WOLF_SPECIAL.filter(x => !on(x)), flip = x => () => set({ off:on(x) ? [...r.off, WOLF_ROLES[x].n] : r.off.filter(y => y !== WOLF_ROLES[x].n) });
-  for (const x of list) row(x, WOLF_ROLES[x].d, btn('−', WOLF_ROLES[x].n + ' herausnehmen', flip(x)));
+  // Ab wie vielen Spielern eine Rolle dabei ist, hängt davon ab, welche anderen vor ihr aktiv sind
+  const from = x => { for (let k = WOLF_MIN; k <= WOLF_MAX; k++) if (wolfMix(k, r.wolves, list).includes(x)) return k; return WOLF_MAX; };
+  for (const x of list) row(x, (from(x) > WOLF_MIN ? 'Ab ' + from(x) + ' Spielern. ' : '') + WOLF_ROLES[x].d, btn('−', WOLF_ROLES[x].n + ' herausnehmen', flip(x)));
+  box.querySelectorAll('.wpick').forEach((e, i) => { if (i && n >= WOLF_MIN && from(list[i - 1]) > n) e.classList.add('wlate'); });
   if (r.wolves) { const b = txt('button', 'link', 'Zahl der Werwölfe automatisch wählen'); b.type = 'button'; b.onclick = () => set({ wolves:0 }); box.append(b); }
   if (rest.length) { part('Andere Rollen'); for (const x of rest) row(x, WOLF_ROLES[x].d, btn('+', WOLF_ROLES[x].n + ' dazunehmen', flip(x), false, 'plus')); }
-  if (n >= WOLF_MIN) { const mix = wolfMix(n, r.wolves, list), late = list.filter(x => !mix.includes(x)); out.append(Object.assign(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + wolfMixText(mix) + '.' + (late.length ? ' Erst mit mehr Spielern dabei: ' + listNames(late.map(x => WOLF_ROLES[x].n)) + '.' : '')), { style:'margin:.9rem .3rem 0' })); }
+  if (n >= WOLF_MIN) { const mix = wolfMix(n, r.wolves, list), late = list.filter(x => !mix.includes(x)); out.append(Object.assign(txt('p', 'muted small', 'Mit ' + n + ' Spielern: ' + wolfMixText(mix) + '.' + (late.length ? ' Noch nicht dabei: ' + listNames(late.map(x => WOLF_ROLES[x].n)) + '. Nehmt eine andere Rolle heraus, dann rückt die nächste nach.' : '')), { style:'margin:.9rem .3rem 0' })); }
 }
 // Im Spielmenü: Stimme anhören
 function wolfMenu(box){
@@ -12431,7 +12435,7 @@ const PARTY = {
     extra:() => I.phase === 'teams' ? ['Zufällig verteilen', teamShuffle] : I.phase === 'answer' && brandMod() && !brandQm() ? ['Richtig', () => { if (I && I.phase === 'answer') { brandJudge(true, ''); partyPush(); } }, true] : null },
   wolf:{ key:'wolfMatch', store:'wolf', min:WOLF_MIN, unit:'Nacht', defaults:{ phone:'one', wolves:0, show:true, talk:3, voice:true, tone:'tief', off:[WOLF_ROLES.guard.n] }, cats:WOLF_CATS, catName:'Sonderrollen', leastCats:0, short:'Nachts jagen die Werwölfe, am Tag sucht das Dorf nach ihnen. Ab 4 Spielern, am besten ab 6.', next:'Weiter',
     text:'Eine Stimme erzählt die Geschichte, deshalb spielen alle mit. Ein Handy reicht, oder jeder nimmt sein eigenes.',
-    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Stellt das Haupthandy laut und die anderen Handys nachts leise.',
+    foot:'Das Dorf gewinnt, wenn alle Werwölfe tot sind. Die Werwölfe gewinnen, sobald sie mindestens so viele sind wie die anderen. Sind ein Werwolf und eine andere Person verliebt und am Ende nur noch zu zweit, gewinnen sie zusammen. Bei wenigen Spielern sind nicht alle Sonderrollen dabei, im Menü steht, ab wann. Wer nachts nach einer Minute nichts gewählt hat, wird übersprungen. Bei Gleichstand gibt es eine Stichwahl, danach stirbt niemand. Stellt das Haupthandy laut und die anderen Handys nachts leise.',
     how:'Jeder bekommt heimlich eine Rolle. Nachts sind alle Augen zu, und das Haupthandy ruft auf, wer aufwacht und am eigenen Handy wählt. Am Tag stimmt ihr ab, wer ein Werwolf sein könnte.',
     more:[['Handys', 'phone', [['one'], ['many']]], ['Werwölfe', 'wolves', [[0], [1], [2], [3], [4], [5]]]],
     rules:[['Rolle nach dem Tod', 'show', [[true, 'Wird gezeigt'], [false, 'Bleibt geheim']]], ['Zeit zum Diskutieren', 'talk', [[2, '2 min'], [3, '3 min'], [5, '5 min'], [0, 'Ohne']]], ['Erzähler', 'voice', [[true, 'Mit Stimme'], [false, 'Nur Text']]], ['Stimme', 'tone', WOLF_TONES]],
